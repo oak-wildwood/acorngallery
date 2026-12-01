@@ -12,9 +12,9 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<title>The Acorn Gallery</title>
+<title>{{NAME}}</title>
 <style>
-/* The Acorn Gallery: a small contemporary museum. A giant condensed wordmark, one
+/* The gallery (its name comes from jar.json): a small contemporary museum. A giant condensed wordmark, one
    "now showing" work, then a wall of flat exhibition posters drawn from two shapes,
    the acorn's cap and its nut. Each poster is generated from the acorn's name, so a
    new acorn needs no artwork. Fonts are self-hosted from fonts/ (SIL OFL, see OFL.txt). */
@@ -156,13 +156,13 @@ footer{border-top:1.5px solid var(--ink);padding-block:22px calc(40px + env(safe
 
 <div class="w">
   <div class="top">
-    <a class="brand" href="#top"><svg fill="currentColor" aria-hidden="true"><use href="#mark"/></svg>The Acorn Gallery</a>
+    <a class="brand" href="#top"><svg fill="currentColor" aria-hidden="true"><use href="#mark"/></svg>{{NAME}}</a>
     <a class="cta" href="#keep">Start your own gallery</a>
   </div>
 
   <div class="hero" id="top">
     <div>
-      <h1><span class="the">The</span><span>Acorn<svg viewBox="-56 -62 112 170" aria-hidden="true"><path d="M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z" fill="var(--nut)"/><path d="M-52 0A52 44 0 0 1 52 0Z" fill="var(--cap)"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="var(--cap)"/></svg></span><span>Gallery</span></h1>
+      <h1>{{WORDMARK}}</h1>
       <p class="lede">Small single-page tools, each one made in a conversation with Claude and put on show here. Pick a poster to step inside, or open it in its own tab.</p>
     </div>
     <dl class="facts mono">
@@ -222,6 +222,7 @@ footer{border-top:1.5px solid var(--ink);padding-block:22px calc(40px + env(safe
 {
 // Filled in by tools/build.py from each folder in site/ (manifest name + acorn.json). Don't edit by hand.
 const ACORNS = {{ACORNS}};
+const GALLERY = {{NAME_JS}};  // jar.json "name", already HTML-escaped by the build
 
 /* Poster inks: acorn browns, oak greens and one dusk blue. [background, cap, nut, text]. Posters keep their colors in both themes. */
 const PAL = [
@@ -265,7 +266,7 @@ function poster(a, eager) {
     ? `<span class="shot"><img src="${esc(a.preview)}" alt="" width="1100" height="825"${eager ? '' : ' loading="lazy"'}></span>`
     : `<svg viewBox="0 0 400 400" aria-hidden="true"><g class="art">${COMP[ci](bg, A, B)}</g></svg>`;
   return `<a class="poster${a.preview ? ' has-shot' : ''}" href="${esc(url(a))}" data-open="${esc(a.name)}" style="--pbg:${bg};--pfg:${fg}" aria-label="Step inside ${esc(a.title)}">
-    <span class="p-meta"><span>${no(a)}</span><span>The Acorn Gallery</span></span>
+    <span class="p-meta"><span>${no(a)}</span><span>${GALLERY}</span></span>
     ${art}
     <span class="p-foot"><span class="p-title">${esc(a.title)}</span>${a.gathered ? `<small>On view since ${esc(fmt(a.gathered))}</small>` : ''}</span>
   </a>`;

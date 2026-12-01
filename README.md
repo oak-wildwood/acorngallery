@@ -2,112 +2,154 @@
 
 # 🌰 The Acorn Gallery
 
-**Keep the things you make with Claude. Give each one its own web address.**
+**Keep the single-page apps you make with AI. Give each one its own web address.**
 
-Turn a [Claude](https://claude.ai) artifact (a checklist, a calculator, a
-little guide) into a real web page you own, at its own URL, installable on your
-phone, hosted free on Cloudflare.
+Turn an artifact you built in a chat (a checklist, a calculator, a little
+guide) into a real web page you own, at its own URL, installable on your
+phone, hosted free on Cloudflare. Fork it, give it your own name, and run your
+own gallery.
 
 [![Hosted on Cloudflare Workers](https://img.shields.io/badge/hosted_on-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/static-assets/)
 [![Hosting cost: $0](https://img.shields.io/badge/hosting-%240-2ea44f)](#-what-it-costs)
-[![No coding needed](https://img.shields.io/badge/coding-not_required-6f42c1)](#-make-your-own-gallery)
+[![Works with any coding agent](https://img.shields.io/badge/setup-any_coding_agent-6f42c1)](#-start-your-own-gallery)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**🖼️ [Visit The Acorn Gallery](https://home.acorngallery.workers.dev)**
+**🖼️ [Visit the live gallery](https://home.acorngallery.workers.dev)** ·
+**🚀 [Start your own](#-start-your-own-gallery)**
+
+<a href="https://home.acorngallery.workers.dev"><img src="docs/gallery.png" alt="The Acorn Gallery home page: a giant wordmark, a 'Now showing' poster for the newest work, and the collection below" width="820"></a>
 
 </div>
 
 ---
 
-## 🌱 Keep what you make
+## 🌱 What it is
 
-You made something useful in a chat with Claude. Maybe it's a packing list, a
-budget calculator, or a step-by-step guide for a relative. It works great,
-but it lives inside that conversation. Sharing it means sharing a claude.ai
-link, and you don't decide where it lives, what it looks like, or how long it
-sticks around.
+You made something useful in a chat with an AI assistant. Maybe it's a packing
+list, a budget calculator, or a step-by-step guide for a relative. It works
+great, but it lives inside that conversation, and you don't decide where it
+lives, what it looks like, or how long it sticks around.
 
-The Acorn Gallery moves those creations out into the open web, on your own terms:
+This repo moves those pages out onto the open web, on your own terms:
 
-- 🔗 **Its own address.** Each one gets a plain link like
-  `https://packing-list.yourname.workers.dev`, which you can text to anyone.
+- 🔗 **Its own address.** Each page gets a plain link like
+  `https://packing-list.your-subdomain.workers.dev`, which you can text to anyone.
 - 📱 **Works like an app.** It opens on any phone and can be added to the home
   screen.
-- 🖼️ **One home for all of them.** A home page, The Acorn Gallery, hangs a
-  poster for everything you've published.
-- 🛡️ **A privacy check first.** Before anything goes live, Claude reads the
-  page for names, money details and account numbers you might not want public.
+- 🖼️ **One home for all of them.** A gallery home page hangs a poster for
+  everything you've published.
+- 🧪 **Drafts and a private studio.** New pages wait in a password-protected
+  studio until you press **Publish**.
+- 🛡️ **A privacy check first.** Before anything goes live, your agent reads the
+  page for names, money details and account numbers you might not want public,
+  and CI refuses pages that skipped the check.
 - 💸 **Free to host.** Cloudflare serves pages like these at no cost.
 
 Each published page is called an **acorn**. The gallery is where they're on
-show.
+show. Right now it holds one: **Identity Lockdown Quest**, a storybook-style
+checklist for locking down your identity after someone opens credit in your
+name.
 
-### 🗺️ The first acorn
-
-**Identity Lockdown Quest** is a storybook-style checklist for locking down
-your identity after someone opens credit in your name.
+It's plain HTML, Python 3 and a shell script. There is no npm project and no
+framework, and the only tool it downloads is Cloudflare's `wrangler` CLI,
+through `npx`.
 
 ## 💸 What it costs
 
 | | Cost |
 |---|---|
 | Hosting on Cloudflare (`*.workers.dev` address) | Free |
-| GitHub account (to keep your copy) | Free |
-| Claude Code (does the setup and publishing for you) | Included with a paid Claude plan |
+| GitHub account (to keep your copy and run deploys) | Free |
+| A coding agent to do the setup and publishing for you | Whatever your agent costs; optional if you're comfortable with a terminal |
 | Your own domain, like `mygallery.com` | Optional, roughly $10–15 a year |
 
 Cloudflare's free plan doesn't charge for serving static pages like acorns.
 Check [their pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 for current limits.
 
-## 🖼️ Make your own gallery
+## 🚀 Start your own gallery
 
-You don't need to be a developer. Claude Code runs the commands for you. You
-create two free accounts and say yes at a few points.
+### Give it your own name
 
-**What you need**
+"The Acorn Gallery" is this copy's name, and its look is this copy's look.
+Please give yours its own: a name, and ideally a theme that fits what you'll
+keep in it. The name is one setting, `"name"` in [`jar.json`](jar.json); the
+build puts it into the page title, the heading, the posters, the "back to the
+gallery" button on every page and the install name. The look lives in
+`gallery/` and is yours to restyle. The word *acorn* is just what the code
+calls a published page, so you can keep it or not.
 
-- **[Claude Code](https://claude.com/claude-code):** Claude that can work with
-  files on your computer. The desktop app is the easiest way in.
-- **A free [GitHub](https://github.com/signup) account:** where your copy of
-  the gallery lives.
-- **A free [Cloudflare](https://dash.cloudflare.com/sign-up) account:** where
-  your acorns are hosted.
+### What you need
 
-**Steps**
+- **A free [GitHub](https://github.com/signup) account.** Your copy lives
+  here, and GitHub Actions deploys it.
+- **A free [Cloudflare](https://dash.cloudflare.com/sign-up) account.** Your
+  pages are hosted here.
+- **A coding agent** such as Claude Code, Codex, Cursor, GitHub Copilot or
+  Gemini CLI, or just a terminal. Nothing here depends on one agent: the rules
+  every agent follows are in [`AGENTS.md`](AGENTS.md), and the steps are
+  ordinary commands.
+- **On your computer:** git, Python 3 and Node.js (for `npx wrangler`). Your
+  agent can check these and help you install what's missing.
 
-1. **Pick your address.** In the Cloudflare dashboard, open **Workers & Pages**.
-   The first time, it asks you to choose a subdomain. Your acorns will live at
-   `<name>.<your-subdomain>.workers.dev`. Popular names are taken, so have a
-   second choice ready.
+### The easy way: hand it to your agent
 
-2. **Get your copy.** Open Claude Code and say:
+Open your coding agent in an empty folder and paste this:
 
-   > Clone https://github.com/oak-wildwood/acorngallery into a new folder called
-   > my-gallery, save it as a new private repo on my GitHub, set jar.json up for my
-   > Cloudflare subdomain `<your-subdomain>`, and remove the example acorn.
+```text
+Help me set up my own copy of https://github.com/oak-wildwood/acorngallery,
+a gallery that gives each single-page HTML app I make its own address on
+Cloudflare Workers.
 
-3. **Connect Cloudflare.** Say *"log me in to Cloudflare for my acorn gallery"*. A
-   browser window opens, and you click **Allow**. You only do this once.
+Read README.md and AGENTS.md first, and follow AGENTS.md's rules the whole
+way, including asking me before every push and every deploy.
 
-4. **Publish something.** In any chat where Claude made an artifact, or with
-   the HTML file saved on your computer, say:
+1. Help me pick my own name and theme for my gallery. Don't reuse "The Acorn
+   Gallery" or its look. Ask me what I plan to keep in it and suggest a few
+   ideas.
+2. Make my copy: a new repository on my GitHub account created from this one
+   (ask me whether it should be public or private), cloned to my computer.
+3. Edit jar.json: "name" and "short_name" for my gallery, "repo" for my new
+   repository, and "subdomain" for my workers.dev subdomain. Ask me for the
+   subdomain and tell me where to find it in the Cloudflare dashboard.
+4. Remove the example acorn in site/, and adjust gallery/ to my theme if I
+   want a different look. Keep the build placeholders such as {{NAME}} and
+   {{ACORNS}}.
+5. Walk me through the Cloudflare API token, the account ID, the GitHub
+   "production" environment and the studio password, following the README.
+   I'll paste secrets into the dashboards myself; never ask me for them in chat.
+6. Do the first deploy, show me my gallery's address, then help me publish
+   my first page as a draft.
+```
 
-   > Publish this as an acorn.
+### Or do it by hand
 
-   Claude wraps the page, runs the privacy check, shows you what it found and
-   the address it will get, and waits for your yes. Then it publishes the acorn
-   and updates your gallery's home page to show it.
+1. **Make your copy.** On GitHub, press **Use this template**, then **Create a
+   new repository**. If you don't see that button, clone this repo and push
+   it to a new empty repository of your own. A template copy starts with a
+   clean history; a fork of a public repo has to stay public.
+   *Public or private?* Either works. In a public repo anyone can read every
+   page in `site/`, drafts included, so keep anything personal out of it.
+2. **Pick your workers.dev subdomain.** In the Cloudflare dashboard, open
+   **Workers & Pages**. The first time, it asks you to choose a subdomain.
+   Your pages will live at `<page>.<your-subdomain>.workers.dev`.
+3. **Edit [`jar.json`](jar.json).** Set `name`, `short_name`, `subdomain` and
+   `repo` (details under [Settings](#settings-jarjson)).
+4. **Remove the example acorn**: `git rm -r site/lockdown-quest`.
+5. **Connect GitHub to Cloudflare** so merges deploy (next section), or
+   deploy from your own computer with `npx wrangler@4.169.1 login` and
+   `./tools/deploy.sh --all`.
+6. **Deploy.** Commit and merge to `main`, or run **Actions**, **Deploy**,
+   **Run workflow** on `main`. Your gallery is at
+   `https://home.<your-subdomain>.workers.dev`.
+7. **Set the studio password** ([below](#-drafts-and-your-private-studio)) so
+   your drafts have somewhere private to wait.
 
-That's it. Your gallery's home page is at `https://home.<your-subdomain>.workers.dev`.
+### Connect GitHub to Cloudflare
 
-### 🚀 Optional: publish by merging on GitHub
-
-Instead of deploying from your computer, you can let GitHub do it. Claude
-opens a pull request with the new acorn, you look it over on GitHub, and
-pressing **Merge** publishes it. The repo's workflow
-(`.github/workflows/deploy.yml`) then redeploys the gallery from `main`. Until you add
-the two secrets below, it quietly skips the deploy.
+Merging to `main` deploys everything, through
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Until you add
+these two secrets, it quietly skips the deploy.
 
 1. **Make a Cloudflare API token** that can only deploy Workers. In the
    Cloudflare dashboard, open your profile icon, then **API Tokens**,
@@ -127,18 +169,30 @@ the two secrets below, it quietly skips the deploy.
    environment, not in the repo's general secrets, means only `main` can
    read them, so a branch with an edited workflow can't.
 
-Every merge to `main` redeploys every acorn and then the home page, so what's
-live always matches `main`, even after a failed run. Before deploying, the
-workflow refuses an acorn name that's already taken by some other Worker on
-your account, and warns about acorns you removed whose Worker is still live
-(delete those in the dashboard). Pull requests only build and check, with no
-secrets, so a stranger's pull request can never deploy anything. Deploys
-happen only when something lands on `main`.
+Every merge to `main` redeploys every published acorn and then the home page
+and the studio, so what's live always matches `main`, even after a failed run.
+Before deploying, the workflow refuses an acorn name that's already taken by
+some other Worker on your account, and warns about acorns you removed whose
+Worker is still live (delete those in the dashboard). Pull requests only build
+and check, with no secrets, so a stranger's pull request can never deploy
+anything.
 
-> [!TIP]
-> To use "publish this as an acorn" from any Claude Code chat, not only inside
-> the project's folder, ask Claude to link the `publish-acorn` skill into your
-> personal skills (`~/.claude/skills`).
+## 🌰 Publish a page
+
+Give your agent the page (an HTML file, or the artifact itself in a chat that
+can write files) and say:
+
+> Publish this as an acorn.
+
+The agent imports it as a draft with `tools/add_acorn.py`, runs the privacy
+checks, shows you what it found and the address it will get, and opens a pull
+request. Merging it puts the draft in your studio, where you press **Publish**.
+
+The full recipe is
+[`.claude/skills/publish-acorn/SKILL.md`](.claude/skills/publish-acorn/SKILL.md).
+Claude Code loads it automatically as a skill; any other agent can be told to
+read and follow it. To use it from any Claude Code chat, not only inside this
+folder, link it into your personal skills (`~/.claude/skills`).
 
 ## 🧪 Drafts and your private studio
 
@@ -149,13 +203,14 @@ you can preview each draft and press **Publish** when it's ready.
 
 Publish opens a GitHub issue that's already filled in ("Publish tip-calc").
 Pressing **Submit new issue** runs the `Publish acorn` workflow
-(`.github/workflows/publish.yml`), which marks the acorn published on `main`
-and starts a deploy. The issue gets a comment with the live link and closes
-itself. Only the repo's owner and collaborators with write access can publish
-this way; issues from anyone else are ignored. A draft can only be published once it has
-passed the privacy check (see [Before you publish](#-before-you-publish)). You can also run **Actions**, **Publish acorn**,
-**Run workflow** with the acorn's name. Publishing this way needs the deploy
-secrets from the section above.
+([`.github/workflows/publish.yml`](.github/workflows/publish.yml)), which marks
+the acorn published on `main` and starts a deploy. The issue gets a comment
+with the live link and closes itself. Only the repo's owner and collaborators
+with write access can publish this way; issues from anyone else are ignored. A
+draft can only be published once it has passed the privacy check (see
+[Before you publish](#-before-you-publish)). You can also run **Actions**,
+**Publish acorn**, **Run workflow** with the acorn's name. Publishing this way
+needs the deploy secrets from the section above.
 
 **Set a password first.** The studio is a small Worker
 (`gallery/studio-worker.js`) that asks for a password before it serves anything,
@@ -174,10 +229,11 @@ first deploy:
 
 The studio then shows a sign-in page with one field, **Studio secret**. The
 right secret keeps that browser signed in for 30 days (**Sign out** is at the
-bottom of the studio). It only works over HTTPS. Deploys keep the secret. To change the password,
-edit the secret, which also signs everyone out; to lock the studio again, delete it. The Worker answers
-nothing without it, even before the next deploy. Each wrong guess takes a second, but there's no hard limit on guesses,
-so pick a long password, such as a few random words.
+bottom of the studio). It only works over HTTPS. Deploys keep the secret. To
+change the password, edit the secret, which also signs everyone out; to lock
+the studio again, delete it. The Worker answers nothing without it, even
+before the next deploy. Each wrong guess takes a second, but there's no hard
+limit on guesses, so pick a long password, such as a few random words.
 
 Some details:
 
@@ -185,8 +241,8 @@ Some details:
   without the flag counts as published, so older copies keep working.
   `add_acorn.py --publish` skips the draft stage.
 - Drafts are hidden from the website, **not from the repo**. If your repo is
-  public, anyone can read drafts there. Keep drafts for a public repo somewhere
-  else until they're ready.
+  public, anyone can read drafts there, so the privacy check applies to them
+  too.
 - Drafts in the studio share one address (`studio.../<name>/`), so data they
   save in your browser while you preview is shared between them.
 - To unpublish, set `"published": false` and merge. The gallery stops listing it,
@@ -207,10 +263,10 @@ Some details:
 > [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/)
 > in front of it, or shouldn't be published.
 
-Artifacts are often made from real life: a budget with your actual numbers, a
-checklist with your family's names, a tracker seeded with your account IDs.
-It's easy to forget those are in there. So there are two checks before
-anything goes live.
+Pages made in a chat are often made from real life: a budget with your actual
+numbers, a checklist with your family's names, a tracker seeded with your
+account IDs. It's easy to forget those are in there. So there are two checks
+before anything goes live.
 
 ### 🔍 Pattern report
 
@@ -219,9 +275,9 @@ email addresses and phone-like numbers, scripts loaded from unusual hosts,
 claude.ai-only features that won't work outside Claude, and storage that
 clashes with another acorn.
 
-### 🧠 AI safeguards
+### 🧠 AI safeguards read
 
-Patterns can't tell a sample number from your real salary. So Claude also
+Patterns can't tell a sample number from your real salary. So your agent also
 reads the whole page the way a stranger would, including scripts, comments,
 hidden parts and sample data, and looks for:
 
@@ -261,15 +317,16 @@ its own. To make the pull request check a real gate, require the **check**
 job in a branch protection rule for `main`.
 
 Data a page saves (checkmarks and so on) stays in each visitor's own browser.
-It doesn't carry over from the claude.ai copy.
+It doesn't carry over from the copy in your chat.
 
 ---
 
 ## 🔧 For developers
 
-Everything below is what Claude Code does for you. It's here for anyone who
+Everything below is what your agent does for you. It's here for anyone who
 wants to run it by hand or change how the gallery works. It needs git, Python 3
-and Node.js (for `npx`); there are no other dependencies and no build step.
+and Node.js (for `npx`); there are no other dependencies and no build step
+beyond filling in a few placeholders.
 
 ### Content and platform
 
@@ -278,18 +335,18 @@ The repo splits into two kinds of files:
 - **Content is the acorns.** Each is one folder in `site/<name>/`. Publishing
   adds or updates a folder there and nothing else.
 - **Platform is what serves them.** That's the gallery's home page, the floating
-  acorn bar, shared headers, the tools and the config. Changing these is
-  ordinary development, not publishing.
+  acorn bar, the studio, shared headers, the tools and the config. Changing
+  these is ordinary development, not publishing.
 
 ```
 site/<name>/              CONTENT: one folder per acorn
   index.html              the page
   manifest.webmanifest    install info; its "name" is the title in the gallery
   icon.svg                generated letter icon
-  acorn.json              {"blurb", "gathered", "published"}; false = draft, studio only
+  acorn.json              {"blurb", "gathered", "published", "checked"}; false = draft, studio only
   preview.jpg             screenshot of its first screen, the gallery's thumbnail
 gallery/                  PLATFORM: the home page template, the acorn bar and the studio
-  index.html              the gallery; its list of published acorns is filled in at build time
+  index.html              the gallery; its name and list of published acorns are filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
   studio.html             the private studio: drafts, previews and Publish buttons
@@ -298,28 +355,31 @@ gallery/                  PLATFORM: the home page template, the acorn bar and th
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
+  privacy.py              the privacy stamp: scan, stamp and verify
   preview.py              screenshots an acorn's first screen with headless Chrome
   build.py                builds an acorn, the home page or the studio into dist/
   deploy.sh               publishes acorns, then refreshes the home page and the studio
   check_workers.py        CI safety checks on Worker names before a deploy
 jar.json                  your settings (below)
-.claude/skills/publish-acorn/  the Claude Code skill behind "publish this as an acorn"
-AGENTS.md                 rules for AI coding agents in this repo
+.claude/skills/publish-acorn/  the publishing recipe ("publish this as an acorn")
+AGENTS.md                 rules for any AI coding agent in this repo
 ```
 
 ```mermaid
 flowchart LR
-  A["Claude artifact<br/>(one HTML file)"] --> B["add_acorn.py<br/>wrap + manifest + icon"]
+  A["HTML page<br/>(one file)"] --> B["add_acorn.py<br/>wrap + manifest + icon"]
   B --> C{"Privacy checks<br/>pattern report + AI read"}
-  C -->|looks good| D["git commit"]
-  D --> E["deploy.sh name<br/>acorn Worker"]
-  E --> F["home Worker<br/>rebuilt from site/"]
+  C -->|clean| D["privacy.py stamp<br/>+ pull request"]
+  D --> E["merge to main<br/>draft in the studio"]
+  E --> F["Publish<br/>own Worker + home page"]
 ```
 
 ### Settings: `jar.json`
 
 ```json
 {
+  "name": "The Acorn Gallery",
+  "short_name": "Acorn Gallery",
   "subdomain": "acorngallery",
   "home": "home",
   "studio": "studio",
@@ -329,10 +389,20 @@ flowchart LR
 }
 ```
 
-Change `subdomain` to your workers.dev subdomain and `repo` to your copy.
-`home` is the home page's Worker name (and so its address), and `studio` the
-private studio's (`""` turns it off). The build fills
-these into the home page and the acorn bar, so nothing else is hard-coded.
+| Key | What it is |
+|---|---|
+| `name` | Your gallery's name, used in the title, heading, posters, acorn bar and install prompt |
+| `short_name` | A shorter name for the home screen icon (optional; defaults to `name`) |
+| `subdomain` | Your Cloudflare workers.dev subdomain |
+| `home` | The home page's Worker name, and so its address (`home.<subdomain>.workers.dev`) |
+| `studio` | The private studio's Worker name; `""` turns the studio off |
+| `repo` | Your copy on GitHub; linked from the home page and used by the studio's Publish button |
+| `wrangler` | The pinned Cloudflare CLI version every script and doc uses |
+| `compatibility_date` | Cloudflare Workers compatibility date for every Worker |
+
+Nothing in `gallery/` or `tools/` hard-codes these. The build fills
+`{{NAME}}`, `{{DOMAIN}}`, `{{REPO}}`, `{{HOME_URL}}`, `{{STUDIO_URL}}` and
+`{{ACORNS}}` into the templates.
 
 ### Commands
 
@@ -344,10 +414,11 @@ python3 tools/privacy.py verify tip-calc    # what CI and the Publish workflow r
 ./tools/deploy.sh tip-calc                  # deploy the acorn, then the home page
 ./tools/deploy.sh --home                    # deploy only the home page
 ./tools/deploy.sh --all                     # every acorn and the home page, after a platform change
-npx wrangler@4.169.1 login                  # once
+npx wrangler@4.169.1 login                  # once, for deploying from your own computer
 ```
 
 - `add_acorn.py` names must be lowercase letters, digits and single dashes.
+  They become public addresses, so don't use people's names.
   `--update` replaces an acorn and keeps its date, and `--color "#hex"` sets
   the icon color. For a full page that already has its own manifest and icon,
   copy it into `site/<name>/` with an `acorn.json` and run `--report-only`.
@@ -368,8 +439,8 @@ Every acorn gets a small acorn button in the bottom-right corner that pulses
 for a few seconds when the page opens. Tapping it opens a pill that links back
 to the gallery; Escape, the collapse button or a tap elsewhere folds it back.
 Visitors can drag it anywhere or hide it for a week, and it hides itself
-inside the home page's side panel. It's added at build time, so pages in `site/` stay
-exactly as saved.
+inside the home page's side panel. It's added at build time, so pages in
+`site/` stay exactly as saved.
 
 ### Limits
 
@@ -379,6 +450,14 @@ exactly as saved.
 - Acorns use `workers.dev` addresses. A custom domain works too, but setting
   it up is up to you.
 
+## 🤝 Contributing
+
+Issues and pull requests for the platform (the gallery, studio, tools and
+docs) are welcome. Please don't send acorns here; publish them in your own
+gallery. Coding agents should read [`AGENTS.md`](AGENTS.md) first.
+
 ## 📜 License
 
-MIT. See [LICENSE](LICENSE). Fork it, open your own gallery. 🌰
+The code is MIT; see [LICENSE](LICENSE). The fonts in `gallery/fonts/` are
+under the SIL Open Font License; see `gallery/fonts/OFL.txt`. Please give your
+gallery its own name rather than calling it The Acorn Gallery. 🌰

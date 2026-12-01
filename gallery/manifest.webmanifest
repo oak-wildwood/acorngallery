@@ -1,6 +1,6 @@
 {
-  "name": "The Acorn Gallery",
-  "short_name": "Acorn Gallery",
+  "name": {{NAME}},
+  "short_name": {{SHORT_NAME}},
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ece8dc",

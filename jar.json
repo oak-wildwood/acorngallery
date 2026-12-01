@@ -1,4 +1,6 @@
 {
+  "name": "The Acorn Gallery",
+  "short_name": "Acorn Gallery",
   "subdomain": "acorngallery",
   "home": "home",
   "studio": "studio",

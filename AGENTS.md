@@ -14,12 +14,12 @@ Content and platform are separate. **Content** is the acorns in `site/<name>/`
 (one folder each; `acorn.json` holds the home page blurb, date and
 `published` flag). **Platform**
 is everything that serves them: `gallery/` (the home page template and the acorn
-bar), `shared/` (headers, robots, 404), `tools/` and `jar.json` (subdomain,
-home page name, repo link, wrangler version). Publishing an acorn never edits
+bar), `shared/` (headers, robots, 404), `tools/` and `jar.json` (gallery name,
+subdomain, home page Worker name, repo link, wrangler version). Publishing an acorn never edits
 platform files; a platform change is ordinary development, previewed with
 `./tools/deploy.sh --home --build-only` and shipped with `./tools/deploy.sh --home`.
 Nothing in `gallery/` or `tools/` may hard-code the owner's subdomain, repo or
-names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
+names: read them from `jar.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, `{{REPO}}`,
 `{{HOME_URL}}`, `{{STUDIO_URL}}` and `{{ACORNS}}`).
 
 ## Hard rules
