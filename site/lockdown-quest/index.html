@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Identity Lockdown Quest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: a sticky map column (the map is both progress and navigation) beside one column of chapters. On phones the map sits on top and a slim progress strip follows you down the page. */
+:root{
+  --bg:#efe7d2;--panel:#fbf6e8;--ink:#2a251e;--mute:#62594a;--line:#d2c6a6;
+  --accent:#7b2a2a;--on:#fff7e6;--done:#2c6844;--gold:#85590a;--focus:#9a6500;
+  --ctl:#7d7259;--sea:#cddcd8;--unlit:#e6dcc0;--wash-done:#b5d5ae;--wash-half:#ecd690;--petal:#e7b52c;--flame:#d9822b;
+  --display:'Alegreya',Georgia,'Times New Roman',serif;--body:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15180f;--panel:#1f231a;--ink:#ece5d0;--mute:#b2aa90;--line:#3e4434;
+  --accent:#e9a093;--on:#2b0e0b;--done:#8ccb92;--gold:#e2b85a;--focus:#f0c868;
+  --ctl:#8f957c;--sea:#1b2c2e;--unlit:#30362a;--wash-done:#2f5d3c;--wash-half:#6a5520;--petal:#e7b52c;--flame:#e08a3a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15180f;--panel:#1f231a;--ink:#ece5d0;--mute:#b2aa90;--line:#3e4434;
+  --accent:#e9a093;--on:#2b0e0b;--done:#8ccb92;--gold:#e2b85a;--focus:#f0c868;
+  --ctl:#8f957c;--sea:#1b2c2e;--unlit:#30362a;--wash-done:#2f5d3c;--wash-half:#6a5520;--petal:#e7b52c;--flame:#e08a3a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5vw,3.3rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,1.8rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:700;margin-top:8px}
+p{margin:0}a{color:var(--accent);overflow-wrap:anywhere;text-underline-offset:2px}
+small{font-size:.9rem}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:3px}
+
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:italic 500 1.1rem var(--display);color:var(--accent)}
+header p.lede{color:var(--mute);max-width:64ch;margin-top:8px}
+header .rule{display:block;width:120px;height:10px;margin-top:14px;color:var(--line)}
+
+aside,section.ch,details.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+aside{padding:16px}
+@media(min-width:900px){
+  .wrap{grid-template-columns:360px minmax(0,1fr)}
+  header{grid-column:1/-1}
+  aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;max-height:calc(100vh - 32px);overflow:auto}
+  .mini{display:none!important}
+}
+
+/* slim progress strip, phones only */
+.mini{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.mini b{font-family:var(--display);font-size:1.1rem;font-variant-numeric:tabular-nums}
+.mini .track{flex:1;min-width:40px}
+.mini a{font-weight:700;white-space:nowrap}
+.track{height:10px;border-radius:99px;background:var(--panel);border:1px solid var(--ctl);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--done);border-radius:99px;transition:width .5s}
+
+/* the map */
+.map{display:block;width:100%;max-width:360px;height:auto;margin:0 auto}
+.map .sea{fill:var(--sea)}
+.map .ripple{fill:none;stroke:var(--mute);stroke-width:1;stroke-linecap:round;opacity:.55}
+.map .place{font:italic 500 11px var(--display);fill:var(--mute)}
+.road{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:1 6;stroke-linecap:round}
+.road.walked{stroke:var(--accent);stroke-width:3;stroke-dasharray:0 9999;transition:stroke-dasharray .7s}
+.wp{text-decoration:none;cursor:pointer;--wash:var(--unlit)}
+.wp.half{--wash:var(--wash-half)}.wp.lit{--wash:var(--wash-done)}
+.wp .badge{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}
+.wp.half .badge{fill:var(--wash-half);stroke:var(--gold);stroke-width:3;stroke-dasharray:4 3}
+.wp.lit .badge{fill:var(--done);stroke:var(--done)}
+.wp .num{font:700 12px var(--body);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.wp.lit .num{fill:var(--panel)}
+.wp .lab{font:700 12.5px var(--body);fill:var(--ink)}
+.wp .cnt{font:500 11px var(--mono);fill:var(--mute)}
+.wp.lit .cnt{fill:var(--done)}
+.wp:hover .lab{text-decoration:underline}
+.wp:focus-visible{outline:none}
+.wp:focus-visible .badge{stroke:var(--focus);stroke-width:4}
+.wp:focus-visible .lab{text-decoration:underline}
+.end{text-anchor:end}
+#hero{transition:transform .7s}
+/* drawing parts, shared by the map and the chapter headings */
+.ink{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.thin{stroke-width:1}
+.w{fill:var(--wash,var(--unlit));stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.dark{fill:var(--ink);stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
+.paper{fill:var(--panel);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.flame{fill:var(--flame);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+
+.scorerow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px}
+.score{font:800 2.5rem/1 var(--display);font-variant-numeric:tabular-nums}
+.rank{font:700 1.25rem var(--display);color:var(--gold);text-align:right}
+.rankhint{display:block;font:400 .85rem var(--body);color:var(--mute)}
+aside .track{margin-top:8px;height:12px}
+.next{margin-top:12px;font-size:.98rem}
+.next a{font-weight:700}
+.fine{margin-top:12px;font-size:.88rem;color:var(--mute)}
+
+main{display:grid;gap:20px;min-width:0}
+section.ch{display:grid;gap:12px;scroll-margin-top:60px;min-width:0}
+section.ch.done{border-color:var(--done);box-shadow:0 0 0 1px var(--done)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center}
+.spot{width:64px;height:64px;--wash:var(--unlit)}
+.ch.done .spot{--wash:var(--wash-done)}
+.stamp{display:none;width:22px;height:22px;vertical-align:-4px;margin-left:6px}
+.ch.done .stamp{display:inline-block}
+.why{color:var(--mute);max-width:68ch}
+.why::first-letter{font:800 1.5em/1 var(--display);color:var(--ink)}
+
+.task{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;padding:12px 8px;margin:0 -8px;border-top:1px solid var(--line);border-radius:4px;cursor:pointer}
+.task.flash{outline:3px solid var(--focus);outline-offset:2px}
+.task:hover{background:color-mix(in srgb,var(--unlit) 45%,transparent)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;background:var(--panel);border:2px solid var(--ctl);border-radius:5px;cursor:pointer;display:inline-grid;place-content:center}
+input[type=checkbox]:hover{border-color:var(--ink)}
+input[type=checkbox]:checked{background:var(--done);border-color:var(--done)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--panel);border-width:0 2.500px 2.500px 0;transform:translateY(-1px) rotate(45deg);box-sizing:border-box}
+.task input:checked::after{width:8px;height:15px;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.task input{width:26px;height:26px;margin:1px 0 0}
+.task b{font-size:1.05rem}
+.task small{display:block;color:var(--mute)}
+.task:has(input:checked) b{color:var(--done);text-decoration:line-through;text-decoration-thickness:1px}
+
+button,.btn{font:700 1.05rem var(--display);background:var(--accent);color:var(--on);border:1px solid var(--accent);border-radius:6px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}
+button.quiet{background:transparent;color:var(--accent);border-color:var(--ctl)}
+button:disabled,button.quiet:disabled{background:transparent;color:var(--mute);border:1px dashed var(--mute);cursor:not-allowed}
+.warn{color:var(--accent)}
+button.quiet:not(:disabled):hover{border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.box{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:16px;display:grid;gap:12px;min-width:0;background:var(--bg)}
+#phrase{font:700 clamp(1.15rem,3vw,1.6rem)/1.35 var(--mono);overflow-wrap:anywhere;user-select:all;min-height:1.35em}
+select{font:1rem var(--body);padding:6px;background:var(--panel);color:var(--ink);border:1px solid var(--ctl);border-radius:4px}
+.box input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;margin:0 4px 0 0}
+code,.code{font-family:var(--mono)}
+.code{font-weight:700;font-size:1.3rem;border:2px solid var(--gold);padding:5px 12px;border-radius:6px;user-select:all;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 1.02rem var(--display);color:var(--mute)}
+@media(max-width:640px){
+  table,tbody,tr,td{display:block}
+  tr.h{display:none}
+  tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:2px 0}
+  td[data-l]::before{content:attr(data-l) ": ";font-weight:700}
+}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 .88rem/1.55 var(--mono);background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:6px;margin:0}
+ul{margin:0;padding-left:20px}li+li{margin-top:6px}
+summary{cursor:pointer;font:700 1.3rem/1.25 var(--display)}
+summary .eyebrow{display:block;font-size:1.05rem}
+details.side[open] summary{margin-bottom:12px}
+details.side>*+*{margin-top:12px}
+
+/* the one speech bubble */
+.say{display:flex;align-items:flex-end;gap:14px}
+.say svg{flex:0 0 46px;width:46px;height:46px}
+.bubble{position:relative;border:2px solid var(--gold);border-radius:18px;padding:12px 16px;background:var(--panel);font-size:1.08rem;min-width:0}
+.bubble b{display:block;font:700 1.2rem var(--display);color:var(--gold)}
+.bubble::after{content:"";position:absolute;left:-9px;bottom:14px;width:14px;height:14px;background:var(--panel);border:solid var(--gold);border-width:0 0 2px 2px;transform:rotate(45deg)}
+
+footer{grid-column:1/-1;text-align:center;font:italic 500 1.05rem var(--display);color:var(--mute);padding-top:8px}
+@media(max-width:899px){html{scroll-padding-top:64px}}
+@media(prefers-reduced-motion:no-preference){:root{scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<!-- Drawings, defined once and reused on the map and beside each chapter heading -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="s-cliffs" viewBox="0 0 60 60">
+    <path class="w" d="M14 52 17 17l9-7 7 5 9-6 10 5v38z"/>
+    <path class="ink thin" d="M27 22v9M34 27v13M42 19v11M47 32v11M22 40v6"/>
+    <path class="ink thin" d="M21 14c-1 12 0 24-1 36"/>
+    <path class="ink thin" d="M1 55q3-3 6 0t6 0M4 49q3-3 6 0"/>
+  </symbol>
+  <symbol id="s-hut" viewBox="0 0 60 60">
+    <path class="w" d="M38 24v-12h6v17z"/>
+    <path class="w" d="M16 30h28v21H16z"/>
+    <path class="w" d="M10 32 30 14l20 18z"/>
+    <path class="paper" d="M26 51v-9a4 4 0 0 1 8 0v9z"/>
+    <path class="ink thin" d="M18 27l4-4M26 27l5-6M36 28l3-4M41 9c-3-3 3-5 0-8"/>
+    <path class="ink" d="M8 51h44"/>
+  </symbol>
+  <symbol id="s-gate" viewBox="0 0 60 60">
+    <path class="w" d="M8 52V18h4v4h4v-4h4v10h20V18h4v4h4v-4h4v34H38V41a8 8 0 0 0-16 0v11z"/>
+    <path class="ink thin" d="M26 35v17M30 33v19M34 35v17M22 42h16M22 47h16"/>
+    <path class="ink" d="M4 52h52"/>
+  </symbol>
+  <symbol id="s-sword" viewBox="0 0 60 60">
+    <path class="w" d="M10 53q20-14 40 0z"/>
+    <path class="paper" d="M30 47 27 19h6z"/>
+    <path class="ink" d="M19 17q11 6 22 0M30 18V9" style="stroke-width:2.4"/>
+    <circle class="dark" cx="30" cy="6.500" r="2.500"/>
+    <circle class="dark" cx="19" cy="17" r="1.600"/><circle class="dark" cx="41" cy="17" r="1.600"/>
+  </symbol>
+  <symbol id="s-ship" viewBox="0 0 60 60">
+    <path class="w" d="M9 40h42l-7 11H17z"/>
+    <path class="ink" d="M30 40V7"/>
+    <path class="dark" d="M32 11c12 5 14 17 0 25zM28 15c-10 5-11 15 0 21zM30 7h8l-2 2 2 2h-8z"/>
+    <path class="ink thin" d="M3 56q3-3 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0"/>
+  </symbol>
+  <symbol id="s-swamp" viewBox="0 0 60 60">
+    <circle class="w" cx="12" cy="17" r="8"/><circle class="w" cx="24" cy="15" r="7"/><circle class="w" cx="18" cy="10" r="7"/>
+    <path class="ink" d="M17 53c2-12-3-18 1-30M18 36c5-4 7-8 6-14M17 32c-5-3-7-7-6-10" style="stroke-width:2.2"/>
+    <path class="flame" d="M35 53c-7-6-1-10-2-17 6 4 10 10 4 17z"/>
+    <path class="dark" d="M43 53q1-6 7-6 5 0 6 6z"/><path class="ink thin" d="M56 52q4-1 3-5"/><circle class="dark" cx="45" cy="47.500" r="1.300"/>
+    <path class="ink" d="M4 53h54"/>
+  </symbol>
+  <symbol id="s-flower" viewBox="0 0 24 24">
+    <g fill="var(--petal)" stroke="var(--ink)" stroke-width="1"><circle cx="12" cy="5.500" r="4"/><circle cx="18.200" cy="10" r="4"/><circle cx="15.800" cy="17.300" r="4"/><circle cx="8.200" cy="17.300" r="4"/><circle cx="5.800" cy="10" r="4"/></g>
+    <circle cx="12" cy="12" r="2.600" fill="var(--flame)" stroke="var(--ink)" stroke-width="1"/>
+  </symbol>
+</svg>
+
+<div class="wrap" id="top">
+<header>
+  <div class="eyebrow">A storybook in six short chapters</div>
+  <h1>Identity Lockdown Quest</h1>
+  <p class="lede">Six chapters, each one a set of doors to lock against identity thieves. Check things off as you go and watch your traveler cross the map. Do it on a laptop with your phone beside you. Two or three sittings is plenty. If someone has already applied for credit in your name, start with the box marked "Start here."</p>
+  <svg class="rule" viewBox="0 0 120 10" aria-hidden="true"><path d="M0 5h48M72 5h48M60 1l5 4-5 4-5-4z" fill="none" stroke="currentColor" stroke-width="1.500"/></svg>
+</header>
+
+<div class="mini">
+  <b id="mscore">0%</b><span id="mrank">Farm Hand</span>
+  <div class="track" aria-hidden="true"><i id="mbar"></i></div>
+  <a href="#top">Map</a>
+</div>
+
+<aside aria-label="Your progress">
+  <svg class="map" viewBox="0 0 320 404" role="group" aria-label="Map of the six chapters. Your traveler moves along the road as you check things off. Each stop is a link to its chapter.">
+    <path class="sea" d="M0 0H82C72 30 84 70 76 100 66 135 40 150 44 190c4 25 40 35 48 70 8 40 18 80-22 144H0z"/>
+    <path class="ripple" d="M10 34q4-4 8 0t8 0M38 62q4-4 8 0t8 0M8 150q4-4 8 0t8 0M14 214q4-4 8 0t8 0M40 364q4-4 8 0t8 0M8 384q4-4 8 0t8 0"/>
+    <text class="place" x="8" y="18">Florin Channel</text>
+    <path class="road" id="route" d="M14 112C40 118 90 112 134 92 170 76 215 84 252 100 226 96 170 104 150 130 138 148 134 166 134 186 134 216 180 240 228 252 196 258 150 262 108 288 132 300 150 348 214 360"/>
+    <path class="road walked" id="walked" d="M14 112C40 118 90 112 134 92 170 76 215 84 252 100 226 96 170 104 150 130 138 148 134 166 134 186 134 216 180 240 228 252 196 258 150 262 108 288 132 300 150 348 214 360"/>
+
+    <a class="wp" href="#l1" data-x="134" data-y="92">
+      <use href="#s-cliffs" x="62" y="30" width="60" height="60"/>
+      <circle class="badge" cx="134" cy="92" r="11"/><text class="num" x="134" y="92">1</text>
+      <text class="lab" x="130" y="46">Freeze credit</text><text class="cnt" x="130" y="60"></text>
+    </a>
+    <a class="wp" href="#l2" data-x="252" data-y="100">
+      <use href="#s-hut" x="242" y="30" width="60" height="60"/>
+      <circle class="badge" cx="252" cy="100" r="11"/><text class="num" x="252" y="100">2</text>
+      <text class="lab end" x="308" y="128">Password manager</text><text class="cnt end" x="308" y="142"></text>
+    </a>
+    <a class="wp" href="#l3" data-x="134" data-y="186">
+      <use href="#s-gate" x="62" y="130" width="60" height="60"/>
+      <circle class="badge" cx="134" cy="186" r="11"/><text class="num" x="134" y="186">3</text>
+      <text class="lab" x="152" y="178">Guard logins</text><text class="cnt" x="152" y="192"></text>
+    </a>
+    <a class="wp" href="#l4" data-x="228" data-y="252">
+      <use href="#s-sword" x="246" y="192" width="60" height="60"/>
+      <circle class="badge" cx="228" cy="252" r="11"/><text class="num" x="228" y="252">4</text>
+      <text class="lab end" x="308" y="278">Claim accounts</text><text class="cnt end" x="308" y="292"></text>
+    </a>
+    <a class="wp" href="#l5" data-x="108" data-y="288">
+      <use href="#s-ship" x="18" y="232" width="60" height="60"/>
+      <circle class="badge" cx="108" cy="288" r="11"/><text class="num" x="108" y="288">5</text>
+      <text class="lab" x="8" y="314">Remove your data</text><text class="cnt" x="8" y="328"></text>
+    </a>
+    <a class="wp" href="#l6" data-x="214" data-y="360">
+      <use href="#s-swamp" x="236" y="314" width="60" height="60"/>
+      <circle class="badge" cx="214" cy="360" r="11"/><text class="num" x="214" y="360">6</text>
+      <text class="lab end" x="204" y="386">Watch for traps</text><text class="cnt end" x="204" y="400"></text>
+    </a>
+
+    <g id="hero" aria-hidden="true" style="transform:translate(14px,112px)">
+      <path d="M0-2-4-12h8z" fill="var(--ink)"/>
+      <circle cx="0" cy="-19" r="8.500" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.600"/>
+      <path d="M-8.300-21.500Q0-24.500 8.300-21.500L8-16.500Q0-19-8-16.500zM8-20l6-3-1 3 2 3z" fill="var(--ink)"/>
+      <circle cx="-3" cy="-19.600" r="1.100" fill="var(--panel)"/><circle cx="3" cy="-19.600" r="1.100" fill="var(--panel)"/>
+    </g>
+  </svg>
+
+  <div class="scorerow">
+    <span class="score" id="score">0%</span>
+    <span class="rank"><span id="rank">Farm Hand</span><span class="rankhint" id="rankhint"></span></span>
+  </div>
+  <div class="track" aria-hidden="true"><i id="bar"></i></div>
+  <p class="next" id="next" role="status"></p>
+  <p class="fine">Checkmarks are saved only in this browser. Never type your real passwords into this page.</p>
+  <button class="quiet" id="reset" style="margin-top:10px">Reset checkmarks</button>
+</aside>
+
+<main>
+<details class="side" open>
+  <summary><span class="eyebrow">Start here · The Pit of Despair</span>If someone applied for credit in your name</summary>
+  <p class="why">Do these first, then begin Chapter One. It feels worse than it is. Mostly, it is paperwork, done in this order.</p>
+  <ul>
+    <li>Call the company's fraud team. Get a case number, and write down the date and who you spoke to.</li>
+    <li>Ask them to close or deny it as fraud and remove the credit inquiry.</li>
+    <li>Ask whether anything was mailed, and whether it went to your address.</li>
+    <li>File at <a href="https://www.identitytheft.gov">IdentityTheft.gov</a>. Print or save the report right away.</li>
+    <li>Ask one credit bureau (Equifax, Experian or TransUnion) for a free <b>extended fraud alert</b>. Give them your FTC report. It lasts 7 years, and that bureau must tell the other two. It works alongside a freeze. <a href="https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts">FTC: freezes and fraud alerts</a></li>
+    <li>Pull all three credit reports now at <a href="https://www.annualcreditreport.com">annualcreditreport.com</a>. If you see an inquiry, account or address you don't know, send that bureau your FTC report and ask them to block it.</li>
+    <li><b>Optional:</b> to see what the thief used, ask for the application records under FCRA section 609(e). First ask the fraud team which address takes these requests and whether they need a police report. Send it with your FTC report, ID and proof of address, by a trackable method. They have 30 days to send the records, free.</li>
+  </ul>
+  <pre id="letter">[Date]
+[Company fraud department and address]
+
+Re: Identity theft, case number [number]
+
+I am a victim of identity theft. Under section 609(e) of the Fair Credit Reporting Act, please provide copies of the application and business transaction records relating to the fraudulent application or account opened in my name on or about [date].
+
+Enclosed are my FTC Identity Theft Report, a copy of my ID and proof of address. [Add "and a police report" if they asked for one.]
+
+Please also confirm in writing that I am not responsible, and remove any related credit inquiry.
+
+[Name]
+[Address]
+[Phone]</pre>
+  <button class="quiet" data-copy="letter">Copy letter</button>
+</details>
+
+<section class="ch" id="l1">
+  <div class="head"><div>
+    <div class="eyebrow">Chapter One · The Cliffs<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <h2>Freeze your credit</h2>
+  </div><svg class="spot" aria-hidden="true"><use href="#s-cliffs"/></svg></div>
+  <p class="why">A freeze blocks most new credit and accounts in your name: a wall nobody climbs without your say-so. It is free, and you can lift it when you apply for something. Equifax, Experian and TransUnion matter most, so do those today. The other three are extra walls. A freeze does not protect accounts you already have; Chapters Three and Six help with that. Each company is separate. Write these logins on paper for now and move them into your password manager in Chapter Two.</p>
+  <label class="task"><input type="checkbox" id="t44"><span><b>Read all three credit reports first</b><small><a href="https://www.annualcreditreport.com">annualcreditreport.com</a>. Look for accounts, addresses or inquiries you don't know.</small></span></label>
+  <label class="task"><input type="checkbox" id="t11"><span><b>Freeze Equifax</b><small><a href="https://www.equifax.com/personal/credit-report-services/credit-freeze/">equifax.com credit freeze</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t12"><span><b>Freeze Experian</b><small><a href="https://www.experian.com/freeze/center.html">experian.com freeze center</a>. A paid "lock" or an alert is not the same as the free freeze.</small></span></label>
+  <label class="task"><input type="checkbox" id="t13"><span><b>Freeze TransUnion</b><small><a href="https://www.transunion.com/credit-freeze">transunion.com credit freeze</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t14"><span><b>Freeze Innovis</b><small><a href="https://www.innovis.com/personal/securityFreeze">innovis.com security freeze</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t15"><span><b>Freeze ChexSystems</b><small>Covers new bank accounts. <a href="https://www.chexsystems.com/security-freeze/information">chexsystems.com</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t16"><span><b>Freeze NCTUE</b><small>Used by some phone, pay-TV and utility companies. <a href="https://www.nctue.com/consumers">nctue.com</a></small></span></label>
+</section>
+
+<section class="ch" id="l2">
+  <div class="head"><div>
+    <div class="eyebrow">Chapter Two · The Miracle Worker's Hut<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <h2>Set up a password manager and one master passphrase</h2>
+  </div><svg class="spot" aria-hidden="true"><use href="#s-hut"/></svg></div>
+  <p class="why">A password manager remembers a different strong password for every site. You remember one passphrase. It is the nearest thing to a miracle in this book.</p>
+  <table>
+    <tr class="h"><th>Choice</th><th>Cost (checked Nov 30, 2026)</th><th>Pick it if</th></tr>
+    <tr><td><a href="https://bitwarden.com/pricing/">Bitwarden Free</a></td><td data-l="Cost">Free. Unlimited passwords and devices.</td><td data-l="Pick it if">You want a solid free manager.</td></tr>
+    <tr><td><a href="https://bitwarden.com/pricing/">Bitwarden Premium / Families</a></td><td data-l="Cost">$19.80 a year / $47.88 a year for up to 6</td><td data-l="Pick it if">You want emergency access and health reports.</td></tr>
+    <tr><td><a href="https://1password.com/pricing/password-manager">1Password Individual / Families</a></td><td data-l="Cost">$3.99 a month / $5.99 a month for 5, billed yearly (first-year discount offered to new customers)</td><td data-l="Pick it if">You want polish, or a relative can help you recover.</td></tr>
+    <tr><td>Apple Passwords / Google Password Manager</td><td data-l="Cost">Free, built in</td><td data-l="Pick it if">You only use one company's devices.</td></tr>
+  </table>
+
+  <h3>Passphrase generator</h3>
+  <div class="box">
+    <b id="phraseNote" class="warn">Example only. Never use this one. Roll to make your own.</b>
+    <div id="phrase" aria-live="polite">giant-cliff-goblet-swamp-pillow</div>
+    <div class="row">
+      <button id="new">Roll a new passphrase</button>
+      <button class="quiet" id="copyPhrase" data-copy="phrase" disabled>Copy</button>
+      <label>Words <select id="count"><option>4</option><option>5</option><option selected>6</option><option>7</option></select></label>
+      <label>Between words <select id="sep"><option value="-">dash -</option><option value=" ">space</option><option value=".">dot .</option></select></label>
+      <label><input type="checkbox" id="cap"> Capitals and a number</label>
+    </div>
+    <small id="strength">Copy turns on once you roll your own.</small>
+    <small>Made on your own device and never saved or sent. Write it on paper before you leave this page. Roll until you can picture it, but do not hand-pick or swap words. Random words are what hold off a brute squad.</small>
+  </div>
+  <p><b>What they look like.</b> These are public examples, so never use them:</p>
+  <pre>giant-cliff-goblet-swamp-pillow
+Pirate Mask Rope Wizard Castle 6
+sword.glove.horse.miracle.cheese</pre>
+  <div class="say">
+    <svg viewBox="0 0 60 60" aria-hidden="true"><use href="#s-hut"/></svg>
+    <p class="bubble" role="note"><b>Tip: picture a tiny movie.</b> A giant climbs a cliff holding a goblet, then naps in a swamp on a pillow.</p>
+  </div>
+
+  <label class="task"><input type="checkbox" id="t21"><span><b>Choose a password manager and install it</b><small>On the laptop, the phone and the browser.</small></span></label>
+  <label class="task"><input type="checkbox" id="t22"><span><b>Create your master passphrase</b><small>Six or more words, used nowhere else. Type it into the manager, never into this page.</small></span></label>
+  <label class="task"><input type="checkbox" id="t23"><span><b>Write down the passphrase and recovery code</b><small>Keep the paper somewhere safe at home. In 1Password this is the Emergency Kit.</small></span></label>
+  <label class="task"><input type="checkbox" id="t24"><span><b>Turn on two-step sign-in for the manager itself</b><small>Keep its recovery code on the same paper. Together they open your vault, so keep that paper private at home.</small></span></label>
+</section>
+
+<section class="ch" id="l3">
+  <div class="head"><div>
+    <div class="eyebrow">Chapter Three · The Castle Gate<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <h2>Guard your logins</h2>
+  </div><svg class="spot" aria-hidden="true"><use href="#s-gate"/></svg></div>
+  <p class="why">Do these in order. Your email is the gate key: whoever controls it can reset almost everything else. Best sign-in protection first: passkey or security key, then an authenticator app, then text message.</p>
+  <label class="task"><input type="checkbox" id="t31"><span><b>Email: new password and two-step sign-in</b><small>Every address you use.</small></span></label>
+  <label class="task"><input type="checkbox" id="t32"><span><b>Email: check forwarding, filters and recovery contacts</b><small>Remove anything you did not set up, plus old devices and sessions.</small></span></label>
+  <label class="task"><input type="checkbox" id="t33"><span><b>Apple or Google account</b><small>New password, two-step sign-in, check the device list.</small></span></label>
+  <label class="task"><input type="checkbox" id="t34"><span><b>Banks, cards and payment apps</b></span></label>
+  <label class="task"><input type="checkbox" id="t35"><span><b>Phone company: password plus port-out or SIM lock</b><small>Stops someone moving your number to their phone.</small></span></label>
+  <label class="task"><input type="checkbox" id="t36"><span><b>Health, tax, shopping and social accounts</b><small>Start with any that store a card. Save backup codes.</small></span></label>
+</section>
+
+<section class="ch" id="l4">
+  <div class="head"><div>
+    <div class="eyebrow">Chapter Four · A Name Worth Saying<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <h2>Claim your government accounts</h2>
+  </div><svg class="spot" aria-hidden="true"><use href="#s-sword"/></svg></div>
+  <p class="why">Introduce yourself, by name, before an impostor does. Open the government accounts yourself before someone else does.</p>
+  <label class="task"><input type="checkbox" id="t41"><span><b>Create your Social Security account</b><small><a href="https://www.ssa.gov/myaccount/">ssa.gov/myaccount</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t42"><span><b>Get an IRS Identity Protection PIN</b><small><a href="https://www.irs.gov/ippin">irs.gov/ippin</a>. Helps stop someone filing a tax return as you. <b>The online tool is closed until mid-January 2027</b>, so set a reminder. The PIN changes every year, so get the new one each January.</small></span></label>
+  <label class="task"><input type="checkbox" id="t43"><span><b>Look into E-Verify Self Lock</b><small><a href="https://www.e-verify.gov/employees/employee-self-services/mye-verify/self-lock">E-Verify Self Lock page</a>. Needs a free myE-Verify account. Unlock before starting a new job.</small></span></label>
+</section>
+
+<section class="ch" id="l5">
+  <div class="head"><div>
+    <div class="eyebrow">Chapter Five · The Ship with Black Sails<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <h2>Remove your data from broker sites</h2>
+  </div><svg class="spot" aria-hidden="true"><use href="#s-ship"/></svg></div>
+  <p class="why">Data brokers publish your address, phone and relatives. Removal makes you harder to target, like a pirate everyone has heard of and nobody can find. It does not pull back a leaked Social Security number, which is why Chapter One comes first.</p>
+  <div class="box">
+    <b>Optery identity theft victim code: 20% off</b>
+    <div class="row"><span class="code" id="code">62NNMVpx</span><button class="quiet" data-copy="code">Copy code</button><a class="btn" href="https://www.optery.com/pricing/" target="_blank" rel="noopener">Sign up at Optery</a></div>
+    <small>Enter the code at checkout. It is for identity theft victims, and Optery may ask for proof. Their Extended plan (middle paid tier, about $149 a year before the discount) is a good fit. Check the price at checkout. First purchases have a 30-day money-back guarantee.</small>
+  </div>
+  <label class="task"><input type="checkbox" id="t51"><span><b>Sign up for Optery and add your names and past cities</b></span></label>
+  <label class="task"><input type="checkbox" id="t52"><span><b>Stop prescreened credit offers</b><small><a href="https://www.optoutprescreen.com">optoutprescreen.com</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t53"><span><b>Set up Google "Results about you"</b><small><a href="https://myactivity.google.com/results-about-you">Open the Google tool</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t54"><span><b>Close old accounts and tighten social media privacy</b></span></label>
+</section>
+
+<section class="ch" id="l6">
+  <div class="head"><div>
+    <div class="eyebrow">Chapter Six · The Fire Swamp<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <h2>Watch for traps</h2>
+  </div><svg class="spot" aria-hidden="true"><use href="#s-swamp"/></svg></div>
+  <p class="why">Three dangers live here: trouble you don't notice, devices left unguarded, and callers with a good story. Catch trouble early and don't open the gate for a good story.</p>
+  <label class="task"><input type="checkbox" id="t61"><span><b>Turn on bank and card transaction alerts</b></span></label>
+  <label class="task"><input type="checkbox" id="t62"><span><b>Sign up for USPS Informed Delivery</b><small><a href="https://informeddelivery.usps.com">informeddelivery.usps.com</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t63"><span><b>Check your email for breaches</b><small><a href="https://haveibeenpwned.com">haveibeenpwned.com</a></small></span></label>
+  <label class="task"><input type="checkbox" id="t64"><span><b>Update devices, set screen locks, turn on Find My</b><small>Remove apps and browser extensions you don't use.</small></span></label>
+  <label class="task"><input type="checkbox" id="t65"><span><b>Secure the Wi-Fi router</b><small>New admin password, latest update, WPA2 or WPA3.</small></span></label>
+  <label class="task"><input type="checkbox" id="t66"><span><b>Agree on a family code word</b><small>Ask for it on any urgent call about money, even if the voice sounds right.</small></span></label>
+  <label class="task"><input type="checkbox" id="t67"><span><b>Promise the three rules</b><small>Never give a one-time code to a caller. Call companies back on a number you looked up yourself. Never move money to "keep it safe," and never let a caller install an app or see your screen.</small></span></label>
+</section>
+
+</main>
+
+<footer>The end. No kissing parts.</footer>
+</div>
+
+<script>
+const WORDS=[...new Set(`acorn actor adobe agate almond alpine amber anchor angel ankle antler anvil apple apron arch arrow aspen atlas attic autumn avocado badge bagel baker balcony bamboo banana banjo barley barn barrel basil basin basket beacon beagle bean beard beaver bedrock beetle bell bench berry birch biscuit bison blanket blossom bluff board boat bobcat bonfire bonnet book boot bottle boulder bowl bracket branch brass bread breeze brick bridge brook broom brush bubble bucket buckle buffalo bugle bulb bumble bundle bunny burrow butter button cabin cable cactus camel camera camp canal candle candy canoe canvas canyon cape caramel card cargo carpet carrot cart castle catfish cattle cave cedar cellar cello chain chair chalk channel chapel cheese cherry chess chest chicken chili chimney chisel chorus cider cinder circle citrus clam clay cliff cloak clock cloud clover coal coast cobalt cocoa coconut coffee coil coin collar comet compass cookie copper coral cork corn cottage cotton couch cougar cove cowboy coyote crab cradle crane crater crayon creek crest cricket crocus crow crown crumb crystal cube cuckoo cup curtain cushion cycle cymbal daisy dance dawn deck deer delta denim desert desk dew diamond diary dice dill dime dinner dock doctor dolphin dome donkey donut door dove dragon drawer dream drift drill drum duck dune dust eagle easel echo eclipse eel egg elbow elder elk elm ember emerald engine envelope ermine fabric falcon fan farm faucet feather fence fennel fern ferry fiddle field fig film finch fir fire fish flag flame flannel flask flint float flock flour flower flute foam fog foil forest forge fork fort fossil fountain fox frame freckle freight fridge frog frost fruit fudge funnel furnace gadget galaxy gallon garage garden garlic garnet gate gauge gazebo gear gecko gem geyser ghost giant ginger giraffe glacier glass globe glove glue goat goblet goggles gold goose gopher gorge gourd grain granite grape grass gravel gravy griddle grill grotto grove guitar gull gumbo gutter hammer hammock hamster hand harbor harness harp harvest hat hatch hawk hay hazel heart hearth heather hedge helmet herb heron hickory hill hinge hippo hive hobby holly honey hood hoof hook hoop horn horse hose hotel hound house hut ice icicle igloo inch ink inlet iris iron island ivory ivy jacket jade jaguar jam jar jasmine jeans jelly jewel jigsaw jockey journal judge juice jumper jungle juniper kale kayak kernel kettle key kiln kimono king kiosk kite kitten kiwi knight knob knot koala ladder ladle lagoon lake lamb lamp lance lantern lapel larch lark lasso latch lattice laurel lava lawn leaf leather ledge lemon lentil leopard letter lettuce lever library lichen lid lilac lily lime linen lion lipstick lizard llama loaf lobster locket log loom lotus lumber lunar lunch lute lynx magnet magpie mailbox mallet mammoth mango mantle maple marble march margin market marsh mask mast mattress meadow medal melody melon mentor menu mesa metal meteor midnight mill mimosa mineral mint mirror mist mitten moat mocha model mole monkey moon moose mosaic moss moth motor mountain mouse muffin mug mulberry mule mural museum mushroom music mustard myrtle nacho nail napkin narwhal navy nectar needle neon nest net nettle newt nickel night noodle north notch note novel nugget nurse nutmeg oak oar oasis oat ocean ochre octopus office olive omelet onion onyx opal opera orange orbit orchard orchid organ oriole osprey ostrich otter outpost oval oven owl oxygen oyster paddle padlock pail paint palace palm pancake panda panel pansy panther papaya paper parade parcel park parrot parsley pasta pastel pasture patch path patio paw pea peach peacock peak peanut pear pearl pebble pecan pedal pelican pencil penguin penny peony pepper perch petal pewter phone piano pickle picnic pier pigeon pillow pilot pine pioneer pipe pirate pistachio pitcher pizza plank planet plaster plate plaza plum plume plywood pocket poem polar pollen poncho pond pony poodle popcorn poplar poppy porch port postage potato pouch powder prairie pretzel prism prize puddle puffin pulley pumpkin puppet puppy purse puzzle pylon quail quarry quartz queen quest quill quilt quince quiver rabbit raccoon radar radio radish raft rail rain raisin rake ramp ranch raven ravine razor recipe reed reef relay ribbon rice riddle ridge rifle ring ripple river road robin robot rock rocket rodeo roller roof rooster root rope rose rotor rowboat ruby rudder rug ruler rumba runway rust saddle safari saffron sage sail salad salmon salsa salt sand sandal sapphire sardine sash satchel satin saucer sausage saw saxophone scale scallop scarf school scissors scone scooter scout screen screw scroll sculpture seal season seaweed seed sequoia shack shadow shamrock shark shawl shed sheep shelf shell shield shingle ship shirt shoe shore shovel shrimp shrub shutter shuttle sickle sierra signal silk silver siren sketch skillet skirt skunk sky slate sled sleeve slipper slope sloth smoke snack snail snow soap sock soda sofa soil solar sonnet sorbet soup spade spaniel spark sparrow spatula spear spice spider spindle spinach spiral splash sponge spool spoon sprout spruce squash squid squirrel stable stadium staff stage stair stamp staple star statue steam steeple stem stencil step stew stick stirrup stocking stone stool stork storm stove strap straw stream street string stripe studio stump submarine sugar suitcase summer summit sundial sunflower sunset surf sushi swamp swan sweater swing switch sword syrup table tablet tackle taco tadpole tag tail tailor talon tambourine tandem tangerine tank tapestry target tartan tassel tavern teacup teapot temple tennis tent terrace thimble thistle thorn thread throne thumb thunder thyme ticket tide tiger tile timber tinsel toad toast toboggan toffee tomato tongs tool topaz torch tornado tortoise toucan towel tower town toy track tractor trail train tram trapeze tray treasure tree trellis trench triangle tribe trinket tripod trolley trombone trophy trout trowel truck truffle trumpet trunk tuba tulip tuna tundra tunnel turbine turkey turnip turtle tusk tuxedo tweed twig twine umbrella uncle unicorn uniform union upland urchin urn utensil valley valve vanilla vapor vase vault velvet vendor veranda verse vessel vest village vine vinegar vineyard violet violin visor voice volcano voyage waffle wagon waist walnut walrus wand wardrobe warehouse wasp watch water wave wax weasel weather weaver wedge weed well whale wharf wheat wheel whisk whisker whistle wicker widget willow windmill window wing winter wire wizard wolf wombat wood wool workshop wreath wren wrench wrist yacht yak yam yard yarn yeast yodel yogurt yolk zebra zenith zephyr zigzag zinc zipper zodiac zone zucchini`.split(/\s+/))];
+
+const $=id=>document.getElementById(id);
+// Unbiased random integer from the browser's cryptographic generator
+function rand(n){const max=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=max);return a[0]%n}
+function roll(){
+  const n=+$('count').value, cap=$('cap').checked;
+  let w=Array.from({length:n},()=>WORDS[rand(WORDS.length)]);
+  if(cap)w=w.map(x=>x[0].toUpperCase()+x.slice(1));
+  let out=w.join($('sep').value); if(cap)out+=$('sep').value+rand(10);
+  $('phrase').textContent=out;
+  $('phraseNote').textContent='Yours, made just now on this device:';$('phraseNote').className='';$('copyPhrase').disabled=false;
+  const bits=Math.floor(n*Math.log2(WORDS.length)+(cap?Math.log2(10):0));
+  $('strength').textContent=`About ${bits} bits of randomness from a list of ${WORDS.length.toLocaleString()} words. `+(n<5?'Too short for a master passphrase. Let the manager make random passwords for everyday logins.':n<6?'Fine for less important things. Use 6 or more for the master passphrase.':n<7?'Strong choice for a master passphrase.':'Extra strong.');
+}
+$('new').onclick=roll;['count','sep','cap'].forEach(i=>$(i).onchange=roll);
+
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+  const el=$(b.dataset.copy),label=b.dataset.label||(b.dataset.label=b.textContent);
+  const done=t=>{b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=label,1800)};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);done('Selected. Press Ctrl/Cmd+C')};
+  try{navigator.clipboard.writeText(el.textContent).then(()=>done('Copied'),fallback)}catch(e){fallback()}
+});
+
+const KEY='lockdown-quest-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const boxes=[...document.querySelectorAll('.task input')];
+const levels=[...document.querySelectorAll('main section.ch')];
+const stops=[...document.querySelectorAll('.wp')];
+const RANKS=[[100,'Dread Pirate'],[75,'Masked Stranger'],[40,'Swordsman'],[1,'Cabin Hand'],[0,'Farm Hand']];
+
+// Where each stop sits along the road, as a fraction of its length (0 = the boat, 1 = the last stop)
+let road=null,roadLen=0,at=[];
+try{
+  road=$('route');roadLen=road.getTotalLength();
+  const N=400,pts=Array.from({length:N+1},(_,i)=>road.getPointAtLength(roadLen*i/N));
+  at=stops.map(s=>{const x=+s.dataset.x,y=+s.dataset.y;let best=0,bd=1e9;pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=i}});return best/N});
+}catch(e){road=null}
+
+function update(){
+  let total=0,walk=0;
+  levels.forEach((s,i)=>{
+    const b=[...s.querySelectorAll('.task input')],d=b.filter(x=>x.checked).length;total+=d;
+    const full=d===b.length,a=stops[i],title=s.querySelector('h2').textContent;
+    s.classList.toggle('done',full);
+    a.classList.toggle('lit',full);a.classList.toggle('half',!full&&d>0);
+    a.querySelector('.cnt').textContent=full?'done':`${d}/${b.length}`;
+    a.querySelector('.num').textContent=full?'✓':i+1;
+    a.setAttribute('aria-label',`Chapter ${i+1}: ${title}. ${d} of ${b.length} done.`);
+    if(road)walk+=(at[i]-(i?at[i-1]:0))*d/b.length;
+  });
+  const pct=Math.round(total/boxes.length*100);
+  $('score').textContent=$('mscore').textContent=pct+'%';
+  $('bar').style.width=$('mbar').style.width=pct+'%';
+  const r=RANKS.findIndex(x=>pct>=x[0]);
+  $('rank').textContent=$('mrank').textContent=RANKS[r][1];
+  $('rankhint').textContent=r?(RANKS[r-1][0]>1?`Next rank at ${RANKS[r-1][0]}%`:'Next rank at your first checkmark'):'Top rank';
+  if(road){
+    const p=road.getPointAtLength(roadLen*walk);
+    $('hero').style.transform=`translate(${p.x}px,${p.y}px)`;
+    $('walked').style.strokeDasharray=`${roadLen*walk} 9999`;
+  }
+  const nx=boxes.find(b=>!b.checked),el=$('next');
+  el.textContent='';
+  if(nx){
+    const a=document.createElement('a');a.href='#'+nx.closest('section').id;a.textContent=nx.closest('label').querySelector('b').textContent;
+    a.onclick=e=>{e.preventDefault();const l=nx.closest('label');nx.focus({preventScroll:true,focusVisible:true});l.scrollIntoView({block:'center'});l.classList.add('flash');setTimeout(()=>l.classList.remove('flash'),2500)};
+    el.append(`${total} of ${boxes.length} done. Next: `,a);
+  }else el.textContent=`All ${boxes.length} done. The road is walked and every gate is locked.`;
+}
+boxes.forEach(b=>{b.checked=!!saved[b.id];b.onchange=()=>{saved[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}update()}});
+let armed=false,armTimer;
+$('reset').onclick=e=>{
+  const btn=e.target;
+  if(!armed){armed=true;btn.textContent='Click again to clear all';clearTimeout(armTimer);armTimer=setTimeout(()=>{armed=false;btn.textContent='Reset checkmarks'},3000);return}
+  clearTimeout(armTimer);armed=false;btn.textContent='Reset checkmarks';saved={};try{localStorage.removeItem(KEY)}catch(x){}boxes.forEach(b=>b.checked=false);update();
+};
+update();
+</script>
+</body>
+</html>

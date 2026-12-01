@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Turn a single-page HTML app (a Claude artifact fragment or a full page)
+into site/<name>/ ready to deploy.
+
+  python3 tools/add_applet.py SOURCE.html NAME --title "Shown Name" [--update]
+
+It wraps fragments in a full HTML document, adds noindex and an install
+manifest, and prints a privacy and portability report. It never deploys.
+"""
+import argparse, html, json, pathlib, re, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+PRIVATE_TERMS = pathlib.Path.home() / ".config" / "applets" / "private-terms.txt"
+ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com",
+                 "cdn.jsdelivr.net", "unpkg.com"}
+
+HEAD = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>body{{margin:0}}[hidden]{{display:none!important}}img{{max-width:100%}}</style>
+</head>
+<body>
+{body}
+</body>
+</html>
+"""
+
+ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="{bg}"/>
+<text x="256" y="340" font-family="Georgia,serif" font-size="280" font-weight="700"
+ text-anchor="middle" fill="{fg}">{letter}</text>
+</svg>
+"""
+
+
+def report(name, page):
+    """Print what a human should look at before this goes on the web."""
+    flags = []
+    for m in set(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", page)):
+        flags.append(f"email address: {m}")
+    for m in set(re.findall(r"\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b", page)):
+        flags.append(f"phone-like number: {m}")
+    if PRIVATE_TERMS.exists():
+        for term in PRIVATE_TERMS.read_text().splitlines():
+            term = term.strip()
+            if term and not term.startswith("#") and term.lower() in page.lower():
+                flags.append(f"private term from {PRIVATE_TERMS.name}: {term}")
+    else:
+        flags.append(f"no {PRIVATE_TERMS} yet, so names were not checked")
+    hosts = set(re.findall(r'(?:src|href)="https://([^/"]+)', page))
+    for h in sorted(hosts):
+        kind = "loads" if re.search(rf'src="https://{re.escape(h)}', page) or \
+            re.search(rf'<link[^>]+href="https://{re.escape(h)}', page) else "links to"
+        if kind == "loads" and h not in ALLOWED_HOSTS:
+            flags.append(f"loads code or styles from an unusual host: {h}")
+    if "window.claude" in page or "claude.use(" in page:
+        flags.append("uses claude.ai runtime features, which will not work off claude.ai")
+    keys = set(re.findall(r"""(?:KEY\s*=\s*|localStorage\.(?:get|set)Item\()['"]([^'"]+)""", page))
+    others = {}
+    for other in SITE.glob("*/index.html"):
+        if other.parent.name == name:
+            continue
+        for k in re.findall(r"""(?:KEY\s*=\s*|localStorage\.(?:get|set)Item\()['"]([^'"]+)""",
+                            other.read_text()):
+            others[k] = other.parent.name
+    for k in keys:
+        if k in others:
+            flags.append(f"storage key '{k}' is also used by '{others[k]}'; rename one")
+    print(f"\nStorage keys: {', '.join(sorted(keys)) or 'none found'}")
+    print("Review before deploying:" if flags else "No privacy or portability flags.")
+    for f in flags:
+        print("  -", f)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("source")
+    ap.add_argument("name", help="URL folder, lowercase-with-dashes")
+    ap.add_argument("--title", required=True, help="name shown when installed as an app")
+    ap.add_argument("--short", help="short name under the app icon (default: title)")
+    ap.add_argument("--color", default="#2a251e", help="icon background color")
+    ap.add_argument("--update", action="store_true", help="replace an existing applet")
+    a = ap.parse_args()
+
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.name):
+        sys.exit("name must be lowercase letters, digits and single dashes")
+    out = SITE / a.name
+    if out.exists() and not a.update:
+        sys.exit(f"{out} already exists; pass --update to replace it")
+
+    src = pathlib.Path(a.source).expanduser().read_text()
+    if re.match(r"\s*<!doctype", src, re.I):
+        page = src
+        if 'name="robots"' not in page:
+            page = re.sub(r"(<head[^>]*>)", r'\1\n<meta name="robots" content="noindex,nofollow">',
+                          page, count=1, flags=re.I)
+        if 'rel="manifest"' not in page:
+            page = re.sub(r"(<head[^>]*>)", r'\1\n<link rel="manifest" href="manifest.webmanifest">'
+                          '\n<link rel="icon" href="icon.svg" type="image/svg+xml">',
+                          page, count=1, flags=re.I)
+    else:
+        # Artifact fragments start with <title>, <meta> and <link> tags; those belong in <head>.
+        lead = re.match(r"(\s*(?:<title>.*?</title>|<meta\b[^>]*>|<link\b[^>]*>)\s*)+", src, re.S)
+        head_tags = lead.group(0).strip() if lead else ""
+        head_tags = re.sub(r'<meta name="claude:[^"]*"[^>]*>\s*', "", head_tags)
+        body = src[lead.end():] if lead else src
+        page = HEAD.format(body=body.strip()).replace("</head>", head_tags + "\n</head>", 1)
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page)
+    (out / "manifest.webmanifest").write_text(json.dumps({
+        "name": a.title, "short_name": a.short or a.title,
+        "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": a.color, "theme_color": a.color,
+        "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}],
+    }, indent=2) + "\n")
+    (out / "icon.svg").write_text(ICON.format(bg=a.color, fg="#f6efdc",
+                                              letter=html.escape(a.title.strip()[0].upper())))
+    print(f"Wrote {out.relative_to(ROOT)}/ (index.html, manifest.webmanifest, icon.svg)")
+    report(a.name, page)
+
+
+if __name__ == "__main__":
+    main()
