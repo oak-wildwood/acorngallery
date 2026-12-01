@@ -2,7 +2,7 @@
 """Build what goes live, into a folder. Used by tools/deploy.sh.
 
   python3 tools/build.py acorn NAME OUT     # site/NAME + shared/ + the acorn bar
-  python3 tools/build.py home OUT           # jar/ + shared/, listing the published acorns
+  python3 tools/build.py home OUT           # gallery/ + shared/, listing the published acorns
   python3 tools/build.py studio OUT         # the private studio: every acorn, drafts included
   python3 tools/build.py studio OUT --locked  # a placeholder studio with no drafts in it
   python3 tools/build.py published | drafts # acorn names, one per line
@@ -13,12 +13,12 @@ its manifest.webmanifest, the "blurb" and "gathered" date in its acorn.json,
 and its preview.jpg screenshot when it has one (made by tools/preview.py). Only
 the screenshots of listed acorns are copied to the home page, as
 previews/NAME.jpg. Drafts ("published": false) only go to the studio, which
-jar/studio-worker.js puts behind a password (see tools/deploy.sh).
+gallery/studio-worker.js puts behind a password (see tools/deploy.sh).
 """
 import hashlib, json, pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE, JAR, SHARED = ROOT / "site", ROOT / "jar", ROOT / "shared"
+SITE, JAR, SHARED = ROOT / "site", ROOT / "gallery", ROOT / "shared"
 
 
 def config():

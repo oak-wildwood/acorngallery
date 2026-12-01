@@ -1,11 +1,11 @@
 ---
 name: publish-acorn
-description: Publish a single-page HTML app (usually a Claude artifact built in this session or an earlier one) to the user's acornjar on Cloudflare Workers (<name>.<subdomain>.workers.dev), so it gets a plain web URL they control and can be installed as an app, and ship later changes to an acorn that is already published. Use when the user says "publish this as an acorn", "ship it to acornjar", "make it an acorn", "add it to acorns", "publish this as an applet", or says "ship it" / "deploy it" about a page that is already an acorn. When they say "ship it", "deploy it", "webify this" or "give this a real URL" about a page that is not an acorn yet, ask first whether it goes to acornjar, because not every artifact does. Not for full projects with a backend or build step (those get their own repo), and not for the claude.ai artifact itself.
+description: Publish a single-page HTML app (usually a Claude artifact built in this session or an earlier one) to the user's Acorn Gallery on Cloudflare Workers (<name>.<subdomain>.workers.dev), so it gets a plain web URL they control and can be installed as an app, and ship later changes to an acorn that is already published. Use when the user says "publish this as an acorn", "ship it to the gallery", "ship it to acornjar", "make it an acorn", "add it to acorns", "publish this as an applet", or says "ship it" / "deploy it" about a page that is already an acorn. When they say "ship it", "deploy it", "webify this" or "give this a real URL" about a page that is not an acorn yet, ask first whether it goes to the gallery, because not every artifact does. Not for full projects with a backend or build step (those get their own repo), and not for the claude.ai artifact itself.
 ---
 
 # Publish an acorn
 
-The acornjar repo is the one this skill lives in, at `.claude/skills/publish-acorn/`.
+The acorngallery repo is the one this skill lives in, at `.claude/skills/publish-acorn/`.
 If this file was reached through a symlink (for example from `~/.claude/skills/`),
 find the repo with `realpath` on this file and go up three folders. Read the
 repo's `README.md` and `AGENTS.md` before the first publish in a session; the
@@ -15,7 +15,7 @@ Every acorn is a folder `site/<name>/`, deployed as its own Cloudflare Worker
 at `https://<name>.<subdomain>.workers.dev/`. The subdomain, the home page's
 name and the wrangler version are in `jar.json`; use that wrangler version
 wherever this skill says `wrangler@<version>`. This skill publishes content
-only. The home page (`jar/`) is platform: it rebuilds itself from `site/` on
+only. The home page (`gallery/`) is platform: it rebuilds itself from `site/` on
 every publish, so never edit it here.
 
 ## Drafts first
@@ -34,7 +34,7 @@ applies to drafts too, because the repo itself may be public.
 
 An idea gets brainstormed and built as a Claude artifact, and changed there
 until the user is happy. Only some artifacts become acorns. When the user says
-to ship one to acornjar, this skill imports it with a pull request.
+to ship one to the gallery, this skill imports it with a pull request.
 
 After that, **the repo holds what is published** and the artifact is where
 changes are developed. A round of changes starts from the repo copy, is
@@ -108,7 +108,7 @@ acorn").
    new entry.
 7. **Confirm before publishing.** Publishing makes the page reachable by
    anyone with the link, and a public repo lists it. If the user's request
-   already said to ship or publish this page to acornjar, that is the go-ahead,
+   already said to ship or publish this page to the gallery, that is the go-ahead,
    unless step 4 or 5 found something: then show the findings and ask. If the
    user only asked what it would take, show `git diff --stat`, the safeguards
    result and the URL it will get, and ask.
@@ -119,7 +119,7 @@ acorn").
    1. Work in a separate worktree off `origin/main`, because another session
       may have the main checkout on another branch:
       ```bash
-      git fetch && git worktree add -b feat/<name> ../acornjar-<name> origin/main
+      git fetch && git worktree add -b feat/<name> ../acorngallery-<name> origin/main
       ```
       Build there (steps 3 to 6) or copy the built `site/<name>/` in.
    2. Commit, push and open the PR with a conventional-commit title (the

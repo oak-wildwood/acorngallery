@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌰 acornjar
+# 🌰 The Acorn Gallery
 
 **Keep the things you make with Claude. Give each one its own web address.**
 
@@ -27,7 +27,7 @@ but it lives inside that conversation. Sharing it means sharing a claude.ai
 link, and you don't decide where it lives, what it looks like, or how long it
 sticks around.
 
-acornjar moves those creations out into the open web, on your own terms:
+The Acorn Gallery moves those creations out into the open web, on your own terms:
 
 - 🔗 **Its own address.** Each one gets a plain link like
   `https://packing-list.yourname.workers.dev`, which you can text to anyone.
@@ -40,7 +40,7 @@ acornjar moves those creations out into the open web, on your own terms:
 - 💸 **Free to host.** Cloudflare serves pages like these at no cost.
 
 Each published page is called an **acorn**. The gallery is where they're on
-show. (The project and its repo are still called acornjar.)
+show.
 
 ### 🗺️ The first acorn
 
@@ -54,7 +54,7 @@ your identity after someone opens credit in your name.
 | Hosting on Cloudflare (`*.workers.dev` address) | Free |
 | GitHub account (to keep your copy) | Free |
 | Claude Code (does the setup and publishing for you) | Included with a paid Claude plan |
-| Your own domain, like `myjar.com` | Optional, roughly $10–15 a year |
+| Your own domain, like `mygallery.com` | Optional, roughly $10–15 a year |
 
 Cloudflare's free plan doesn't charge for serving static pages like acorns.
 Check [their pricing](https://developers.cloudflare.com/workers/platform/pricing/)
@@ -83,11 +83,11 @@ create two free accounts and say yes at a few points.
 
 2. **Get your copy.** Open Claude Code and say:
 
-   > Clone https://github.com/oak-wildwood/acornjar into a new folder called
-   > my-jar, save it as a new private repo on my GitHub, set jar.json up for my
+   > Clone https://github.com/oak-wildwood/acorngallery into a new folder called
+   > my-gallery, save it as a new private repo on my GitHub, set jar.json up for my
    > Cloudflare subdomain `<your-subdomain>`, and remove the example acorn.
 
-3. **Connect Cloudflare.** Say *"log me in to Cloudflare for acornjar"*. A
+3. **Connect Cloudflare.** Say *"log me in to Cloudflare for my acorn gallery"*. A
    browser window opens, and you click **Allow**. You only do this once.
 
 4. **Publish something.** In any chat where Claude made an artifact, or with
@@ -157,7 +157,7 @@ from anyone else are ignored. You can also run **Actions**, **Publish acorn**,
 secrets from the section above.
 
 **Set a password first.** The studio is a small Worker
-(`jar/studio-worker.js`) that asks for a password before it serves anything,
+(`gallery/studio-worker.js`) that asks for a password before it serves anything,
 drafts included. The password is a secret on that Worker, so it never goes in
 the repo, and nothing besides Cloudflare is needed. Until it's set, the studio
 shows "Studio locked", and deploys leave drafts out of it. To set it, after the
@@ -262,7 +262,7 @@ site/<name>/              CONTENT: one folder per acorn
   icon.svg                generated letter icon
   acorn.json              {"blurb", "gathered", "published"}; false = draft, studio only
   preview.jpg             screenshot of its first screen, the gallery's thumbnail
-jar/                      PLATFORM: the home page template, the acorn bar and the studio
+gallery/                  PLATFORM: the home page template, the acorn bar and the studio
   index.html              the gallery; its list of published acorns is filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
@@ -297,7 +297,7 @@ flowchart LR
   "subdomain": "acorngallery",
   "home": "home",
   "studio": "studio",
-  "repo": "https://github.com/oak-wildwood/acornjar",
+  "repo": "https://github.com/oak-wildwood/acorngallery",
   "wrangler": "4.169.1",
   "compatibility_date": "2026-11-01"
 }

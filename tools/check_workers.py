@@ -6,13 +6,13 @@
 Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.
 
 1. Refuses to deploy an acorn whose name is already taken by a Worker on the
-   account that isn't this jar's: deploying would silently replace it. A Worker
-   counts as the jar's when the live home page lists it, or its page carries
+   account that isn't this gallery's: deploying would silently replace it. A Worker
+   counts as the gallery's when the live home page lists it, or its page carries
    the acorn bar. ACORNJAR_ADOPT="name ..." overrides this for names you have
    checked by hand (the workflow's "Run workflow" button takes it as input).
    The studio's name (jar.json "studio") gets the same check; the studio counts
    as this project's when its responses carry the X-Acornjar: studio header
-   (jar/studio-worker.js) or its page carries the studio marker.
+   (gallery/studio-worker.js) or its page carries the studio marker.
 2. Warns about acorns removed from site/, or turned back into drafts, whose
    Worker is still live. Nothing deletes Workers automatically; delete them
    from the Cloudflare dashboard.
@@ -26,14 +26,14 @@ NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
 def get(url, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "acornjar-deploy", **(headers or {})})
+    req = urllib.request.Request(url, headers={"User-Agent": "acorngallery-deploy", **(headers or {})})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read().decode("utf-8", "replace")
 
 
 def studio_header(url):
-    """True when the Worker at url answers with jar/studio-worker.js's marker, even on a 401."""
-    req = urllib.request.Request(url, headers={"User-Agent": "acornjar-deploy"})
+    """True when the Worker at url answers with gallery/studio-worker.js's marker, even on a 401."""
+    req = urllib.request.Request(url, headers={"User-Agent": "acorngallery-deploy"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.headers.get("X-Acornjar") == "studio"
@@ -81,7 +81,7 @@ def main():
         if re.search(rf'"name":\s*"{re.escape(n)}"', home) or "acorn-bar" in page(f"https://{n}.{c['domain']}/"):
             continue
         errors.append(f"{n}: a Worker with this name already exists on the account and isn't one of "
-                      "this jar's acorns, so deploying would replace it. Rename the acorn, or if that "
+                      "this gallery's acorns, so deploying would replace it. Rename the acorn, or if that "
                       f"Worker really is this acorn, use Run workflow with adopt: {n}")
     studio = c["studio"]
     if studio and studio in live and studio not in adopt and not studio_header(c["studio_url"]) \
