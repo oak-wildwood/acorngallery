@@ -1,4 +1,4 @@
-# acorns
+# acornjar
 
 Small single-page tools ("acorns"), mostly built as Claude artifacts. Each
 acorn is a folder `site/<name>/` deployed as its own Cloudflare Worker with
