@@ -1,6 +1,6 @@
 ---
 name: publish-acorn
-description: Publish a single-page HTML app (usually a Claude artifact built in this session or an earlier one) to the user's acornjar on Cloudflare Workers (<name>.<subdomain>.workers.dev), so it gets a plain web URL they control and can be installed as an app. Use when the user says "publish this as an acorn", "publish this as an applet", "webify this", "put this on my site", "give this a real URL", "add it to acorns", "make it an acorn", or wants to share an artifact outside claude.ai. Not for full projects with a backend or build step (those get their own repo), and not for the claude.ai artifact itself.
+description: Publish a single-page HTML app (usually a Claude artifact built in this session or an earlier one) to the user's acornjar on Cloudflare Workers (<name>.<subdomain>.workers.dev), so it gets a plain web URL they control and can be installed as an app, and ship later changes to an acorn that is already published. Use when the user says "publish this as an acorn", "ship it to acornjar", "make it an acorn", "add it to acorns", "publish this as an applet", or says "ship it" / "deploy it" about a page that is already an acorn. When they say "ship it", "deploy it", "webify this" or "give this a real URL" about a page that is not an acorn yet, ask first whether it goes to acornjar, because not every artifact does. Not for full projects with a backend or build step (those get their own repo), and not for the claude.ai artifact itself.
 ---
 
 # Publish an acorn
@@ -17,6 +17,18 @@ name and the wrangler version are in `jar.json`; use that wrangler version
 wherever this skill says `wrangler@<version>`. This skill publishes content
 only. The home page (`jar/`) is platform: it rebuilds itself from `site/` on
 every publish, so never edit it here.
+
+## The workflow this serves
+
+An idea gets brainstormed and built as a Claude artifact, and changed there
+until the user is happy. Only some artifacts become acorns. When the user says
+to ship one to acornjar, this skill imports it with a pull request.
+
+After that, **the repo holds what is published** and the artifact is where
+changes are developed. A round of changes starts from the repo copy, is
+worked on and previewed as the artifact, and ships back to the repo through a
+pull request when the user is happy (see "Shipping a change to an existing
+acorn").
 
 ## Steps
 
@@ -73,24 +85,65 @@ every publish, so never edit it here.
    laptop and phone width; the build adds the floating acorn bar, so check it
    doesn't cover anything important. Glance at the home build too to see the
    new entry.
-7. **Show the user `git diff --stat`, the safeguards result and the URL it will
-   get, then ask** before the commit and deploy. Publishing makes it reachable
-   by anyone with the link, and a public repo lists it.
-8. **Publish** after a yes. First check how this jar deploys:
-   `gh secret list --env production` (or plain `gh secret list`) showing
-   `CLOUDFLARE_API_TOKEN` means merging to `main` deploys, so the yes covers a
-   branch and a pull request:
-   ```bash
-   git switch -c add-<name> && git add site && git commit -m "Add <name> acorn"
-   git push -u origin add-<name> && gh pr create --fill
-   ```
-   Give the user the PR link and say merging it publishes the acorn and
-   refreshes the home page. Without the secret, deploy from here instead; one
-   command deploys the acorn, then the home page:
+7. **Confirm before publishing.** Publishing makes the page reachable by
+   anyone with the link, and a public repo lists it. If the user's request
+   already said to ship or publish this page to acornjar, that is the go-ahead,
+   unless step 4 or 5 found something: then show the findings and ask. If the
+   user only asked what it would take, show `git diff --stat`, the safeguards
+   result and the URL it will get, and ask.
+8. **Publish with a quick pull request.** Check how this jar deploys:
+   `gh secret list --env production` (or plain `gh secret list`). If it shows
+   `CLOUDFLARE_API_TOKEN`, merging to `main` deploys, so do all of this
+   without stopping:
+   1. Work in a separate worktree off `origin/main`, because another session
+      may have the main checkout on another branch:
+      ```bash
+      git fetch && git worktree add -b feat/<name> ../acornjar-<name> origin/main
+      ```
+      Build there (steps 3 to 6) or copy the built `site/<name>/` in.
+   2. Commit, push and open the PR with a conventional-commit title (the
+      `pr-title` check enforces it): `feat: add the <name> acorn` for a new
+      one, `feat(<name>): <what changed>` or `fix(<name>): ...` for an update.
+   3. Wait for the checks (`gh pr checks <number> --watch`). No review bots
+      or extra reviews. If a check fails, fix it and push again, or stop and
+      tell the user why.
+   4. Squash-merge: `gh pr merge <number> --squash --delete-branch`.
+   5. Watch the Deploy run on `main` (`gh run list --workflow deploy.yml`,
+      then `gh run watch <id> --exit-status`). If it fails, read the log
+      (`gh run view <id> --log-failed`) and report the error; don't fall back
+      to a local deploy without asking.
+   6. Load the live URL and confirm the change is there.
+   7. Remove the worktree. Tell the user it is merged and live, with the PR
+      link and the live URLs.
+
+   Without the secret, deploy from here instead after a yes; one command
+   deploys the acorn, then the home page:
    ```bash
    git add site && git commit -m "Add <name> acorn" && ./tools/deploy.sh <name>
    ```
    Push only if the user asks. Report the live URLs.
+
+## Shipping a change to an existing acorn
+
+**Develop in the artifact.** When the user starts changing an acorn, begin
+from the repo: copy the page from `site/<name>/index.html` on `origin/main`
+into a local working file (not a temporary scratch folder, which can be
+wiped), take out what the build added (the `<head>` wrapper, and the acorn bar
+if present) so it is an artifact fragment again, and publish it to the acorn's
+claude.ai artifact. Make every change there and republish so the user can
+preview it. Don't ship anything yet.
+
+**Ship when the user says so** ("ship it", "deploy it"):
+
+1. In a worktree off `origin/main` (step 8.1), re-import the working file with
+   `python3 tools/add_acorn.py <working file> <name> --title "<Title>" --update`
+   and the same `--short` and `--color` as before.
+2. Check `git diff`: it should hold only the changes made this round. If it
+   drops or reverts something that is on `main` (someone else changed the
+   repo meanwhile), merge that back into the working file, republish the
+   artifact, and re-import before going on.
+3. Run the safeguards read (step 4) on the changed parts.
+4. Publish with step 8: PR, checks, merge, Deploy run, live check, report.
 
 ## Rules
 
