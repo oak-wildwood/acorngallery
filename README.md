@@ -1,31 +1,57 @@
-# acornjar
+<div align="center">
 
-A jar of small, single-page web apps ("acorns"), each one published at its own
-plain URL on Cloudflare's free tier.
+# 🌰 acornjar
 
-**See the jar:** <!-- TODO: link the jar's home page once its URL is settled --> _home page link coming soon_
+**Tiny web apps, each with its own address, hosted for free.**
 
-## What this is, and where it came from
+Turn a single-page [Claude](https://claude.ai) artifact into a real web app you
+own, at its own URL, installable on your phone, in about a minute.
 
-Most acorns start life as a [Claude](https://claude.ai) artifact: a one-file
-HTML page built in a chat, like a checklist, a calculator or a little guide.
-Artifacts are great inside claude.ai, but sharing one means sharing a claude.ai
-link, and you don't control where it lives or what it looks like.
+[![Hosted on Cloudflare Workers](https://img.shields.io/badge/hosted_on-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/static-assets/)
+[![Hosting cost: $0](https://img.shields.io/badge/hosting-%240-2ea44f)](#-costs-and-limits)
+[![No build step](https://img.shields.io/badge/build_step-none-6f42c1)](#-how-it-works)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-acornjar is the smallest setup that fixes that. Each acorn is one folder of
-static files. One script turns a pasted artifact into a full page that can be
-installed as an app, and another deploys it as its own Cloudflare Worker at
-`https://<name>.<your-subdomain>.workers.dev/`. There's no build step, no
-framework, no server code and no per-page project setup.
+**🫙 [Visit the jar](#)** <!-- TODO: link the jar's home page once its URL is settled --> _(home page coming soon)_
 
-It runs on Cloudflare Workers static assets, and requests for static assets are
-free, so a jar of personal tools costs nothing to host.
+</div>
 
-The first acorn is **Identity Lockdown Quest** (`site/lockdown-quest/`), a
-storybook-style checklist for locking down your identity after someone opens
-credit in your name.
+---
 
-## How it works
+## 🌱 Where it came from
+
+Most acorns start life as a Claude artifact: a one-file HTML page built in a
+chat, like a checklist, a calculator or a little guide. Artifacts are great
+inside claude.ai, but sharing one means sharing a claude.ai link, and you don't
+control where it lives or what it looks like.
+
+acornjar is the smallest setup that fixes that:
+
+- 🌰 **One folder per acorn.** Plain static files, nothing to compile.
+- 🔗 **One URL per acorn.** Each deploys as its own Cloudflare Worker at
+  `https://<name>.<your-subdomain>.workers.dev/`.
+- 📱 **Installable.** Every page gets a web app manifest and icon, so it can
+  live on a home screen.
+- 🛡️ **Privacy checks built in.** A pattern report plus an AI read-through
+  catch personal details before anything goes live.
+- 💸 **Free to host.** Requests for static assets on Workers cost nothing.
+
+### 🗺️ The first acorn
+
+**Identity Lockdown Quest** (`site/lockdown-quest/`) is a storybook-style
+checklist for locking down your identity after someone opens credit in your
+name.
+
+## 🔧 How it works
+
+```mermaid
+flowchart LR
+  A["Claude artifact<br/>(one HTML file)"] --> B["tools/add_acorn.py<br/>wrap + manifest + icon"]
+  B --> C{"Privacy checks<br/>pattern report + AI read"}
+  C -->|looks good| D["git commit"]
+  D --> E["tools/deploy.sh<br/>one Worker per acorn"]
+  E --> F["🌰 name.subdomain.workers.dev"]
+```
 
 ```
 site/<name>/            one folder per acorn
@@ -46,7 +72,7 @@ AGENTS.md               rules for AI coding agents working in the repo
 Every acorn gets its own subdomain, so each one's browser storage (saved
 checkmarks and so on) stays separate from the others.
 
-## Make your own jar
+## 🫙 Make your own jar
 
 You'll need git, Python 3, Node.js (for `npx`) and a free
 [Cloudflare account](https://dash.cloudflare.com/sign-up).
@@ -86,7 +112,7 @@ You'll need git, Python 3, Node.js (for `npx`) and a free
    or `--update` to replace an acorn you already added.
 
 6. **Read the report it prints**, and fix anything it flags before going on
-   (see [Publishing](#publishing)).
+   (see [Publishing](#-publishing)).
 
 7. **Look at it locally:**
 
@@ -103,22 +129,24 @@ You'll need git, Python 3, Node.js (for `npx`) and a free
    ./tools/deploy.sh tip-calc
    ```
 
-   Wrangler prints the live URL. The deploy script refuses to run with
-   uncommitted changes, so the repo always matches what is live. Deploying a
-   name that already exists on your Cloudflare account replaces that Worker,
-   so pick names you haven't used for anything else.
+   Wrangler prints the live URL. 🎉 The deploy script refuses to run with
+   uncommitted changes, so the repo always matches what is live.
+
+> [!WARNING]
+> Deploying a name that already exists on your Cloudflare account replaces
+> that Worker. Pick names you haven't used for anything else.
 
 To take an acorn down, delete its Worker in the dashboard (**Workers & Pages**,
 pick the Worker, then **Settings**) or run
 `npx wrangler@4.159.0 delete --name <name>`.
 
-### Using Claude Code?
+### 🤖 Using Claude Code?
 
 The repo ships a [Claude Code skill](.claude/skills/publish-acorn/SKILL.md)
-that runs this whole flow, safeguards included, when you say "publish this as
-an acorn". It loads automatically when Claude Code runs inside this repo. To
-use it from any folder (handy when the artifact was built in another project),
-link it into your personal skills:
+that runs this whole flow, safeguards included. Just say **"publish this as an
+acorn"**. It loads automatically when Claude Code runs inside this repo. To use
+it from any folder (handy when the artifact was built in another project), link
+it into your personal skills:
 
 ```bash
 mkdir -p ~/.claude/skills && ln -s "$PWD/.claude/skills/publish-acorn" ~/.claude/skills/publish-acorn
@@ -127,21 +155,22 @@ mkdir -p ~/.claude/skills && ln -s "$PWD/.claude/skills/publish-acorn" ~/.claude
 The skill stops and asks before every deploy. [AGENTS.md](AGENTS.md) holds the
 rules any coding agent should follow in this repo.
 
-## Publishing
+## 🔒 Publishing
 
-**Anyone with the link can open an acorn.** The headers and robots.txt ask
-search engines not to index anything, but that is not access control, and if
-your copy of this repo is public, `site/` lists every acorn. For anything
-private, put
-[Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/)
-in front of that Worker, or don't publish it.
+> [!IMPORTANT]
+> **Anyone with the link can open an acorn.** The headers and robots.txt ask
+> search engines not to index anything, but that is not access control, and if
+> your copy of this repo is public, `site/` lists every acorn. For anything
+> private, put
+> [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/)
+> in front of that Worker, or don't publish it.
 
 Artifacts are often made from real life: a budget with your actual numbers, a
 checklist with your family's names, a tracker seeded with your account IDs.
 It's easy to forget those are in there when you hit publish. So there are two
 checks before anything goes live.
 
-### Pattern report
+### 🔍 Pattern report
 
 `add_acorn.py` prints a report every time it builds a page. It lists:
 
@@ -153,19 +182,18 @@ checks before anything goes live.
 - claude.ai-only features (`window.claude`) that won't work off claude.ai
 - storage keys that clash with another acorn
 
-### AI safeguards
+### 🧠 AI safeguards
 
 Patterns can't tell a sample number from your real salary. So when you publish
 with the Claude Code skill, Claude also reads the whole page, including
 scripts, comments, hidden elements and seeded data, the way a stranger would,
 and looks for:
 
-- **personal details:** real names, addresses, employer, health, legal or
-  family situations, routines
-- **financial details:** income, tax figures, balances, and account, routing,
-  card or policy numbers, even partial ones
-- **account identifiers and secrets:** usernames, customer IDs, API keys,
-  tokens, private links, local file paths
+| Looks for | Examples |
+|---|---|
+| 👤 Personal details | real names, addresses, employer, health, legal or family situations, routines |
+| 💰 Financial details | income, tax figures, balances, account, routing, card or policy numbers (even partial) |
+| 🔑 Account IDs and secrets | usernames, customer IDs, API keys, tokens, private links, local file paths |
 
 It quotes each finding, suggests a fix (usually removing it or swapping in an
 obviously fake example), and waits for your yes before it changes anything or
@@ -175,7 +203,7 @@ read too.
 Data a page saves (localStorage) lives only in each visitor's browser. It does
 not carry over from the claude.ai copy of the same artifact.
 
-## Costs and limits
+## 💸 Costs and limits
 
 - Static asset requests on Workers are free. Check
   [Cloudflare's Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
@@ -184,6 +212,6 @@ not carry over from the claude.ai copy of the same artifact.
   icons before they offer "Install app".
 - Acorns use `workers.dev` addresses; there's no custom domain setup yet.
 
-## License
+## 📜 License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Fork it, fill your own jar. 🌰
