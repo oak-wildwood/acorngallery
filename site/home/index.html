@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e6ecd2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121a10" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>The acorn jar</title>
+<style>
+/* VOICE everyday, quiet and a little storybook
+   IDEA a preserves jar of gathered acorns on a shelf under an oak bough; picking an acorn opens it right there
+   PICTURE the jar (gingham cover, twine, embossed glass, fireflies at night), one acorn per page; the open acorn grows out of its spot into a half-page panel
+   COLOUR oak-leaf green ground, deeper moss field, bark ink, acorn browns, berry gingham; night is the same shelf by moonlight
+   TYPE old-style book serif (system Palatino/Iowan) + system sans
+   LAYOUT laptop: list left half, jar right half; an open acorn covers the jar half. Phone: jar band, list; an open acorn fills the screen */
+:root{color-scheme:light dark;--bg:light-dark(#e6ecd2,#121a10);--field:light-dark(#c7d7a2,#1b2817);--ink:light-dark(#2a1d12,#ece6d6);--soft:light-dark(#5b4a38,#b9b09c);--rule:light-dark(#b8c48f,#2f3d28);--leaf:light-dark(#5f7f2f,#4f6b2c);--leaf2:light-dark(#7d9a3e,#3d5523);--bark:light-dark(#5a3a22,#3b281a);--cap:light-dark(#6e4a26,#5c3e22);--capline:light-dark(#4a2f17,#2e1e10);--glass:light-dark(#ffffff,#9fc6c0);--shelf:light-dark(#8a5a32,#4a3220);--shelf2:light-dark(#6d4424,#33220f);--hot:light-dark(#b4561c,#e6944f);--row:light-dark(#dde5c4,#18220f);--berry:light-dark(#b23a3a,#8e3030);--cloth:light-dark(#fbf5ea,#d9d0c0);--twine:light-dark(#b8925a,#8f7046)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body.open{overflow:hidden}
+@media(min-width:820px){body.open{overflow:auto}}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+.first{display:grid;grid-template-columns:minmax(0,1fr)}
+.text{padding-block:clamp(28px,5vw,72px) 32px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;font-weight:600}
+.lede{font-size:17px;color:var(--soft);max-width:34em;margin:0 0 28px}
+.count{font-size:15px;color:var(--soft);margin:0 0 10px;padding-bottom:10px;border-bottom:2px solid var(--rule)}
+ol{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--rule)}
+li:last-child{border-bottom:0}
+.item{margin-block:3px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:14px 10px;margin-inline:-10px;border-radius:10px;color:inherit;text-decoration:none}
+.item:hover,.item:focus-visible,.item.hot,.item.on{background:var(--row);outline:none}
+.item.on{box-shadow:inset 3px 0 0 var(--hot)}
+.item:focus-visible{box-shadow:0 0 0 2px var(--hot)}
+.item svg{width:44px;height:52px;display:block}
+.item h2{font-size:22px;line-height:1.15;margin:2px 0 4px;font-weight:600;letter-spacing:-.01em}
+.item:hover h2,.item.hot h2,.item:focus-visible h2,.item.on h2{color:var(--hot)}
+.item p{margin:0 0 6px;font-size:16px}
+.meta{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.empty{padding:20px 0;color:var(--soft)}
+.scene{background:var(--field);min-height:420px}
+.stick{position:relative;height:100%;min-height:inherit;overflow:hidden;background:linear-gradient(to top,var(--shelf2) 0 4.2%,var(--shelf) 4.2% 7.5%,var(--field) 7.5%)}
+.stick>svg{position:absolute;inset:0;width:100%;height:100%}
+.acorn{cursor:pointer}
+.acorn .lift{transition:transform .18s ease}
+.acorn:hover .lift,.acorn:focus .lift,.acorn.hot .lift{transform:translateY(-6px) scale(1.08)}
+.acorn:focus{outline:none}
+.ring{opacity:0;transition:opacity .18s}
+.acorn:focus .ring,.acorn.hot .ring{opacity:1}
+.drop{animation:drop .7s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes drop{from{transform:translateY(-340px)}to{transform:none}}
+.sway{transform-box:fill-box;transform-origin:0 0;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+.night{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .night{display:inline}}
+:root[data-theme=dark] .night{display:inline}
+.fly{animation:fly 5s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:.35}}
+.tip{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.3;padding:5px 9px;border-radius:6px;transform:translate(-50%,calc(-100% - 8px));white-space:nowrap}
+.panel{position:fixed;z-index:10;top:0;right:0;bottom:0;width:100%;display:flex;flex-direction:column;background:var(--bg);box-shadow:-1px 0 0 var(--rule);clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,50%));transition:clip-path .55s cubic-bezier(.6,0,.2,1)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-right:max(8px,env(safe-area-inset-right,0px));background:var(--field);border-bottom:1px solid var(--rule)}
+.bar>svg{width:26px;height:32px;flex:none}
+.pt{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.pt strong{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt span{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--hot);color:var(--hot)}
+.btn:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.btn svg{width:18px;height:18px}
+.pbody{position:relative;flex:1}
+.pnote{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--soft);font-size:15px;margin:0}
+.pbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+@media(prefers-reduced-motion:reduce){.drop,.sway,.fly{animation:none}.acorn .lift,.panel{transition:none}}
+footer{padding-block:24px 36px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));font-size:14px;color:var(--soft);border-top:1px solid var(--rule)}
+footer p{margin:0;max-width:44em}
+@media(max-width:819px){.scene{order:-1;min-height:0;height:min(62vw,380px)}.text{padding-top:24px}.pt span{display:none}.btn .lbl{display:none}}
+@media(min-width:820px){.first{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(100svh,880px)}.stick{position:sticky;top:0;height:min(100svh,880px)}.panel{width:50%}}
+</style>
+</head>
+<body>
+<main class="first">
+  <section class="text">
+    <h1 class="serif">The acorn jar</h1>
+    <p class="lede">Small single-page tools, each one gathered from a conversation and kept here. Pick an acorn to open it right here, or pop it out into its own tab.</p>
+    <p class="count" id="count"></p>
+    <ol id="list"></ol>
+  </section>
+  <div class="scene" aria-label="A glass jar holding one acorn for each page">
+    <div class="stick"><svg id="jar" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet"></svg></div>
+  </div>
+</main>
+<footer>
+  <p>Each acorn lives at its own address on acornjar.workers.dev and asks search engines not to index it.</p>
+</footer>
+<div class="tip" id="tip" hidden></div>
+<aside class="panel" id="panel" hidden aria-labelledby="ptitle">
+  <div class="bar">
+    <svg id="picon" viewBox="-30 -40 60 80" aria-hidden="true"></svg>
+    <div class="pt"><strong class="serif" id="ptitle"></strong><span id="phost"></span></div>
+    <a class="btn" id="pop" target="_blank" rel="noopener" title="Open in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="lbl">Pop out</span></a>
+    <button class="btn" id="pclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="pbody">
+    <p class="pnote">Opening the acorn… If it stays blank, use Pop out.</p>
+    <iframe id="pframe" title="Open acorn" referrerpolicy="no-referrer"></iframe>
+  </div>
+</aside>
+<script>
+{
+/* Add an acorn: one line here. name = its Worker name (https://<name>.acornjar.workers.dev/). */
+const ACORNS = [
+  {name:'lockdown-quest', title:'Identity Lockdown Quest', blurb:'A guided quest for locking down your accounts and online identity, one step at a time.', gathered:'2026-11-30'},
+];
+
+const SHADES = ['#a8672f','#93592a','#b57b3d','#86502a','#9f7040','#b06a34'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h; };
+const url = a => 'https://' + a.name + '.acornjar.workers.dev/';
+const host = a => a.name + '.acornjar.workers.dev';
+const shade = a => a.shade || SHADES[hash(a.name) % SHADES.length];
+const fmt = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}); } catch (e) { return d; } };
+const list = [...ACORNS].sort((a, b) => (b.gathered || '').localeCompare(a.gathered || ''));
+const byName = Object.fromEntries(list.map(a => [a.name, a]));
+const n = list.length;
+const tag = n === 1 ? '1 acorn' : n + ' acorns';
+
+const ACORN = `
+  <path class="ring" d="M-25,-8 C-27,-24 -14,-32 0,-32 C14,-32 27,-24 25,-8 C24,12 12,32 0,37 C-12,32 -24,12 -25,-8Z" fill="none" stroke="var(--hot)" stroke-width="3"/>
+  <path d="M-17,-7 C-18,10 -10,24 0,31 C10,24 18,10 17,-7Z" fill="currentColor"/>
+  <path d="M4,-7 C10,-7 17,-7 17,-7 C18,10 10,24 0,31 C6,22 8,8 4,-7Z" fill="#000" opacity=".18"/>
+  <path d="M-12,-3 C-13,8 -9,16 -5,21" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+  <path d="M0,31 L0,35" stroke="var(--capline)" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-21,-6 C-22,-18 -12,-26 0,-26 C12,-26 22,-18 21,-6 C14,-1 -14,-1 -21,-6Z" fill="var(--cap)"/>
+  <path d="M-21,-6 C-22,-18 -12,-26 0,-26 C12,-26 22,-18 21,-6 C14,-1 -14,-1 -21,-6Z" fill="url(#scales)"/>
+  <path d="M0,-26 C1,-31 3,-34 7,-36" fill="none" stroke="var(--capline)" stroke-width="3" stroke-linecap="round"/>`;
+
+const DEFS = `<defs>
+  <pattern id="scales" width="7" height="5" patternUnits="userSpaceOnUse">
+    <path d="M0,5 Q3.5,0 7,5" fill="none" stroke="var(--capline)" stroke-width="1.1" opacity=".75"/>
+    <path d="M-3.5,2.5 Q0,-2.5 3.5,2.5 M3.5,2.5 Q7,-2.5 10.5,2.5" fill="none" stroke="var(--capline)" stroke-width="1.1" opacity=".5"/>
+  </pattern>
+  <pattern id="gingham" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)">
+    <rect width="18" height="18" fill="var(--cloth)"/>
+    <rect width="9" height="18" fill="var(--berry)" opacity=".5"/>
+    <rect width="18" height="9" fill="var(--berry)" opacity=".5"/>
+  </pattern>
+  <linearGradient id="glassG" x1="0" x2="1"><stop offset="0" stop-color="var(--glass)" stop-opacity=".6"/><stop offset=".18" stop-color="var(--glass)" stop-opacity=".22"/><stop offset=".6" stop-color="var(--glass)" stop-opacity=".1"/><stop offset="1" stop-color="var(--glass)" stop-opacity=".45"/></linearGradient>
+  <linearGradient id="clothShade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+  <linearGradient id="clothSide" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff6b0"/><stop offset=".3" stop-color="#f2d65a" stop-opacity=".8"/><stop offset="1" stop-color="#f2d65a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="caustic"><stop offset="0" stop-color="#fffbe0" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
+  <symbol id="leaf" overflow="visible"><path d="M0,0 C-4,-6 -12,-8 -14,-14 C-18,-18 -10,-20 -12,-26 C-20,-30 -14,-36 -10,-38 C-16,-44 -8,-52 -4,-52 C-6,-58 -2,-62 0,-62 C2,-62 6,-58 4,-52 C8,-52 16,-44 10,-38 C14,-36 20,-30 12,-26 C10,-20 18,-18 14,-14 C12,-8 4,-6 0,0Z"/><path d="M0,0 L0,-56" stroke="#000" stroke-opacity=".22" stroke-width="1.4" fill="none"/></symbol>
+</defs>`;
+
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const leaves = [[60,46,150],[92,30,200],[128,52,165],[170,34,215],[214,58,150],[250,40,200],[292,60,170],[330,44,215],[362,70,160],[150,70,120],[270,78,235],[40,70,110],[392,52,200],[20,40,160]]
+  .map(([x,y,r]) => `<use href="#leaf" transform="translate(${x} ${y}) rotate(${r + (rnd()*14-7)}) scale(${(.8 + rnd()*.35).toFixed(2)})" fill="${rnd() > .45 ? 'var(--leaf)' : 'var(--leaf2)'}"/>`).join('');
+const ladybug = `<g transform="translate(232 62) rotate(28)"><ellipse cx="0" cy="0" rx="6" ry="7" fill="#c8312a"/><path d="M0,-7 V7" stroke="#1d1410" stroke-width="1"/><circle cx="0" cy="-7" r="3.4" fill="#1d1410"/><circle cx="-3" cy="-1" r="1.3" fill="#1d1410"/><circle cx="3" cy="2" r="1.3" fill="#1d1410"/><circle cx="-2.6" cy="3.6" r="1" fill="#1d1410"/></g>`;
+const bough = `<g class="sway">
+  <path d="M-10,22 C60,10 120,40 200,30 C270,22 330,42 412,34" fill="none" stroke="var(--bark)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M150,34 C160,52 168,60 176,70 M300,36 C296,50 300,60 306,72" fill="none" stroke="var(--bark)" stroke-width="4" stroke-linecap="round"/>
+  ${leaves}${ladybug}
+  <g transform="translate(178 98) scale(.72) rotate(-8)" style="color:#9b6a35">${ACORN}</g>
+  <g transform="translate(308 98) scale(.66) rotate(10)" style="color:#7c8f3a">${ACORN}</g>
+</g>`;
+
+/* Pile the jar's acorns from the bottom, centre out */
+const IN = {x0:112, x1:288, floor:424};
+function placements(count) {
+  const cap = 22, s = count > cap ? Math.max(.45, Math.sqrt(cap / count)) : 1;
+  const w = 44 * s, rowH = 38 * s, per = Math.max(1, Math.floor((IN.x1 - IN.x0) / w));
+  const out = [];
+  for (let i = 0, row = 0; i < count; row++) {
+    const k = Math.min(per - (row % 2), count - i), mid = (IN.x0 + IN.x1) / 2;
+    const order = [...Array(k).keys()].sort((a, b) => Math.abs(a - (k-1)/2) - Math.abs(b - (k-1)/2));
+    for (const j of order) {
+      if (i >= count) break;
+      const tilt = count === 1 ? -74 : (rnd() * 70 - 35) + (rnd() > .7 ? 90 : 0);
+      out.push({x: mid + (j - (k - 1) / 2) * w + (rnd() * 4 - 2) * s, y: IN.floor - 26 * s - row * rowH + (count === 1 ? 6 : 0), r: tilt, s});
+      i++;
+    }
+  }
+  return out;
+}
+const pos = placements(n);
+const inJar = list.map((a, i) => { const p = pos[i];
+  return `<a class="acorn" href="${esc(url(a))}" data-name="${esc(a.name)}" aria-label="${esc(a.title)}">
+    <g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.r.toFixed(0)}) scale(${p.s.toFixed(2)})">
+      <g class="drop" style="animation-delay:${200 + i * 90}ms"><g class="lift" style="color:${esc(shade(a))}">${ACORN}</g></g>
+    </g></a>`; }).join('');
+
+const BODY = 'M110,156 C96,164 92,180 92,200 L92,414 C92,434 104,444 124,444 L276,444 C296,444 308,434 308,414 L308,200 C308,180 304,164 290,156Z';
+const flies = [...Array(7).keys()].map(i => {
+  const x = 120 + rnd() * 160, y = 200 + rnd() * 150, dx = (rnd() * 40 - 20).toFixed(0), dy = (rnd() * 40 - 20).toFixed(0);
+  return `<circle class="fly" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(7 + rnd() * 5).toFixed(1)}" fill="url(#glow)" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${(rnd() * 5).toFixed(1)}s;animation-duration:${(3.5 + rnd() * 3).toFixed(1)}s"/>`;
+}).join('');
+const cloth = `M92,162 C84,138 96,110 116,106 L284,106 C304,110 316,138 308,162 C300,170 292,160 284,168 C276,160 268,172 258,164 C250,172 240,162 232,170 C222,162 214,172 204,166 C196,174 186,162 178,170 C168,162 160,172 150,164 C142,172 132,160 124,168 C116,160 106,170 100,164 Z`;
+
+const jar = `
+  <circle class="night" cx="56" cy="150" r="16" fill="#f3ecd2" opacity=".85"/>
+  <rect x="-200" y="444" width="800" height="16" fill="var(--shelf)"/>
+  <rect x="-200" y="460" width="800" height="40" fill="var(--shelf2)"/>
+  <ellipse cx="200" cy="446" rx="122" ry="7" fill="#000" opacity=".2"/>
+  <ellipse cx="236" cy="451" rx="70" ry="5" fill="url(#caustic)"/>
+  <path d="${BODY}" fill="url(#glassG)"/>
+  <g class="night">${flies}</g>
+  ${inJar}
+  <path id="rim" d="${BODY}" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width="2.5"/>
+  <path d="M96,428 C110,440 290,440 304,428" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/>
+  <path d="M106,212 C104,280 104,350 108,410" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+  <path d="M116,214 C115,240 115,256 116,270" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+  <path d="M290,216 C292,260 292,300 290,330" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+  <path d="M112,174 C150,164 250,164 288,174" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/>
+  <g font-family="Iowan Old Style,Palatino,Georgia,serif" font-size="22" font-style="italic" text-anchor="middle" letter-spacing="1">
+    <text x="201" y="217" fill="#000" opacity=".1">Acorns</text>
+    <text x="200" y="216" fill="#fff" opacity=".45">Acorns</text>
+  </g>
+  <path d="${cloth}" fill="url(#gingham)"/>
+  <path d="${cloth}" fill="url(#clothShade)"/>
+  <path d="${cloth}" fill="url(#clothSide)"/>
+  <path d="M100,146 C150,154 250,154 300,146" fill="none" stroke="var(--twine)" stroke-width="3.5"/>
+  <path d="M100,151 C150,159 250,159 300,151" fill="none" stroke="var(--twine)" stroke-width="2.5" opacity=".8"/>
+  <g transform="translate(134 154)" fill="none" stroke="var(--twine)" stroke-width="3" stroke-linecap="round">
+    <path d="M0,0 C-14,-14 -26,-4 -14,4 C-8,7 -3,3 0,0 C14,-14 26,-4 14,4 C8,7 3,3 0,0"/>
+    <path d="M0,0 C-4,10 -10,18 -14,26 M0,0 C3,10 4,20 8,30"/>
+  </g>
+  <path d="M276,154 C290,172 300,178 312,186" fill="none" stroke="var(--twine)" stroke-width="2"/>
+  <g transform="translate(300 182) rotate(-8)">
+    <path d="M0,0 L58,0 L72,14 L58,28 L0,28Z" fill="#f4ecd6" stroke="#a7834d" stroke-width="1.5"/>
+    <circle cx="60" cy="14" r="3" fill="none" stroke="#a7834d" stroke-width="1.5"/>
+    <text x="27" y="19" text-anchor="middle" font-size="13" fill="#3a2a1a" font-family="Iowan Old Style,Palatino,Georgia,serif">${tag}</text>
+  </g>
+  ${n === 0 ? '<text x="200" y="320" text-anchor="middle" font-size="15" fill="var(--soft)">empty for now</text>' : ''}`;
+
+const svg = document.getElementById('jar');
+svg.innerHTML = DEFS + bough + jar;
+
+const mini = a => `<g transform="rotate(-12)" style="color:${esc(shade(a))}">${ACORN}</g>`;
+document.getElementById('list').innerHTML = list.map(a => `<li><a class="item" href="${esc(url(a))}" data-name="${esc(a.name)}">
+    <svg viewBox="-30 -40 60 80" aria-hidden="true">${mini(a)}</svg>
+    <div><h2 class="serif">${esc(a.title)}</h2><p>${esc(a.blurb || '')}</p>
+    <div class="meta">Gathered ${esc(fmt(a.gathered))} · ${esc(host(a))}</div></div></a></li>`).join('')
+  || '<li class="empty">The jar is empty. The first acorn will land here.</li>';
+document.getElementById('count').textContent = n ? `${tag} in the jar, newest first.` : 'Nothing gathered yet.';
+
+/* Hover: a row lifts its acorn and names it; an acorn lights up its row */
+const rim = document.getElementById('rim'), tip = document.getElementById('tip');
+const link = (name, on) => document.querySelectorAll(`[data-name="${CSS.escape(name)}"]`).forEach(el => {
+  el.classList.toggle('hot', on);
+  if (!el.classList.contains('acorn')) return;
+  if (on && el.nextElementSibling !== rim) svg.insertBefore(el, rim);
+  if (on && !panel.classList.contains('shown')) {
+    const r = el.getBoundingClientRect();
+    tip.textContent = byName[name].title; tip.hidden = false;
+    tip.style.left = (r.left + r.width / 2) + 'px'; tip.style.top = r.top + 'px';
+  } else tip.hidden = true;
+});
+document.querySelectorAll('[data-name]').forEach(el => {
+  const nm = el.dataset.name;
+  ['mouseenter','focus'].forEach(ev => el.addEventListener(ev, () => link(nm, true)));
+  ['mouseleave','blur'].forEach(ev => el.addEventListener(ev, () => link(nm, false)));
+  el.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault(); opener = el; open(nm, e.clientX, e.clientY);
+  });
+});
+
+/* The open acorn grows out of where it was picked into a panel over the jar */
+const panel = document.getElementById('panel'), frame = document.getElementById('pframe');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let opener = null, current = null;
+function open(name, cx, cy) {
+  const a = byName[name]; if (!a) return;
+  tip.hidden = true;
+  document.getElementById('ptitle').textContent = a.title;
+  document.getElementById('phost').textContent = host(a);
+  document.getElementById('picon').innerHTML = mini(a);
+  document.getElementById('pop').href = url(a);
+  frame.title = a.title;
+  if (current !== name) frame.src = url(a);
+  current = name;
+  document.querySelectorAll('.item').forEach(el => el.classList.toggle('on', el.dataset.name === name));
+  const wasShown = panel.classList.contains('shown');
+  panel.hidden = false;
+  if (!wasShown) {
+    const r = panel.getBoundingClientRect();
+    const x = cx == null ? r.width / 2 : Math.max(0, cx - r.left), y = cy == null ? r.height / 2 : cy - r.top;
+    panel.style.setProperty('--x', x + 'px'); panel.style.setProperty('--y', y + 'px');
+    panel.style.setProperty('--r', calm.matches ? '150%' : '0px');
+    panel.getBoundingClientRect();
+    panel.style.setProperty('--r', Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) + 2 + 'px');
+  }
+  panel.classList.add('shown');
+  document.body.classList.add('open');
+  try { history.replaceState(null, '', '#' + name); } catch (e) {}
+  document.getElementById('pclose').focus({preventScroll: true});
+}
+function close() {
+  if (!panel.classList.contains('shown')) return;
+  panel.classList.remove('shown');
+  document.body.classList.remove('open');
+  document.querySelectorAll('.item.on').forEach(el => el.classList.remove('on'));
+  const done = () => { if (!panel.classList.contains('shown')) { panel.hidden = true; frame.removeAttribute('src'); current = null; } };
+  if (calm.matches) done(); else { panel.style.setProperty('--r', '0px'); setTimeout(done, 560); }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (opener) opener.focus({preventScroll: true});
+}
+document.getElementById('pclose').addEventListener('click', close);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+const route = () => { const h = decodeURIComponent(location.hash.slice(1)); if (byName[h]) open(h); };
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>

@@ -30,6 +30,13 @@ at `https://<name>.<subdomain>.workers.dev/`.
    ```
    Add `--update` when replacing an existing acorn, `--color "#hex"` for the
    icon. Keep the script's report for step 4.
+
+   A hand-built full page that ships its own `manifest.webmanifest` and
+   `icon.svg` (like `site/home/`) skips the wrapping, which would replace them:
+   copy its files into `site/<name>/` and run only the report with
+   `python3 tools/add_acorn.py site/<name>/index.html <name> --report-only`.
+   When a new acorn goes live, also add its line to the `ACORNS` list in
+   `site/home/index.html` and redeploy `home` (ask first).
 4. **AI safeguards: read the page for what it reveals.** The script only
    catches patterns. Now read all of `site/<name>/index.html` yourself,
    including scripts, comments, hidden elements, default values, seeded data

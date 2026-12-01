@@ -36,6 +36,12 @@ acornjar is the smallest setup that fixes that:
   catch personal details before anything goes live.
 - 💸 **Free to host.** Requests for static assets on Workers cost nothing.
 
+### 🫙 The home page
+
+`site/home/` is the jar itself: a shelf with one acorn per page. Pick one and
+it opens in a panel right there, or pops out into its own tab. It's a
+hand-built page, and each new acorn is one line in its `ACORNS` list.
+
 ### 🗺️ The first acorn
 
 **Identity Lockdown Quest** (`site/lockdown-quest/`) is a storybook-style
@@ -109,7 +115,9 @@ You'll need git, Python 3, Node.js (for `npx`) and a free
 
    The name (`tip-calc`) becomes the subdomain, so use lowercase letters,
    digits and single dashes. Add `--color "#1d4ed8"` to change the icon color,
-   or `--update` to replace an acorn you already added.
+   or `--update` to replace an acorn you already added. Built a full page by
+   hand, with its own manifest and icon? Copy its files into `site/<name>/`
+   and run just the checks with `--report-only`.
 
 6. **Read the report it prints**, and fix anything it flags before going on
    (see [Publishing](#-publishing)).
@@ -129,7 +137,8 @@ You'll need git, Python 3, Node.js (for `npx`) and a free
    ./tools/deploy.sh tip-calc
    ```
 
-   Wrangler prints the live URL. 🎉 The deploy script refuses to run with
+   Wrangler prints the live URL. 🎉 If you keep a home page like
+   `site/home/`, add the new acorn to its `ACORNS` list and deploy `home` too. The deploy script refuses to run with
    uncommitted changes, so the repo always matches what is live.
 
 > [!WARNING]

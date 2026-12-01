@@ -1,0 +1,9 @@
+{
+  "name": "The acorn jar",
+  "short_name": "Acorn jar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e6ecd2",
+  "theme_color": "#5f7f2f",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+}

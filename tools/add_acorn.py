@@ -3,6 +3,7 @@
 into site/<name>/ ready to deploy.
 
   python3 tools/add_acorn.py SOURCE.html NAME --title "Shown Name" [--update]
+  python3 tools/add_acorn.py site/NAME/index.html NAME --report-only
 
 It wraps fragments in a full HTML document, adds noindex and an install
 manifest, and prints a privacy and portability report. It never deploys.
@@ -83,11 +84,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source")
     ap.add_argument("name", help="URL folder, lowercase-with-dashes")
-    ap.add_argument("--title", required=True, help="name shown when installed as an app")
+    ap.add_argument("--title", help="name shown when installed as an app (required unless --report-only)")
     ap.add_argument("--short", help="short name under the app icon (default: title)")
     ap.add_argument("--color", default="#2a251e", help="icon background color")
     ap.add_argument("--update", action="store_true", help="replace an existing acorn")
+    ap.add_argument("--report-only", action="store_true",
+                    help="only print the report for SOURCE; for hand-built pages copied into site/<name>/ with their own manifest and icon")
     a = ap.parse_args()
+    if a.report_only:
+        report(a.name, pathlib.Path(a.source).expanduser().read_text())
+        return
+    if not a.title:
+        sys.exit("--title is required")
 
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.name):
         sys.exit("name must be lowercase letters, digits and single dashes")
