@@ -5,10 +5,12 @@
   python3 tools/build.py home OUT         # jar/ + shared/, with the acorn list filled in
 
 Settings come from jar.json at the repo root. The home page lists every folder
-in site/, using the "name" in its manifest.webmanifest and the "blurb" and
-"gathered" date in its acorn.json.
+in site/, using the "name" in its manifest.webmanifest, the "blurb" and
+"gathered" date in its acorn.json, and its preview.jpg screenshot when it has
+one (made by tools/preview.py). Only the screenshots of listed acorns are copied
+to the home page, as previews/NAME.jpg.
 """
-import json, pathlib, shutil, sys
+import hashlib, json, pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE, JAR, SHARED = ROOT / "site", ROOT / "jar", ROOT / "shared"
@@ -46,8 +48,12 @@ def acorns():
         title = d.name
         if (d / "manifest.webmanifest").exists():
             title = json.loads((d / "manifest.webmanifest").read_text()).get("name", d.name)
-        found.append({"name": d.name, "title": title,
-                      "blurb": meta.get("blurb", ""), "gathered": meta.get("gathered", "")})
+        a = {"name": d.name, "title": title,
+             "blurb": meta.get("blurb", ""), "gathered": meta.get("gathered", "")}
+        shot = d / "preview.jpg"
+        if shot.exists():  # the ?v= changes with the picture, so browsers don't keep an old one
+            a["preview"] = f"previews/{d.name}.jpg?v={hashlib.sha256(shot.read_bytes()).hexdigest()[:10]}"
+        found.append(a)
     return sorted(found, key=lambda a: a["gathered"], reverse=True)
 
 
@@ -58,7 +64,7 @@ def build_acorn(name, out, c):
     if not (src / "index.html").exists():
         sys.exit(f"No site/{name}/index.html")
     out = fresh(out)
-    shutil.copytree(src, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("acorn.json"))
+    shutil.copytree(src, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("acorn.json", "preview.jpg"))
     page = (out / "index.html").read_text()
     bar = fill((JAR / "acorn-bar.html").read_text(), c)
     i = page.lower().rfind("</body>")  # the last one: a page may mention </body> in a comment
@@ -70,9 +76,14 @@ def build_acorn(name, out, c):
 def build_home(out, c):
     out = fresh(out)
     shutil.copytree(JAR, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("acorn-bar.html"))
-    listing = json.dumps(acorns(), ensure_ascii=False, indent=1).replace("</", "<\\/")
+    listed = acorns()
+    for a in listed:  # only listed acorns' screenshots go public
+        if "preview" in a:
+            (out / "previews").mkdir(exist_ok=True)
+            shutil.copyfile(SITE / a["name"] / "preview.jpg", out / "previews" / f'{a["name"]}.jpg')
+    listing = json.dumps(listed, ensure_ascii=False, indent=1).replace("</", "<\\/")
     (out / "index.html").write_text(fill((out / "index.html").read_text(), c, ACORNS=listing))
-    print(f'Built home ({len(acorns())} acorns) -> {out.relative_to(ROOT)}')
+    print(f'Built home ({len(listed)} acorns) -> {out.relative_to(ROOT)}')
 
 
 def main():

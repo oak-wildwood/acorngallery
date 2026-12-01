@@ -47,17 +47,24 @@ acorn").
    Write the blurb with the user; it shows under the title on the home page and
    is saved in `site/<name>/acorn.json` with today's date. Add `--update` when
    replacing an existing acorn (the date is kept), `--color "#hex"` for the
-   icon. Keep the script's report for step 4.
+   icon. Keep the script's report for step 4. The script also saves
+   `site/<name>/preview.jpg`, a screenshot of the page's first screen that the
+   gallery shows as the work's thumbnail. It needs Chrome (or Chromium/Edge/Brave)
+   installed; without one it says so and the gallery draws a poster instead.
 
    A full page that already ships its own `manifest.webmanifest` and
    `icon.svg` skips the wrapping, which would replace them: copy its files into
    `site/<name>/`, add an `acorn.json` (`{"blurb": "...", "gathered": "YYYY-MM-DD"}`),
    and run only the report with
-   `python3 tools/add_acorn.py site/<name>/index.html <name> --report-only`.
+   `python3 tools/add_acorn.py site/<name>/index.html <name> --report-only`,
+   then take the thumbnail with `python3 tools/preview.py <name>`.
 4. **AI safeguards: read the page for what it reveals.** The script only
    catches patterns. Now read all of `site/<name>/index.html` yourself,
    including scripts, comments, hidden elements, default values, seeded data
    arrays, `data:` URIs and alt text, and judge it as a stranger would see it.
+   Look at `site/<name>/preview.jpg` too: it goes public on the gallery with the
+   page. It's taken with an empty browser profile, so it should show only what
+   a first-time visitor sees.
    Look for:
    - **Personal details:** real names of the user, family or friends; home or
      work address, city or neighborhood; employer; health, legal or family
@@ -137,7 +144,8 @@ preview it. Don't ship anything yet.
 
 1. In a worktree off `origin/main` (step 8.1), re-import the working file with
    `python3 tools/add_acorn.py <working file> <name> --title "<Title>" --update`
-   and the same `--short` and `--color` as before.
+   and the same `--short` and `--color` as before. This retakes the gallery
+   screenshot, so check `preview.jpg` still looks right.
 2. Check `git diff`: it should hold only the changes made this round. If it
    drops or reverts something that is on `main` (someone else changed the
    repo meanwhile), merge that back into the working file, republish the
