@@ -98,6 +98,17 @@ acorn").
    whole purpose is private, say so and recommend not publishing it, or
    Cloudflare Access. If nothing turns up, say what you checked. This step is
    never skipped, including for `--update`.
+
+   **Stamp the check** once the user has seen the result and every fix is in:
+   `python3 tools/privacy.py stamp <name>`. It refuses while the pattern scan
+   still flags something; for a flag the user confirmed is meant to be public
+   (say, a support email), pass it with `--accept "<flag, copied exactly>"`.
+   The stamp records a fingerprint of the acorn's files and its blurb, so any
+   later change, including `add_acorn.py --update`, clears or invalidates it. Do this before
+   the draft is committed: the studio hides Publish, and the Publish workflow
+   and pull request checks refuse, for an acorn without a current stamp. A
+   draft is one tap from public, so this read is the last one it gets. Never
+   stamp without doing the read.
 5. **Act on the other flags:** claude.ai runtime features won't work off
    claude.ai, so tell the user which part breaks.
 6. **Look at it once** as it will go live: `./tools/deploy.sh <name> --build-only`

@@ -8,11 +8,14 @@ into site/<name>/ ready to deploy.
 It wraps fragments in a full HTML document, adds noindex and an install
 manifest, takes the screenshot the gallery shows (tools/preview.py; skipped
 with a note if Chrome isn't installed), and prints a privacy and portability
-report. It never deploys.
+report. It never deploys, and it clears any earlier privacy stamp (see
+tools/privacy.py), since the page changed.
 A new acorn starts as a draft ("published": false in acorn.json), which only
 the private studio shows; pass --publish to make it public right away.
 """
 import argparse, datetime, html, json, pathlib, re, sys
+
+import privacy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -46,11 +49,7 @@ ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 
 def report(name, page):
     """Print what a human should look at before this goes on the web."""
-    flags = []
-    for m in set(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", page)):
-        flags.append(f"email address: {m}")
-    for m in set(re.findall(r"\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b", page)):
-        flags.append(f"phone-like number: {m}")
+    flags = privacy.scan_text(page)
     hosts = set(re.findall(r'(?:src|href)="https://([^/"]+)', page))
     for h in sorted(hosts):
         kind = "loads" if re.search(rf'src="https://{re.escape(h)}', page) or \
@@ -142,6 +141,7 @@ def main():
     if a.publish:
         meta["published"] = True
     meta.setdefault("published", meta_path.exists())  # existing acorns without the flag are published
+    meta.pop("checked", None)  # new files: the privacy check has to run again
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {out.relative_to(ROOT)}/ (index.html, manifest.webmanifest, icon.svg, acorn.json)")
     print("  Published: it goes in the gallery and gets its own address on the next deploy." if meta["published"]
@@ -155,6 +155,9 @@ def main():
     except Exception as e:  # a missing browser shouldn't stop an import
         print(f"  No screenshot yet ({e}). The gallery draws a poster instead; run tools/preview.py {a.name} later.")
     report(a.name, page)
+    print("\nNext: read the whole page for anything personal (publish-acorn skill, step 4), fix what\n"
+          f"turns up, then record the check with: python3 tools/privacy.py stamp {a.name}\n"
+          "Unchecked acorns can't be published.")
 
 
 if __name__ == "__main__":

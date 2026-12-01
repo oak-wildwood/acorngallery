@@ -82,6 +82,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .meta{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--muted)}
 .meta .tag{color:var(--draft)}
 .meta .tag.live{color:var(--live)}
+.meta .check{color:var(--live)}.meta .check.no{color:var(--draft)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .btn{display:inline-block;text-decoration:none;border-radius:999px;padding:9px 18px;font-weight:600;font-size:.92rem;white-space:nowrap;border:1.5px solid var(--ink)}
 .btn.solid{background:var(--ink);color:var(--wall)}
@@ -179,9 +180,12 @@ const row = (a, href, tag, acts) => `<li class="row">
   </div>
   <div class="acts">${acts}</div>
 </li>`;
-const draftCard = a => row(a, a.name + '/', '<span class="tag">Draft</span>',
+// Publish only appears once the acorn has a current privacy stamp (tools/privacy.py).
+const draftCard = a => row(a, a.name + '/', '<span class="tag">Draft</span>' + (a.checked
+    ? `<span class="check">Privacy checked ${esc(fmt(a.checked))}</span>`
+    : `<span class="check no">Not privacy-checked yet, so it can't be published</span>`),
   `<a class="btn" href="${esc(a.name)}/" target="_blank" rel="noopener">Preview</a>
-   <a class="btn solid publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>`);
+   ${a.checked ? `<a class="btn solid publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>` : ''}`);
 const liveCard = a => row(a, live(a), `<span class="tag live">Published</span><span style="text-transform:none;letter-spacing:0">${esc(a.name)}.{{DOMAIN}}</span>`,
   `<a class="btn" href="${esc(live(a))}" target="_blank" rel="noopener">Open ↗</a>`);
 const empty = (title, text) => `<div class="empty"><svg fill="currentColor" aria-hidden="true"><use href="#mark"/></svg><strong>${title}</strong><span>${text}</span></div>`;

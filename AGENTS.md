@@ -34,6 +34,13 @@ names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
   `tools/add_acorn.py` on every new or updated page, then do the AI
   safeguards read in `.claude/skills/publish-acorn/SKILL.md` (step 4). When
   unsure whether something should be public, ask and leave it out.
+- **Stamp an acorn only after that read.** `python3 tools/privacy.py stamp
+  <name>` records that the check ran on exactly the current files. Pull
+  request checks, the studio's Publish button and the Publish workflow all
+  refuse an acorn without a current stamp, and drafts get it too, because the
+  studio publishes with one tap and nobody reads the page again. Never stamp a
+  page you haven't read, never `--accept` a scan flag the owner hasn't
+  confirmed is meant to be public, and never weaken `privacy.py verify`.
 - **No personal names in acorn names.** The name becomes a public subdomain.
 - **Never commit data a page saved** (localStorage exports, filled-in forms) or
   anything from `.wrangler/`.
@@ -57,7 +64,8 @@ Merging to `main` deploys (`.github/workflows/deploy.yml`, when the repo has the
 and open a pull request; never push to `main` directly. The one exception is
 `.github/workflows/publish.yml`, which the owner triggers from the studio to
 flip an acorn's `published` flag on `main` and start a deploy. Pull requests only
-build and run the privacy report. `./tools/deploy.sh` still works locally for
+build, print the privacy report and require a current privacy stamp for each
+changed acorn. `./tools/deploy.sh` still works locally for
 repos without the secrets, and the same ask-first rule applies to both paths.
 
 ## Invariants that are easy to break by accident

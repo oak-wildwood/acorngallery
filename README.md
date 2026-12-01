@@ -151,8 +151,9 @@ Publish opens a GitHub issue that's already filled in ("Publish tip-calc").
 Pressing **Submit new issue** runs the `Publish acorn` workflow
 (`.github/workflows/publish.yml`), which marks the acorn published on `main`
 and starts a deploy. The issue gets a comment with the live link and closes
-itself. Only the repo's owner and collaborators can publish this way; issues
-from anyone else are ignored. You can also run **Actions**, **Publish acorn**,
+itself. Only the repo's owner and collaborators with write access can publish
+this way; issues from anyone else are ignored. A draft can only be published once it has
+passed the privacy check (see [Before you publish](#-before-you-publish)). You can also run **Actions**, **Publish acorn**,
 **Run workflow** with the acorn's name. Publishing this way needs the deploy
 secrets from the section above.
 
@@ -234,6 +235,31 @@ It quotes each finding, suggests a fix (usually removing it or swapping in an
 obviously fake example), and waits for your yes. It's a second pair of eyes,
 not a guarantee, so give the page your own read too.
 
+### 🔏 The check is enforced
+
+Once the page is clean, `python3 tools/privacy.py stamp <name>` writes a
+`"checked"` stamp into `acorn.json`: the date, and a fingerprint of every
+file in the acorn's folder plus its blurb. Nothing goes public without a
+current stamp:
+
+- **Pull requests fail** for any changed acorn that has no stamp, has changed
+  since it was stamped, or has a pattern flag nobody accepted. They run
+  `main`'s copy of the checker, so a pull request can't loosen its own check,
+  and they warn when one changes the checker or a workflow.
+- **Deploys from `main` stop** if any published acorn fails the same check.
+- **The studio** shows "Privacy checked" on each draft, and hides
+  **Publish** until there is one.
+- **The Publish workflow** checks again on `main` and refuses, with a comment
+  on the issue saying why. Comments and logs name the kind of finding and the
+  file, never the matched text, since anyone can read them.
+
+Changing an acorn (including `add_acorn.py --update`) clears the stamp, so it
+gets checked again. If a flag is meant to be public, such as a support email,
+accept it explicitly: `privacy.py stamp <name> --accept "email address: help@example.com"`.
+The stamp proves the check ran on these exact files; it can't judge a page on
+its own. To make the pull request check a real gate, require the **check**
+job in a branch protection rule for `main`.
+
 Data a page saves (checkmarks and so on) stays in each visitor's own browser.
 It doesn't carry over from the claude.ai copy.
 
@@ -312,6 +338,8 @@ these into the home page and the acorn bar, so nothing else is hard-coded.
 
 ```bash
 python3 tools/add_acorn.py page.html tip-calc --title "Tip Calculator" --blurb "Splits a bill fairly."
+python3 tools/privacy.py stamp tip-calc     # after the privacy read: record that it passed
+python3 tools/privacy.py verify tip-calc    # what CI and the Publish workflow run
 ./tools/deploy.sh tip-calc --build-only     # build the acorn and home into dist/ to preview
 ./tools/deploy.sh tip-calc                  # deploy the acorn, then the home page
 ./tools/deploy.sh --home                    # deploy only the home page

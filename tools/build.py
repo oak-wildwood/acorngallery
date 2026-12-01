@@ -17,6 +17,8 @@ gallery/studio-worker.js puts behind a password (see tools/deploy.sh).
 """
 import hashlib, json, pathlib, shutil, sys
 
+import privacy
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE, JAR, SHARED = ROOT / "site", ROOT / "gallery", ROOT / "shared"
 
@@ -57,7 +59,8 @@ def acorns():
         if (d / "manifest.webmanifest").exists():
             title = json.loads((d / "manifest.webmanifest").read_text()).get("name", d.name)
         a = {"name": d.name, "title": title, "blurb": meta.get("blurb", ""),
-             "gathered": meta.get("gathered", ""), "published": meta.get("published", True) is not False}
+             "gathered": meta.get("gathered", ""), "published": meta.get("published", True) is not False,
+             "checked": privacy.checked_on(d.name)}
         shot = d / "preview.jpg"
         if shot.exists():  # the ?v= changes with the picture, so browsers don't keep an old one
             a["preview"] = f"previews/{d.name}.jpg?v={hashlib.sha256(shot.read_bytes()).hexdigest()[:10]}"
