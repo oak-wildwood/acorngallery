@@ -54,7 +54,7 @@ your identity after someone opens credit in your name.
 | Hosting on Cloudflare (`*.workers.dev` address) | Free |
 | GitHub account (to keep your copy) | Free |
 | Claude Code (does the setup and publishing for you) | Included with a paid Claude plan |
-| Your own domain, like `myjar.com` | Optional, roughly $10–15 a year |
+| Your own domain, like `mygallery.com` | Optional, roughly $10–15 a year |
 
 Cloudflare's free plan doesn't charge for serving static pages like acorns.
 Check [their pricing](https://developers.cloudflare.com/workers/platform/pricing/)
