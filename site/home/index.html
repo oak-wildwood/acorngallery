@@ -30,6 +30,13 @@ body.open{overflow:hidden}
 .text{padding-block:clamp(28px,5vw,72px) 32px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 h1{font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;font-weight:600}
 .lede{font-size:17px;color:var(--soft);max-width:34em;margin:0 0 28px}
+.fork{display:inline-flex;align-items:center;gap:10px;margin:-8px 0 28px;padding:7px 16px 7px 10px;border-radius:6px 18px 18px 6px;background:light-dark(#f4ecd6,#2a2418);border:1.5px solid light-dark(#a7834d,#6d5636);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.25;box-shadow:0 1px 0 light-dark(#d8c7a0,#000)}
+.fork svg{width:20px;height:20px;flex:none}
+.fork b{font-weight:600}
+.fork span{color:var(--soft)}
+.fork:hover,.fork:focus-visible{border-color:var(--hot);color:var(--hot);outline:none}
+.fork:hover span,.fork:focus-visible span{color:inherit}
+footer a{color:inherit}
 .count{font-size:15px;color:var(--soft);margin:0 0 10px;padding-bottom:10px;border-bottom:2px solid var(--rule)}
 ol{list-style:none;margin:0;padding:0}
 li{border-bottom:1px solid var(--rule)}
@@ -80,7 +87,15 @@ li:last-child{border-bottom:0}
 footer{padding-block:24px 36px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));font-size:14px;color:var(--soft);border-top:1px solid var(--rule)}
 footer p{margin:0;max-width:44em}
 @media(max-width:819px){.scene{order:-1;min-height:0;height:min(62vw,380px)}.text{padding-top:24px}.pt span{display:none}.btn .lbl{display:none}}
-@media(min-width:820px){.first{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(100svh,880px)}.stick{position:sticky;top:0;height:min(100svh,880px)}.panel{width:50%}}
+.split{display:none}
+@media(min-width:820px){.first{grid-template-columns:minmax(0,1fr) var(--pw,50%);min-height:min(100svh,880px)}.stick{position:sticky;top:0;height:min(100svh,880px)}.panel{width:var(--pw,50%)}
+  .split{display:block;position:fixed;z-index:11;top:0;bottom:0;right:var(--pw,50%);width:16px;transform:translateX(50%);cursor:col-resize;touch-action:none;outline:none}
+  .split::before{content:"";position:absolute;inset:0 7px;background:var(--rule);transition:background .15s}
+  .split::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:44px;margin:-22px 0 0 -3px;border-radius:3px;background:var(--soft);opacity:.55;transition:opacity .15s}
+  .split:hover::before,.split:focus-visible::before,body.sizing .split::before{background:var(--hot)}
+  .split:hover::after,.split:focus-visible::after,body.sizing .split::after{opacity:1;background:var(--hot)}}
+body.sizing{cursor:col-resize;user-select:none;-webkit-user-select:none}
+body.sizing iframe{pointer-events:none}
 </style>
 </head>
 <body>
@@ -88,6 +103,10 @@ footer p{margin:0;max-width:44em}
   <section class="text">
     <h1 class="serif">The acorn jar</h1>
     <p class="lede">Small single-page tools, each one gathered from a conversation and kept here. Pick an acorn to open it right here, or pop it out into its own tab.</p>
+    <a class="fork" href="https://github.com/oak-wildwood/acornjar" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span><b>Make your own jar</b> · on GitHub</span>
+    </a>
     <p class="count" id="count"></p>
     <ol id="list"></ol>
   </section>
@@ -96,7 +115,7 @@ footer p{margin:0;max-width:44em}
   </div>
 </main>
 <footer>
-  <p>Each acorn lives at its own address on acornjar.workers.dev and asks search engines not to index it.</p>
+  <p>Each acorn lives at its own address on acornjar.workers.dev and asks search engines not to index it. Want a jar of your own? <a href="https://github.com/oak-wildwood/acornjar" target="_blank" rel="noopener">Clone acornjar on GitHub</a>.</p>
 </footer>
 <div class="tip" id="tip" hidden></div>
 <aside class="panel" id="panel" hidden aria-labelledby="ptitle">
@@ -111,6 +130,7 @@ footer p{margin:0;max-width:44em}
     <iframe id="pframe" title="Open acorn" referrerpolicy="no-referrer"></iframe>
   </div>
 </aside>
+<div class="split" id="split" role="separator" aria-orientation="vertical" aria-controls="panel" aria-label="Resize the jar side (arrow keys, Home to reset)" tabindex="0" title="Drag to resize, double-click to reset"></div>
 <script>
 {
 /* Add an acorn: one line here. name = its Worker name (https://<name>.acornjar.workers.dev/). */
@@ -313,6 +333,44 @@ function close() {
 }
 document.getElementById('pclose').addEventListener('click', close);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+/* Draggable divider between the list and the jar side (and the open acorn) */
+const split = document.getElementById('split'), wide = matchMedia('(min-width: 820px)');
+const SKEY = 'acornjar.home.split', MIN_LIST = 300, MIN_PANE = 340;
+let frac = 0.5; try { const v = parseFloat(localStorage.getItem(SKEY)); if (v > 0 && v < 1) frac = v; } catch (e) {}
+function applySplit(save) {
+  const w = document.documentElement.clientWidth;
+  const lo = Math.min(MIN_PANE, w / 2), hi = Math.max(lo, w - MIN_LIST);
+  const px = Math.round(Math.min(hi, Math.max(lo, frac * w)));
+  document.documentElement.style.setProperty('--pw', px + 'px');
+  split.setAttribute('aria-valuemin', Math.round(lo / w * 100));
+  split.setAttribute('aria-valuemax', Math.round(hi / w * 100));
+  split.setAttribute('aria-valuenow', Math.round(px / w * 100));
+  if (save) try { localStorage.setItem(SKEY, String(px / w)); } catch (e) {}
+  if (panel.classList.contains('shown')) panel.style.setProperty('--r', Math.hypot(innerWidth, innerHeight) + 'px');
+}
+let sizing = null;
+split.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  sizing = {id: e.pointerId}; split.setPointerCapture(e.pointerId);
+  document.body.classList.add('sizing'); e.preventDefault();
+});
+split.addEventListener('pointermove', e => {
+  if (!sizing) return;
+  const w = document.documentElement.clientWidth;
+  frac = (w - e.clientX) / w; applySplit(false);
+});
+const endSize = () => { if (!sizing) return; sizing = null; document.body.classList.remove('sizing'); applySplit(true); };
+split.addEventListener('pointerup', endSize); split.addEventListener('pointercancel', endSize);
+split.addEventListener('dblclick', () => { frac = .5; applySplit(true); });
+split.addEventListener('keydown', e => {
+  const w = document.documentElement.clientWidth, step = (e.shiftKey ? 80 : 24) / w;
+  if (e.key === 'ArrowLeft') frac += step; else if (e.key === 'ArrowRight') frac -= step;
+  else if (e.key === 'Home') frac = .5; else return;
+  e.preventDefault(); applySplit(true);
+});
+addEventListener('resize', () => applySplit(false));
+applySplit(false);
+
 const route = () => { const h = decodeURIComponent(location.hash.slice(1)); if (byName[h]) open(h); };
 addEventListener('hashchange', route);
 route();
