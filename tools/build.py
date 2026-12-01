@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Build what goes live, into a folder. Used by tools/deploy.sh.
 
-  python3 tools/build.py acorn NAME OUT   # site/NAME + shared/ + the acorn bar
-  python3 tools/build.py home OUT         # jar/ + shared/, with the acorn list filled in
+  python3 tools/build.py acorn NAME OUT     # site/NAME + shared/ + the acorn bar
+  python3 tools/build.py home OUT           # jar/ + shared/, listing the published acorns
+  python3 tools/build.py studio OUT         # the private studio: every acorn, drafts included
+  python3 tools/build.py studio OUT --locked  # a placeholder studio with no drafts in it
+  python3 tools/build.py published | drafts # acorn names, one per line
 
 Settings come from jar.json at the repo root. The home page lists every folder
-in site/, using the "name" in its manifest.webmanifest and the "blurb" and
-"gathered" date in its acorn.json.
+in site/ whose acorn.json doesn't say "published": false, using the "name" in
+its manifest.webmanifest and the "blurb" and "gathered" date in its acorn.json.
+Drafts ("published": false) only go to the studio, which must sit behind
+Cloudflare Access (see tools/studio_access.py).
 """
 import json, pathlib, shutil, sys
 
@@ -18,11 +23,14 @@ def config():
     c = json.loads((ROOT / "jar.json").read_text())
     c["domain"] = f'{c["subdomain"]}.workers.dev'
     c["home_url"] = f'https://{c["home"]}.{c["domain"]}/'
+    c.setdefault("studio", "")
+    c["studio_url"] = f'https://{c["studio"]}.{c["domain"]}/' if c["studio"] else ""
     return c
 
 
 def fill(text, c, **extra):
-    values = {"DOMAIN": c["domain"], "REPO": c["repo"], "HOME_URL": c["home_url"], **extra}
+    values = {"DOMAIN": c["domain"], "REPO": c["repo"], "HOME_URL": c["home_url"],
+              "STUDIO_URL": c["studio_url"], **extra}
     for k, v in values.items():
         text = text.replace("{{" + k + "}}", v)
     return text
@@ -37,7 +45,7 @@ def fresh(out):
 
 
 def acorns():
-    """Every acorn in site/, newest first, as the home page wants them."""
+    """Every acorn in site/, newest first. Acorns without a "published" flag are published."""
     found = []
     for d in sorted(p for p in SITE.iterdir() if (p / "index.html").exists()):
         meta = {}
@@ -46,14 +54,22 @@ def acorns():
         title = d.name
         if (d / "manifest.webmanifest").exists():
             title = json.loads((d / "manifest.webmanifest").read_text()).get("name", d.name)
-        found.append({"name": d.name, "title": title,
-                      "blurb": meta.get("blurb", ""), "gathered": meta.get("gathered", "")})
+        found.append({"name": d.name, "title": title, "blurb": meta.get("blurb", ""),
+                      "gathered": meta.get("gathered", ""), "published": meta.get("published", True) is not False})
     return sorted(found, key=lambda a: a["gathered"], reverse=True)
 
 
+def published():
+    return [a for a in acorns() if a["published"]]
+
+
+def listing(items):
+    return json.dumps(items, ensure_ascii=False, indent=1).replace("</", "<\\/")
+
+
 def build_acorn(name, out, c):
-    if name == c["home"]:
-        sys.exit(f'"{name}" is the home page\'s Worker name in jar.json; pick another acorn name')
+    if name in (c["home"], c["studio"]):
+        sys.exit(f'"{name}" is the home page\'s or the studio\'s Worker name in jar.json; pick another acorn name')
     src = SITE / name
     if not (src / "index.html").exists():
         sys.exit(f"No site/{name}/index.html")
@@ -69,20 +85,48 @@ def build_acorn(name, out, c):
 
 def build_home(out, c):
     out = fresh(out)
-    shutil.copytree(JAR, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("acorn-bar.html"))
-    listing = json.dumps(acorns(), ensure_ascii=False, indent=1).replace("</", "<\\/")
-    (out / "index.html").write_text(fill((out / "index.html").read_text(), c, ACORNS=listing))
-    print(f'Built home ({len(acorns())} acorns) -> {out.relative_to(ROOT)}')
+    shutil.copytree(JAR, out, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("acorn-bar.html", "studio.html", "studio-locked.html"))
+    items = [{k: v for k, v in a.items() if k != "published"} for a in published()]
+    (out / "index.html").write_text(fill((out / "index.html").read_text(), c, ACORNS=listing(items)))
+    print(f'Built home ({len(items)} published) -> {out.relative_to(ROOT)}')
+
+
+def build_studio(out, c, locked=False):
+    """The owner's private gallery: drafts at /<name>/, links to published acorns, Publish buttons."""
+    if not c["studio"]:
+        sys.exit('No "studio" Worker name in jar.json')
+    out = fresh(out)
+    for f in ("favicon.svg", "icon.svg", "apple-touch-icon.png"):
+        if (JAR / f).exists():
+            shutil.copy(JAR / f, out / f)
+    if locked:
+        (out / "index.html").write_text(fill((JAR / "studio-locked.html").read_text(), c))
+        print(f"Built a locked studio (no drafts) -> {out.relative_to(ROOT)}")
+        return
+    items = acorns()
+    for a in items:
+        if not a["published"]:
+            shutil.copytree(SITE / a["name"], out / a["name"], ignore=shutil.ignore_patterns("acorn.json"))
+    (out / "index.html").write_text(fill((JAR / "studio.html").read_text(), c, ACORNS=listing(items)))
+    drafts = sum(not a["published"] for a in items)
+    print(f"Built studio ({drafts} drafts, {len(items) - drafts} published) -> {out.relative_to(ROOT)}")
 
 
 def main():
-    c = config()
-    if len(sys.argv) == 4 and sys.argv[1] == "acorn":
-        build_acorn(sys.argv[2], ROOT / sys.argv[3], c)
-    elif len(sys.argv) == 3 and sys.argv[1] == "home":
-        build_home(ROOT / sys.argv[2], c)
-    elif len(sys.argv) == 2 and sys.argv[1] == "config":  # for deploy.sh
-        print(c["home"], c["wrangler"], c["compatibility_date"], c["domain"])
+    c, a = config(), sys.argv[1:]
+    if len(a) == 3 and a[0] == "acorn":
+        build_acorn(a[1], ROOT / a[2], c)
+    elif len(a) == 2 and a[0] == "home":
+        build_home(ROOT / a[1], c)
+    elif len(a) in (2, 3) and a[0] == "studio" and a[2:] in ([], ["--locked"]):
+        build_studio(ROOT / a[1], c, locked=a[2:] == ["--locked"])
+    elif a == ["published"]:
+        print("\n".join(x["name"] for x in published()))
+    elif a == ["drafts"]:
+        print("\n".join(x["name"] for x in acorns() if not x["published"]))
+    elif a == ["config"]:  # for deploy.sh
+        print(c["home"], c["wrangler"], c["compatibility_date"], c["domain"], c["studio"] or "-")
     else:
         sys.exit(__doc__)
 

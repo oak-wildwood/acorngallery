@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="acornjar" content="studio">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<title>Acorn studio</title>
+<style>
+/* The owner's private gallery. Plain on purpose: the public home page carries the design. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#14180f);--card:light-dark(#fffdf7,#1d2317);--ink:light-dark(#2a1d12,#ece6d6);--soft:light-dark(#6b5a48,#b2a993);--rule:light-dark(#ddd5c2,#323b29);--draft:light-dark(#9a5b13,#e2a75a);--live:light-dark(#3e6b25,#93c46c);--btn:light-dark(#5f7f2f,#6f9440);--btnink:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font:600 28px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 4px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:32px 0 10px}
+.lede{color:var(--soft);margin:0}
+.lede a{color:inherit}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.title{font-weight:600;font-size:17px}
+.badge{font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;border:1px solid currentColor}
+.badge.draft{color:var(--draft)}.badge.live{color:var(--live)}
+.date{color:var(--soft);font-size:13px;margin-left:auto}
+.blurb{color:var(--soft);margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.acts a{font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:6px 12px;border:1px solid var(--rule);color:var(--ink)}
+.acts a.publish{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+.empty{color:var(--soft);font-style:italic}
+.fine{color:var(--soft);font-size:13px;margin-top:32px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Acorn studio</h1>
+  <p class="lede">Only you can open this page. Drafts live here until you publish them to <a href="{{HOME_URL}}">the gallery</a>.</p>
+  <h2>Drafts</h2>
+  <ul id="drafts"></ul>
+  <h2>Published</h2>
+  <ul id="published"></ul>
+  <p class="fine">Publish opens a ready-made GitHub issue. Submitting it marks the acorn published, deploys it to its own address and adds it to the gallery; the issue then shows the link and closes itself. Drafts here share one address, so anything a draft saves in your browser is shared with the other drafts while you preview.</p>
+</main>
+<script>
+{
+// Filled in by tools/build.py from site/. Don't edit by hand.
+const ACORNS = {{ACORNS}};
+const REPO = '{{REPO}}';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}); } catch (e) { return d; } };
+const live = a => 'https://' + a.name + '.{{DOMAIN}}/';
+const publishUrl = a => REPO + '/issues/new?' + new URLSearchParams({
+  title: 'Publish ' + a.name,
+  body: `Submitting this issue publishes the **${a.title}** acorn at ${live(a)} and lists it in the gallery.\n\nOnly the repo's owner or collaborators can publish this way. The issue closes itself when it's done.`
+});
+const card = a => `<li>
+  <div class="top"><span class="title">${esc(a.title)}</span>
+    <span class="badge ${a.published ? 'live' : 'draft'}">${a.published ? 'Published' : 'Draft'}</span>
+    ${a.gathered ? `<span class="date">${esc(fmt(a.gathered))}</span>` : ''}</div>
+  ${a.blurb ? `<p class="blurb">${esc(a.blurb)}</p>` : ''}
+  <div class="acts">${a.published
+    ? `<a href="${esc(live(a))}" target="_blank" rel="noopener">Open live page</a>`
+    : `<a href="${esc(a.name)}/" target="_blank" rel="noopener">Preview</a>
+       <a class="publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>`}</div>
+</li>`;
+const fill = (id, items, none) => {
+  document.getElementById(id).innerHTML = items.length ? items.map(card).join('') : `<li class="empty">${none}</li>`;
+};
+fill('drafts', ACORNS.filter(a => !a.published), 'No drafts right now. New acorns land here first.');
+fill('published', ACORNS.filter(a => a.published), 'Nothing published yet.');
+}
+</script>
+</body>
+</html>

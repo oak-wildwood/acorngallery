@@ -1,5 +1,6 @@
 # Pull requests: build everything and print the privacy report for changed acorns. No secrets.
-# Push to main: redeploy every acorn, then the home page, to Cloudflare Workers.
+# Push to main: redeploy every published acorn, then the home page and the private studio,
+# to Cloudflare Workers. Drafts go only to the studio (see tools/deploy.sh).
 #   Deploying everything each time keeps what's live equal to main, even when a run
 #   fails or GitHub drops a queued run; unchanged files aren't uploaded again.
 # Deploys need CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, ideally as secrets of the
@@ -74,8 +75,8 @@ jobs:
           ACORNJAR_ADOPT: ${{ inputs.adopt }}
         run: |
           names=()
-          for d in site/*/; do [ -f "$d/index.html" ] && names+=("$(basename "$d")"); done
+          while read -r n; do [ -n "$n" ] && names+=("$n"); done < <(python3 tools/build.py published)
           python3 tools/check_workers.py ${names[@]+"${names[@]}"}
-      - name: Deploy every acorn, then the home page
+      - name: Deploy every published acorn, then the home page and the studio
         if: steps.secrets.outputs.ok == 'true'
         run: ./tools/deploy.sh --all

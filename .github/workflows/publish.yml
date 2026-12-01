@@ -1,0 +1,89 @@
+# Publish a draft acorn: set "published": true in site/<name>/acorn.json on main,
+# then run the Deploy workflow, which gives the acorn its own address and lists it in the gallery.
+#
+# Two ways in, both from the studio's Publish button or by hand:
+#   - an issue titled "Publish <name>", opened by the repo's owner or a collaborator
+#     (the studio pre-fills it, so publishing from a phone is one tap on Submit)
+#   - Actions > Publish acorn > Run workflow, with the acorn's name
+# Anyone else's issue is ignored, so this stays safe when the repo is public.
+name: Publish acorn
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Acorn name (the folder in site/)
+        required: true
+        type: string
+
+permissions:
+  contents: write   # commit the flag to main
+  actions: write    # start the Deploy workflow
+  issues: write     # report back on the issue and close it
+
+concurrency:
+  group: publish-acorn
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.issue.title, 'Publish ') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      TITLE: ${{ github.event.issue.title }}
+      INPUT_NAME: ${{ inputs.name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+      - name: Mark the acorn published on main
+        id: flag
+        run: |
+          name="${INPUT_NAME:-${TITLE#Publish }}"
+          name="$(echo "$name" | tr -d '[:space:]')"
+          if ! [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || [ ! -f "site/$name/index.html" ]; then
+            echo "msg=There's no acorn called \`$name\` in site/, so nothing was published." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          python3 - "$name" <<'PY'
+          import json, pathlib, sys
+          p = pathlib.Path("site", sys.argv[1], "acorn.json")
+          meta = json.loads(p.read_text()) if p.exists() else {}
+          meta["published"] = True
+          p.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
+          PY
+          if git diff --quiet; then
+            echo "$name is already published; redeploying anyway."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git commit -am "feat: publish the $name acorn"
+            git push origin HEAD:main
+          fi
+          read -r _ _ _ domain _ < <(python3 tools/build.py config)
+          echo "url=https://$name.$domain/" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+      - name: Report on the issue
+        if: always() && github.event_name == 'issues'
+        env:
+          OK: ${{ job.status == 'success' }}
+          URL: ${{ steps.flag.outputs.url }}
+          MSG: ${{ steps.flag.outputs.msg }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEPLOYS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy.yml
+        run: |
+          if [ "$OK" = "true" ]; then
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Published. It goes live at $URL when [the deploy]($DEPLOYS) finishes, usually within a couple of minutes."
+            gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+          else
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "${MSG:-Publishing failed.} See [the run]($RUN)."
+          fi
