@@ -110,7 +110,6 @@ section.ch.done{border-color:var(--done);box-shadow:0 0 0 1px var(--done)}
 .stamp{display:none;width:22px;height:22px;vertical-align:-4px;margin-left:6px}
 .ch.done .stamp{display:inline-block}
 .why{color:var(--mute);max-width:68ch}
-.why::first-letter{font:800 1.5em/1 var(--display);color:var(--ink)}
 
 .task{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;padding:12px 8px;margin:0 -8px;border-top:1px solid var(--line);border-radius:4px;cursor:pointer}
 .task.flash{outline:3px solid var(--focus);outline-offset:2px}
@@ -149,7 +148,10 @@ th{font:700 1.02rem var(--display);color:var(--mute)}
 }
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 .88rem/1.55 var(--mono);background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:6px;margin:0}
 ul{margin:0;padding-left:20px}li+li{margin-top:6px}
-summary{cursor:pointer;font:700 1.3rem/1.25 var(--display)}
+summary{cursor:pointer;font:700 1.3rem/1.25 var(--display);list-style:none;position:relative;padding-right:84px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Hide ▴";position:absolute;right:0;top:0;font:700 .9rem var(--body);color:var(--accent)}
+details:not([open])>summary::after{content:"Show ▾"}
 summary .eyebrow{display:block;font-size:1.05rem}
 details.side[open] summary{margin-bottom:12px}
 details.side>*+*{margin-top:12px}
@@ -161,6 +163,11 @@ details.side>*+*{margin-top:12px}
 .bubble b{display:block;font:700 1.2rem var(--display);color:var(--gold)}
 .bubble::after{content:"";position:absolute;left:-9px;bottom:14px;width:14px;height:14px;background:var(--panel);border:solid var(--gold);border-width:0 0 2px 2px;transform:rotate(45deg)}
 
+.box.optery{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+.optery-main{flex:999 1 300px;display:grid;gap:12px;min-width:0}
+.pick{flex:1 1 200px;max-width:100%;border:2px solid var(--gold);border-radius:14px;padding:12px 16px;background:var(--panel);display:grid;gap:6px;min-width:0}
+.pick b{font:700 1.2rem/1.2 var(--display);color:var(--gold)}
+.pick p{font-size:.95rem}
 header{position:relative}
 .themes{float:right;display:inline-flex;gap:2px;padding:3px;margin:0 0 8px 12px;border:1px solid var(--ctl);border-radius:99px;background:var(--panel)}
 .themes button{background:transparent;color:var(--ink);border:0;border-radius:99px;padding:5px 13px;font:700 .92rem var(--body);line-height:1.2}
@@ -327,7 +334,7 @@ Please also confirm in writing that I am not responsible, and remove any related
 
 <section class="ch" id="l1">
   <div class="head"><div>
-    <div class="eyebrow">Chapter One · The Cliffs<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <div class="eyebrow">Chapter One · The Cliffs of Insanity<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
     <h2>Freeze your credit</h2>
   </div><svg class="spot" aria-hidden="true"><use href="#s-cliffs"/></svg></div>
   <p class="why">A freeze blocks most new credit and accounts in your name: a wall nobody climbs without your say-so. It is free, and you can lift it when you apply for something. Equifax, Experian and TransUnion matter most, so do those today. The other three are extra walls. A freeze does not protect accounts you already have; <a href="#l3">Chapters Three</a> and <a href="#l6">Six</a> help with that. Each company is separate. Write these logins on paper for now and move them into your password manager in <a href="#l2">Chapter Two</a>.</p>
@@ -342,7 +349,7 @@ Please also confirm in writing that I am not responsible, and remove any related
 
 <section class="ch" id="l2">
   <div class="head"><div>
-    <div class="eyebrow">Chapter Two · The Miracle Worker's Hut<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <div class="eyebrow">Chapter Two · Miracle Max's Hut<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
     <h2>Set up a password manager and one master passphrase</h2>
   </div><svg class="spot" aria-hidden="true"><use href="#s-hut"/></svg></div>
   <p class="why">A password manager remembers a different strong password for every site. You remember one passphrase. It is the nearest thing to a miracle in this book.</p>
@@ -385,7 +392,7 @@ sword.glove.horse.miracle.cheese</pre>
 
 <section class="ch" id="l3">
   <div class="head"><div>
-    <div class="eyebrow">Chapter Three · The Castle Gate<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <div class="eyebrow">Chapter Three · Humperdinck's Castle Gate<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
     <h2>Guard your logins</h2>
   </div><svg class="spot" aria-hidden="true"><use href="#s-gate"/></svg></div>
   <p class="why">Do these in order. Your email is the gate key: whoever controls it can reset almost everything else. Best sign-in protection first: passkey or security key, then an authenticator app, then text message.</p>
@@ -399,7 +406,7 @@ sword.glove.horse.miracle.cheese</pre>
 
 <section class="ch" id="l4">
   <div class="head"><div>
-    <div class="eyebrow">Chapter Four · A Name Worth Saying<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <div class="eyebrow">Chapter Four · Inigo's Introduction<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
     <h2>Claim your government accounts</h2>
   </div><svg class="spot" aria-hidden="true"><use href="#s-sword"/></svg></div>
   <p class="why">Introduce yourself, by name, before an impostor does. Open the government accounts yourself before someone else does.</p>
@@ -410,14 +417,20 @@ sword.glove.horse.miracle.cheese</pre>
 
 <section class="ch" id="l5">
   <div class="head"><div>
-    <div class="eyebrow">Chapter Five · The Ship with Black Sails<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
+    <div class="eyebrow">Chapter Five · The Dread Pirate Roberts<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
     <h2>Remove your data from broker sites</h2>
   </div><svg class="spot" aria-hidden="true"><use href="#s-ship"/></svg></div>
   <p class="why">Data brokers publish your address, phone and relatives. Removal makes you harder to target, like a pirate everyone has heard of and nobody can find. It does not pull back a leaked Social Security number, which is why <a href="#l1">Chapter One</a> comes first.</p>
-  <div class="box">
-    <b>Optery identity theft victim code: 20% off</b>
-    <div class="row"><span class="code" id="code">62NNMVpx</span><button class="quiet" data-copy="code">Copy code</button><a class="btn" href="https://www.optery.com/pricing/" target="_blank" rel="noopener">Sign up at Optery</a></div>
-    <small>Enter the code at checkout. It is for identity theft victims, and Optery may ask for proof. Their Extended plan (middle paid tier, about $149 a year before the discount) is a good fit. Check the price at checkout. First purchases have a 30-day money-back guarantee.</small>
+  <div class="box optery">
+    <div class="optery-main">
+      <b>Optery identity theft victim code: 20% off</b>
+      <div class="row"><span class="code" id="code">62NNMVpx</span><button class="quiet" data-copy="code">Copy code</button><a class="btn" href="https://www.optery.com/pricing/" target="_blank" rel="noopener">Sign up at Optery</a></div>
+      <small>Enter the code at checkout. It is for identity theft victims, and Optery may ask for proof. First purchases have a 30-day money-back guarantee.</small>
+    </div>
+    <div class="pick" role="note">
+      <b>Pick Extended, monthly</b>
+      <p>Run it two or three months, then pause it.</p>
+    </div>
   </div>
   <label class="task"><input type="checkbox" id="t51"><span><b>Sign up for Optery and add your names and past cities</b></span></label>
   <label class="task"><input type="checkbox" id="t52"><span><b>Stop prescreened credit offers</b><small><a href="https://www.optoutprescreen.com">optoutprescreen.com</a></small></span></label>
