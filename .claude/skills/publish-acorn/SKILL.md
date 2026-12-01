@@ -22,10 +22,13 @@ every publish, so never edit it here.
 
 An idea gets brainstormed and built as a Claude artifact, and changed there
 until the user is happy. Only some artifacts become acorns. When the user says
-to ship one to acornjar, this skill imports it once. From then on **the repo is
-the source of truth** for that acorn: later changes are made to
-`site/<name>/index.html` in the repo (see "Shipping a change to an existing
-acorn"), not to the claude.ai artifact, which is now an old copy.
+to ship one to acornjar, this skill imports it with a pull request.
+
+After that, **the repo holds what is published** and the artifact is where
+changes are developed. A round of changes starts from the repo copy, is
+worked on and previewed as the artifact, and ships back to the repo through a
+pull request when the user is happy (see "Shipping a change to an existing
+acorn").
 
 ## Steps
 
@@ -122,17 +125,25 @@ acorn"), not to the claude.ai artifact, which is now an old copy.
 
 ## Shipping a change to an existing acorn
 
-When the user wants a change to an acorn that is already published, or says
-"ship it" / "deploy it" about one:
+**Develop in the artifact.** When the user starts changing an acorn, begin
+from the repo: copy the page from `site/<name>/index.html` on `origin/main`
+into a local working file (not a temporary scratch folder, which can be
+wiped), take out what the build added (the `<head>` wrapper, and the acorn bar
+if present) so it is an artifact fragment again, and publish it to the acorn's
+claude.ai artifact. Make every change there and republish so the user can
+preview it. Don't ship anything yet.
 
-1. Make the change in `site/<name>/index.html` in a worktree off
-   `origin/main` (step 8.1), not in the claude.ai artifact or an old local
-   copy. If the user changed the artifact itself and wants that version
-   shipped, re-import it with `add_acorn.py ... --update`, then diff it
-   against the repo copy and point out anything in the repo that the
-   artifact would drop.
-2. Run the safeguards read (step 4) on the changed parts.
-3. Publish with step 8: PR, checks, merge, Deploy run, live check, report.
+**Ship when the user says so** ("ship it", "deploy it"):
+
+1. In a worktree off `origin/main` (step 8.1), re-import the working file with
+   `python3 tools/add_acorn.py <working file> <name> --title "<Title>" --update`
+   and the same `--short` and `--color` as before.
+2. Check `git diff`: it should hold only the changes made this round. If it
+   drops or reverts something that is on `main` (someone else changed the
+   repo meanwhile), merge that back into the working file, republish the
+   artifact, and re-import before going on.
+3. Run the safeguards read (step 4) on the changed parts.
+4. Publish with step 8: PR, checks, merge, Deploy run, live check, report.
 
 ## Rules
 
