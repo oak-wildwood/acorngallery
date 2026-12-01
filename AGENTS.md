@@ -16,8 +16,9 @@ published, and stays published in git history and forks after you delete it.
   reachable by anyone with the link; a push to a public repo can't be taken
   back (forks and archives keep it).
 - **Check what a change reveals before committing it.** Look for emails, phone
-  numbers, addresses, account IDs, tokens, and personal details about the owner
-  or their family (names, locations, health, finances, routines). Run
+  numbers, addresses, local paths, account IDs, tokens, and personal details
+  about the owner or their family: names, locations, health, finances, job
+  search, and personal habits or infrastructure (backups, home setup). Run
   `tools/add_acorn.py` on every new or updated page and act on its report. When
   unsure whether something should be public, ask and leave it out.
 - **No personal names in acorn names.** The name becomes a public subdomain.
