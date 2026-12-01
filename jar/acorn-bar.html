@@ -1,9 +1,11 @@
-<!-- acorn-bar: floating "back to the jar" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}}. Self-contained, no external hosts. -->
+<!-- acorn-bar: floating "back to the jar" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}}. Self-contained, no external hosts.
+     It starts as a small acorn button in a corner; tapping it opens the pill with the link home. -->
 <script>
 (() => {
   const HOME = '{{HOME_URL}}';
   const HIDE_DAYS = 7;            /* how long a close is remembered on this acorn */
   const KEY = 'acornjar.bar';     /* localStorage key; each acorn is its own origin, so this is per acorn */
+  const PULSE_MS = 9000;          /* the collapsed acorn pulses this long after it appears, then rests */
 
   /* Stay out of the way inside a frame (the home page's panel) and on home itself */
   let framed = true; try { framed = window.top !== window.self; } catch (e) {}
@@ -14,94 +16,163 @@
   const state = load();
   if (state.closedUntil && Date.now() < state.closedUntil) return;
 
+  const ACORN = `<svg viewBox="-24 -38 48 76" aria-hidden="true">
+        <path d="M-17,-7 C-18,10 -10,24 0,31 C10,24 18,10 17,-7Z" fill="#b57b3d"/>
+        <path d="M4,-7 L17,-7 C18,10 10,24 0,31 C6,22 8,8 4,-7Z" fill="#000" opacity=".2"/>
+        <path d="M-21,-6 C-22,-18 -12,-26 0,-26 C12,-26 22,-18 21,-6 C14,-1 -14,-1 -21,-6Z" fill="#7a5230"/>
+        <path d="M0,-26 C1,-31 3,-34 7,-36" fill="none" stroke="#c9a46e" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+
   const host = document.createElement('acorn-bar');
   host.style.cssText = 'all:initial;position:fixed;z-index:2147483000;left:0;top:0;';
   const root = host.attachShadow({mode: 'closed'});
   root.innerHTML = `<style>
     :host{all:initial}
-    .bar{display:flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:999px;background:#2a1d12;color:#f4ecd6;
-      font:500 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.08) inset;
-      user-select:none;-webkit-user-select:none;touch-action:none;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .25s,transform .25s}
-    .bar.in{opacity:1;transform:none}
-    .bar.drag{cursor:grabbing;transition:none;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+    .wrap{position:relative;font:500 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f4ecd6;
+      user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+    .wrap>*{transition:opacity .2s,transform .22s cubic-bezier(.2,.8,.3,1)}
+    .wrap:not(.in)>*{opacity:0;transform:translateY(10px) scale(.9)}
+    .shadow{background:#2a1d12;box-shadow:0 6px 20px rgba(0,0,0,.28),0 0 0 1px rgba(244,236,214,.16) inset}
+
+    /* Collapsed: one round acorn button */
+    .fab{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:0;padding:0;cursor:pointer;touch-action:none}
+    .fab svg{width:22px;height:30px;transition:transform .2s}
+    .fab:hover svg{transform:rotate(-12deg)}
+    .fab::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(230,148,79,.55);pointer-events:none}
+    .pulse.fab::after{animation:ring 1.8s ease-out infinite}
+    .pulse.fab svg{animation:bob 1.8s ease-in-out infinite}
+    @keyframes ring{0%{box-shadow:0 0 0 0 rgba(230,148,79,.55)}80%,100%{box-shadow:0 0 0 14px rgba(230,148,79,0)}}
+    @keyframes bob{0%,100%{transform:none}15%{transform:scale(1.12) rotate(-8deg)}30%{transform:scale(1)}}
+
+    /* Expanded: the pill */
+    .bar{position:absolute;top:2px;display:flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:999px;touch-action:none}
+    .wrap.right .bar{right:2px;transform-origin:right center}
+    .wrap.left .bar{left:2px;transform-origin:left center}
+    .wrap.left .min{order:-1}  /* collapse sits where the acorn was, so a double tap never hides it */
+    .wrap.open .fab,.wrap:not(.open) .bar{opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden;
+      transition:opacity .15s,transform .2s,visibility 0s .2s}
     .grip{display:grid;place-items:center;width:28px;height:36px;border-radius:999px;cursor:grab;color:#b9a887;background:none;border:0;padding:0}
     .grip svg{width:10px;height:16px}
     a{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 6px;border-radius:999px;color:inherit;text-decoration:none;white-space:nowrap}
     a svg{width:20px;height:24px;flex:none}
     a span b{font-weight:600}
     a span i{font-style:normal;color:#d9c9a8}
-    a:hover,.grip:hover,.x:hover{background:rgba(255,255,255,.1)}
-    .x{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;border:0;background:none;color:#d9c9a8;cursor:pointer;padding:0}
-    .x svg{width:14px;height:14px}
-    :focus-visible{outline:2px solid #e6944f;outline-offset:1px}
+    .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;border:0;background:none;color:#d9c9a8;cursor:pointer;padding:0}
+    .ic svg{width:14px;height:14px}
+    a:hover,.grip:hover,.ic:hover{background:rgba(255,255,255,.1)}
+    .drag,.drag *{cursor:grabbing}
+    .wrap.drag>*{transition:none}
+    .drag .shadow{box-shadow:0 10px 28px rgba(0,0,0,.35)}
+    :focus-visible{outline:2px solid #e6944f;outline-offset:2px}
     @media (max-width:420px){a span i{display:none}}
-    @media (prefers-reduced-motion:reduce){.bar{transition:none}}
+    @media (prefers-reduced-motion:reduce){
+      .wrap>*,.wrap:not(.in)>*,.fab svg{transition:none;transform:none}
+      .pulse.fab::after,.pulse.fab svg{animation:none}
+    }
   </style>
-  <div class="bar" role="region" aria-label="Acorn jar">
-    <button class="grip" type="button" aria-label="Move toolbar (arrow keys)" title="Drag to move">
-      <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>
-    </button>
-    <a href="${HOME}">
-      <svg viewBox="-24 -38 48 76" aria-hidden="true">
-        <path d="M-17,-7 C-18,10 -10,24 0,31 C10,24 18,10 17,-7Z" fill="#b57b3d"/>
-        <path d="M4,-7 L17,-7 C18,10 10,24 0,31 C6,22 8,8 4,-7Z" fill="#000" opacity=".2"/>
-        <path d="M-21,-6 C-22,-18 -12,-26 0,-26 C12,-26 22,-18 21,-6 C14,-1 -14,-1 -21,-6Z" fill="#7a5230"/>
-        <path d="M0,-26 C1,-31 3,-34 7,-36" fill="none" stroke="#c9a46e" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-      <span><b>The acorn jar</b> <i>· see all acorns</i></span>
-    </a>
-    <button class="x" type="button" aria-label="Close for ${HIDE_DAYS} days" title="Close">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
+  <div class="wrap right">
+    <button class="fab shadow" type="button" aria-expanded="false" aria-label="The acorn jar" title="The acorn jar">${ACORN}</button>
+    <div class="bar shadow" role="region" aria-label="Acorn jar">
+      <button class="grip" type="button" aria-label="Move toolbar (arrow keys)" title="Drag to move">
+        <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>
+      </button>
+      <a href="${HOME}">${ACORN}<span><b>The acorn jar</b> <i>· see all acorns</i></span></a>
+      <button class="ic x" type="button" aria-label="Hide for ${HIDE_DAYS} days" title="Hide for ${HIDE_DAYS} days">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button class="ic min" type="button" aria-label="Collapse to the acorn" title="Collapse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>
+      </button>
+    </div>
   </div>`;
 
-  const bar = root.querySelector('.bar'), grip = root.querySelector('.grip');
-  const M = 12;
-  /* Position is kept as the bar's centre in viewport fractions, so it survives resizes and rotation */
-  let fx = typeof state.fx === 'number' ? state.fx : .5, fy = typeof state.fy === 'number' ? state.fy : 1;
+  const wrap = root.querySelector('.wrap'), fab = root.querySelector('.fab'), bar = root.querySelector('.bar');
+  const grip = root.querySelector('.grip'), link = root.querySelector('a');
+  const M = 14, S = 48;  /* margin from the viewport edge; size of the collapsed acorn */
+
+  /* Position is the acorn's centre in viewport fractions, so it survives resizes and rotation.
+     It starts in the bottom-right corner. (Older saves used fx/fy for the pill's centre; those are ignored.) */
+  let ax = typeof state.ax === 'number' ? state.ax : 1, ay = typeof state.ay === 'number' ? state.ay : 1;
+  let open = false;
+
   function place() {
-    const w = bar.offsetWidth, h = bar.offsetHeight, vw = innerWidth, vh = innerHeight;
-    const x = Math.min(Math.max(M, fx * vw - w / 2), vw - w - M);
-    const y = Math.min(Math.max(M, fy * vh - h / 2), vh - h - M - 8);
-    host.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
-    return {x, y, w, h};
+    const vw = innerWidth, vh = innerHeight;
+    const x = Math.min(Math.max(M, ax * vw - S / 2), vw - S - M);
+    const y = Math.min(Math.max(M, ay * vh - S / 2), vh - S - M);
+    /* The pill grows away from the nearer side edge, and slides in if it would run off screen */
+    const right = x + S / 2 > vw / 2;
+    wrap.classList.toggle('right', right); wrap.classList.toggle('left', !right);
+    let shift = 0;
+    if (open) {
+      const w = bar.offsetWidth + 4;
+      shift = right ? Math.max(0, M - (x + S - w)) : Math.min(0, vw - M - (x + w));
+    }
+    host.style.transform = `translate(${Math.round(x + shift)}px,${Math.round(y)}px)`;
+    return {x, y};
   }
-  function setFrom(x, y) {
-    const w = bar.offsetWidth, h = bar.offsetHeight;
-    fx = (x + w / 2) / innerWidth; fy = (y + h / 2) / innerHeight;
-    place();
-  }
-  const remember = () => save({...load(), fx, fy});
+  function setFrom(x, y) { ax = (x + S / 2) / innerWidth; ay = (y + S / 2) / innerHeight; place(); }
+  const remember = () => save({...load(), ax, ay});
 
+  function setOpen(v, focus) {
+    open = v; wrap.classList.toggle('open', v);
+    fab.setAttribute('aria-expanded', String(v));
+    stopPulse(); place();
+    if (focus) (v ? link : fab).focus();
+  }
+
+  /* Drag from the collapsed acorn or the pill's grip/background. A press that barely moves is a tap. */
   let drag = null;
-  bar.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || e.target.closest('a,.x')) return;
+  function down(e) {
+    if (e.button !== 0 || e.target.closest('a,.ic')) return;
     const r = place();
-    drag = {dx: e.clientX - r.x, dy: e.clientY - r.y, moved: false};
-    bar.setPointerCapture(e.pointerId); bar.classList.add('drag');
-  });
-  bar.addEventListener('pointermove', e => {
+    drag = {sx: e.clientX, sy: e.clientY, dx: e.clientX - r.x, dy: e.clientY - r.y, moved: false, el: e.currentTarget};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e) {
     if (!drag) return;
-    drag.moved = true; setFrom(e.clientX - drag.dx, e.clientY - drag.dy);
-  });
-  const end = () => { if (!drag) return; bar.classList.remove('drag'); if (drag.moved) remember(); drag = null; };
-  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
-  /* Stop a drag that started on the link from following it */
-  root.querySelector('a').addEventListener('dragstart', e => e.preventDefault());
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    if (!drag.moved) { drag.moved = true; wrap.classList.add('drag'); stopPulse(); }
+    setFrom(e.clientX - drag.dx, e.clientY - drag.dy);
+  }
+  function up() {
+    if (!drag) return;
+    wrap.classList.remove('drag');
+    if (drag.moved) { remember(); suppressClick = true; setTimeout(() => suppressClick = false, 0); }
+    drag = null;
+  }
+  let suppressClick = false;
+  for (const el of [fab, bar]) {
+    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  link.addEventListener('dragstart', e => e.preventDefault());
 
-  grip.addEventListener('keydown', e => {
-    const step = e.shiftKey ? 64 : 16, d = {ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step]}[e.key];
-    if (!d) return; e.preventDefault();
-    const r = place(); setFrom(r.x + d[0], r.y + d[1]); remember();
-  });
-
+  fab.addEventListener('click', e => { if (!suppressClick) setOpen(true, true); });
+  root.querySelector('.min').addEventListener('click', () => setOpen(false, true));
   root.querySelector('.x').addEventListener('click', () => {
     save({...load(), closedUntil: Date.now() + HIDE_DAYS * 864e5});
-    bar.classList.remove('in'); setTimeout(() => host.remove(), 260);
+    wrap.classList.remove('in'); setTimeout(() => host.remove(), 260);
   });
+
+  /* Arrow keys move it, from the collapsed acorn or the pill's grip; Escape collapses */
+  const nudge = e => {
+    const step = e.shiftKey ? 64 : 16, d = {ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step]}[e.key];
+    if (!d) return; e.preventDefault(); stopPulse();
+    const r = place(); setFrom(r.x + d[0], r.y + d[1]); remember();
+  };
+  fab.addEventListener('keydown', nudge); grip.addEventListener('keydown', nudge);
+  bar.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false, true); });
+  /* A tap or click anywhere else on the page collapses it */
+  document.addEventListener('pointerdown', e => { if (open && !e.composedPath().includes(host)) setOpen(false, false); }, true);
+
+  let pulseTimer;
+  function stopPulse() { clearTimeout(pulseTimer); fab.classList.remove('pulse'); }
   addEventListener('resize', place);
 
-  const show = () => { document.body.appendChild(host); place(); setTimeout(() => bar.classList.add('in'), 600); };
+  const show = () => {
+    document.body.appendChild(host); place();
+    setTimeout(() => { wrap.classList.add('in'); fab.classList.add('pulse'); pulseTimer = setTimeout(stopPulse, PULSE_MS); }, 600);
+  };
   document.body ? show() : addEventListener('DOMContentLoaded', show);
 })();
 </script>
