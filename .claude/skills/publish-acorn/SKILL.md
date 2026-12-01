@@ -1,6 +1,6 @@
 ---
 name: publish-acorn
-description: Publish a single-page HTML app (usually a Claude artifact built in this session or an earlier one) to the user's acornjar on Cloudflare Workers (<name>.<subdomain>.workers.dev), so it gets a plain web URL they control and can be installed as an app. Use when the user says "publish this as an acorn", "publish this as an applet", "webify this", "put this on my site", "give this a real URL", "add it to acorns", "make it an acorn", or wants to share an artifact outside claude.ai. Not for full projects with a backend or build step (those get their own repo), and not for the claude.ai artifact itself.
+description: Publish a single-page HTML app (usually a Claude artifact built in this session or an earlier one) to the user's acornjar on Cloudflare Workers (<name>.<subdomain>.workers.dev), so it gets a plain web URL they control and can be installed as an app. Use when the user says "publish this as an acorn", "publish this as an applet", "webify this", "put this on my site", "give this a real URL", "add it to acorns", "make it an acorn", or wants to share an artifact outside claude.ai. Also use it to change or redeploy the jar's home page (site/home, "update the home page", "edit the jar"). Not for full projects with a backend or build step (those get their own repo), and not for the claude.ai artifact itself.
 ---
 
 # Publish an acorn
@@ -75,6 +75,25 @@ at `https://<name>.<subdomain>.workers.dev/`.
    git add site && git commit -m "Add <name> acorn" && ./tools/deploy.sh <name>
    ```
    Push only if the user asks. Report the live URL from wrangler's output.
+
+## The home page
+
+`site/home/` is the jar's index at `https://home.<subdomain>.workers.dev/`, not
+an acorn: a hand-built page listing every acorn, which opens each one in a
+resizable side panel or a new tab. Treat it differently:
+
+- **Edit it directly** in `site/home/index.html`; never run `add_acorn.py` on
+  it (the wrapping would replace its own manifest and icon). Check it with
+  `python3 tools/add_acorn.py site/home/index.html home --report-only` and the
+  step 4 safeguards read.
+- **The acorn list** is the `ACORNS` array near the top of its script, one line
+  per acorn: `{name, title, blurb, gathered}`. Every new acorn adds a line;
+  a removed acorn loses its line.
+- **Preview** with `./tools/deploy.sh home --build-only` and serve `dist/home/`.
+  Check laptop and phone widths, open an acorn in the panel, and drag the
+  divider.
+- **Deploy** with the same `./tools/deploy.sh home`, after asking. It gets no
+  acorn bar (the bar links to home).
 
 ## Rules
 
