@@ -71,9 +71,18 @@ shared/                 copied into every acorn at deploy time
 tools/
   add_acorn.py          artifact HTML -> site/<name>/, plus a privacy report
   deploy.sh             deploys one acorn as its own Worker
+  acorn-bar.html        floating "back to the jar" bar, added at deploy time
 .claude/skills/publish-acorn/  Claude Code skill that runs the whole flow
 AGENTS.md               rules for AI coding agents working in the repo
 ```
+
+At deploy time, every acorn except the home page also gets the **acorn bar**
+(`tools/acorn-bar.html`): a small floating pill that links back to the jar.
+Visitors can drag it anywhere or close it for a week, and it hides itself
+inside the home page's panel. It's added on the way out, so pages in `site/`
+stay exactly as you saved them. Forking? Point its `HOME` constant at your own
+home page. To see exactly what will go live, run
+`./tools/deploy.sh <name> --build-only` and serve `dist/<name>/`.
 
 Every acorn gets its own subdomain, so each one's browser storage (saved
 checkmarks and so on) stays separate from the others.

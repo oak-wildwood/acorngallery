@@ -64,8 +64,11 @@ at `https://<name>.<subdomain>.workers.dev/`.
    claude.ai, so tell the user which part breaks. If the private-terms file
    `~/.config/acornjar/private-terms.txt` is missing, suggest creating it (one
    term per line, never committed).
-6. **Look at it once** in the browser pane over a local server
-   (`python3 -m http.server --directory site/<name>`), at laptop and phone width.
+6. **Look at it once** as it will go live: `./tools/deploy.sh <name> --build-only`,
+   then serve `dist/<name>/` (`python3 -m http.server --directory dist/<name>`)
+   in the browser pane at laptop and phone width. The build adds the floating
+   acorn bar (`tools/acorn-bar.html`) to every acorn except `home`; check it
+   doesn't cover anything important.
 7. **Show the user `git diff --stat`, the safeguards result and the URL it will
    get, then ask** before the commit and deploy. Publishing makes it reachable
    by anyone with the link, and a public repo lists it.
