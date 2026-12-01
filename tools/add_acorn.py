@@ -6,7 +6,9 @@ into site/<name>/ ready to deploy.
   python3 tools/add_acorn.py site/NAME/index.html NAME --report-only
 
 It wraps fragments in a full HTML document, adds noindex and an install
-manifest, and prints a privacy and portability report. It never deploys.
+manifest, takes the screenshot the gallery shows (tools/preview.py; skipped
+with a note if Chrome isn't installed), and prints a privacy and portability
+report. It never deploys.
 """
 import argparse, datetime, html, json, pathlib, re, sys
 
@@ -137,6 +139,12 @@ def main():
     print(f"Wrote {out.relative_to(ROOT)}/ (index.html, manifest.webmanifest, icon.svg, acorn.json)")
     if not meta["blurb"]:
         print("  No --blurb yet: the home page will show the title only.")
+    try:
+        from preview import shoot
+        shot = shoot(a.name)
+        print(f"Wrote {shot.relative_to(ROOT)}: the gallery's thumbnail. Look at it before committing; it goes public with the acorn.")
+    except Exception as e:  # a missing browser shouldn't stop an import
+        print(f"  No screenshot yet ({e}). The gallery draws a poster instead; run tools/preview.py {a.name} later.")
     report(a.name, page)
 
 

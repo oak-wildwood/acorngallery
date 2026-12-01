@@ -205,6 +205,7 @@ site/<name>/              CONTENT: one folder per acorn
   manifest.webmanifest    install info; its "name" is the title in the gallery
   icon.svg                generated letter icon
   acorn.json              {"blurb", "gathered"} shown in the gallery
+  preview.jpg             screenshot of its first screen, the gallery's thumbnail
 jar/                      PLATFORM: the home page template and the acorn bar
   index.html              the gallery; its acorn list is filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
@@ -212,6 +213,7 @@ jar/                      PLATFORM: the home page template and the acorn bar
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
+  preview.py              screenshots an acorn's first screen with headless Chrome
   build.py                builds an acorn or the home page into dist/
   deploy.sh               publishes an acorn, then refreshes the home page
 jar.json                  your settings (below)
