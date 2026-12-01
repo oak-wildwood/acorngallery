@@ -2,7 +2,7 @@
 """Turn a single-page HTML app (a Claude artifact fragment or a full page)
 into site/<name>/ ready to deploy.
 
-  python3 tools/add_applet.py SOURCE.html NAME --title "Shown Name" [--update]
+  python3 tools/add_acorn.py SOURCE.html NAME --title "Shown Name" [--update]
 
 It wraps fragments in a full HTML document, adds noindex and an install
 manifest, and prints a privacy and portability report. It never deploys.
@@ -11,7 +11,7 @@ import argparse, html, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-PRIVATE_TERMS = pathlib.Path.home() / ".config" / "applets" / "private-terms.txt"
+PRIVATE_TERMS = pathlib.Path.home() / ".config" / "acornjar" / "private-terms.txt"
 ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com",
                  "cdn.jsdelivr.net", "unpkg.com"}
 
@@ -86,7 +86,7 @@ def main():
     ap.add_argument("--title", required=True, help="name shown when installed as an app")
     ap.add_argument("--short", help="short name under the app icon (default: title)")
     ap.add_argument("--color", default="#2a251e", help="icon background color")
-    ap.add_argument("--update", action="store_true", help="replace an existing applet")
+    ap.add_argument("--update", action="store_true", help="replace an existing acorn")
     a = ap.parse_args()
 
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.name):
