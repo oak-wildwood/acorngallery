@@ -111,6 +111,8 @@ def build_studio(out, c, locked=False):
     for f in ("favicon.svg", "icon.svg", "apple-touch-icon.png"):
         if (JAR / f).exists():
             shutil.copy(JAR / f, out / f)
+    if (JAR / "fonts").exists():  # the gallery's fonts; the sign-in page may load these without a session
+        shutil.copytree(JAR / "fonts", out / "fonts")
     if locked:
         (out / "index.html").write_text(fill((JAR / "studio-locked.html").read_text(), c))
         print(f"Built a locked studio (no drafts) -> {out.relative_to(ROOT)}")
@@ -119,6 +121,9 @@ def build_studio(out, c, locked=False):
     for a in items:
         if not a["published"]:
             shutil.copytree(SITE / a["name"], out / a["name"], ignore=shutil.ignore_patterns("acorn.json"))
+        if "preview" in a:  # every acorn's screenshot, drafts too; the studio is behind its password
+            (out / "previews").mkdir(exist_ok=True)
+            shutil.copyfile(SITE / a["name"] / "preview.jpg", out / "previews" / f'{a["name"]}.jpg')
     (out / "index.html").write_text(fill((JAR / "studio.html").read_text(), c, ACORNS=listing(items)))
     drafts = sum(not a["published"] for a in items)
     print(f"Built studio ({drafts} drafts, {len(items) - drafts} published) -> {out.relative_to(ROOT)}")

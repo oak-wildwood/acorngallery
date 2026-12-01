@@ -27,35 +27,50 @@ const enc = new TextEncoder();
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
+// Styled like the studio and the gallery. Its fonts and icons are in PUBLIC below.
+const MARK = '<svg viewBox="-56 -62 112 170" aria-hidden="true"><path d="M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z" fill="var(--nut)"/><path d="M-52 0A52 44 0 0 1 52 0Z" fill="var(--cap)"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="var(--cap)"/></svg>';
+
 function html(status, body, extra = {}) {
   return new Response(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Acorn studio</title>
+<meta name="theme-color" content="#ece8dc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17120d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Acorn Studio</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#14180f);--card:light-dark(#fffdf7,#1d2317);--ink:light-dark(#2a1d12,#ece6d6);--soft:light-dark(#6b5a48,#b2a993);--rule:light-dark(#ddd5c2,#323b29);--btn:light-dark(#5f7f2f,#6f9440);--bad:light-dark(#a3341f,#ec8a6f)}
+@font-face{font-family:"Bricolage Grotesque";font-weight:300 800;font-stretch:75% 100%;font-display:swap;src:url(/fonts/bricolage-grotesque.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:400 600;font-display:swap;src:url(/fonts/hanken-grotesk.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-weight:400;font-display:swap;src:url(/fonts/dm-mono-400.woff2) format("woff2")}
+:root{color-scheme:light;--wall:#ECE8DC;--panel:#F6F3EA;--ink:#231A12;--muted:#6A5F52;--line:#CFC8B6;--accent:#8F4A22;--cap:#6B4423;--nut:#D9A441;--bad:#A3341F}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--wall:#17120D;--panel:#211A13;--ink:#F0E8D6;--muted:#A89C8A;--line:#3A2F24;--accent:#E3B25A;--cap:#A8703A;--nut:#E3B25A;--bad:#EC8A6F}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
-main{width:100%;max-width:360px;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:28px 24px}
-h1{font:600 26px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 4px}
-p{color:var(--soft);margin:0 0 20px}
-label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
-input[type=password]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
-input[type=password]:focus{outline:2px solid var(--btn);outline-offset:1px}
-button{width:100%;margin-top:16px;font:600 16px/1 system-ui,sans-serif;padding:12px;border:0;border-radius:10px;background:var(--btn);color:#fff;cursor:pointer}
-.err{color:var(--bad);font-size:14px;margin:10px 0 0}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--wall);color:var(--ink);font:16px/1.5 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;padding:24px 16px}
+main{width:100%;max-width:380px}
+h1{font-family:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;font-weight:800;font-stretch:75%;font-size:clamp(3rem,16vw,4.2rem);line-height:.85;letter-spacing:-.035em;margin:0 0 14px}
+h1 svg{height:.74em;width:auto;vertical-align:-.04em;margin-left:.06em}
+.mono{font-family:"DM Mono",ui-monospace,Menlo,monospace;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+p{margin:0 0 22px;color:var(--muted)}
+form{border-top:1.5px solid var(--ink);padding-top:22px}
+label{display:block;margin-bottom:8px}
+input[type=password]{width:100%;font:inherit;font-size:1.05rem;padding:12px 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--panel);color:var(--ink)}
+input[type=password]:focus{outline:3px solid var(--accent);outline-offset:2px}
+button{width:100%;margin-top:14px;font-family:inherit;font-weight:600;font-size:1rem;line-height:1;padding:14px;border:0;border-radius:999px;background:var(--ink);color:var(--wall);cursor:pointer}
+button:hover{background:var(--accent)}
+.err{color:var(--bad);margin:12px 0 0;font-size:.95rem}
 </style></head><body><main>${body}</main></body></html>`,
     {status, headers: {...HEADERS, 'Content-Type': 'text/html; charset=utf-8', ...extra}});
 }
 
 const signInPage = (next, error = '') => html(error ? 403 : 401, `
-<h1>Acorn studio</h1>
-<p>This page is private.</p>
+<h1>Acorn Studio${MARK}</h1>
+<p>The gallery's back room. Drafts wait here until they're published.</p>
 <form method="post" action="${LOGIN}">
   <input type="hidden" name="next" value="${esc(next)}">
   <input type="text" name="username" value="studio" autocomplete="username" hidden>
-  <label for="pw">Studio secret</label>
+  <label for="pw" class="mono">Studio secret</label>
   <input id="pw" type="password" name="password" autocomplete="current-password" required autofocus>
   ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
   <button type="submit">Sign in</button>
@@ -81,6 +96,10 @@ async function signedIn(request, password) {
   return same(m[2], await sign(m[1], password));
 }
 
+// Fonts and icons are public anyway (the gallery serves the same files), and the
+// sign-in page needs them before there is a session. Nothing else is reachable without one.
+const PUBLIC = /^\/(fonts\/[a-z0-9-]+\.woff2|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/;
+
 // Only same-site paths, so the sign-in form can't be used to bounce visitors elsewhere.
 const safeNext = n => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/\\')) ? n : '/';
 
@@ -91,9 +110,13 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
+    if (PUBLIC.test(url.pathname) && request.method === 'GET') {
+      return env.ASSETS.fetch(request);
+    }
+
     const password = env.STUDIO_PASSWORD || '';
     if (password.length < MIN_LENGTH) {
-      return html(503, `<h1>Studio locked</h1><p>This private page isn't set up yet, so it shows nothing.</p>`);
+      return html(503, `<h1>Acorn Studio${MARK}</h1><p>Locked. This private page isn't set up yet, so it shows nothing.</p>`);
     }
 
     if (url.pathname === LOGOUT) {

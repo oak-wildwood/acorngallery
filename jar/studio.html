@@ -6,72 +6,215 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="acornjar" content="studio">
+<meta name="theme-color" content="#ece8dc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17120d" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
-<title>Acorn studio</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<title>Acorn Studio</title>
 <style>
-/* The owner's private gallery. Plain on purpose: the public home page carries the design. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#14180f);--card:light-dark(#fffdf7,#1d2317);--ink:light-dark(#2a1d12,#ece6d6);--soft:light-dark(#6b5a48,#b2a993);--rule:light-dark(#ddd5c2,#323b29);--draft:light-dark(#9a5b13,#e2a75a);--live:light-dark(#3e6b25,#93c46c);--btn:light-dark(#5f7f2f,#6f9440);--btnink:#fff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
-h1{font:600 28px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 4px}
-h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:32px 0 10px}
-.lede{color:var(--soft);margin:0}
-.lede a{color:inherit}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-li{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
-.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.title{font-weight:600;font-size:17px}
-.badge{font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;border:1px solid currentColor}
-.badge.draft{color:var(--draft)}.badge.live{color:var(--live)}
-.date{color:var(--soft);font-size:13px;margin-left:auto}
-.blurb{color:var(--soft);margin:0}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.acts a{font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:6px 12px;border:1px solid var(--rule);color:var(--ink)}
-.acts a.publish{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
-.empty{color:var(--soft);font-style:italic}
-.fine{color:var(--soft);font-size:13px;margin-top:32px}
-.fine a{color:inherit}
+/* Acorn Studio: the gallery's back room, where works wait before they're hung.
+   Same wall, inks and type as the public gallery (jar/index.html), quieter layout:
+   a list per tab, each row with a small thumbnail. Fonts come from fonts/ (SIL OFL). */
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:300 800;font-stretch:75% 100%;font-display:swap;src:url(fonts/bricolage-grotesque.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/hanken-grotesk.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dm-mono-400.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/dm-mono-500.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --wall:#ECE8DC; --panel:#F6F3EA; --ink:#231A12; --muted:#6A5F52; --line:#CFC8B6;
+  --accent:#8F4A22; --cap:#6B4423; --nut:#D9A441; --draft:#8F4A22; --live:#2C5238;
+  --display:"Bricolage Grotesque","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --wall:#17120D; --panel:#211A13; --ink:#F0E8D6; --muted:#A89C8A; --line:#3A2F24; --accent:#E3B25A; --cap:#A8703A; --nut:#E3B25A; --draft:#E3B25A; --live:#9DB86A; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --wall:#17120D; --panel:#211A13; --ink:#F0E8D6; --muted:#A89C8A; --line:#3A2F24; --accent:#E3B25A; --cap:#A8703A; --nut:#E3B25A; --draft:#E3B25A; --live:#9DB86A; color-scheme:dark }
+
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.5;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.w{max-width:960px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-size:.76rem;letter-spacing:.06em;text-transform:uppercase}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.1rem;text-decoration:none}
+.brand svg{width:20px;height:28px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.pill{text-decoration:none;border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.88rem;white-space:nowrap}
+.pill:hover{background:var(--ink);color:var(--wall)}
+.pill.quiet{border-color:var(--line);color:var(--muted)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding-block:18px 32px;border-bottom:1.5px solid var(--ink)}
+.hero h1{font-family:var(--display);font-weight:800;font-stretch:75%;font-size:clamp(3.4rem,12vw,7.5rem);line-height:.82;letter-spacing:-.035em;margin:0}
+.hero h1 svg{height:.74em;width:auto;vertical-align:-.04em;margin-left:.06em}
+.lede{max-width:32rem;font-size:1.08rem;margin:18px 0 0;color:var(--muted)}
+.facts{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 18px;align-content:end;padding-bottom:8px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0}
+@media (max-width:700px){ .hero{grid-template-columns:1fr} .facts{justify-content:start} }
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin:28px 0 0;border-bottom:1.5px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 14px 12px;font-family:var(--display);font-weight:700;font-stretch:85%;font-size:1.3rem;letter-spacing:-.01em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab:hover{color:var(--ink)}
+.tab .n{font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.04em;border:1.5px solid currentColor;border-radius:999px;padding:1px 8px;line-height:1.4}
+.panel{padding-block:8px 48px}
+.panel:focus-visible{outline:none}
+
+/* list rows */
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:96px 1fr auto;gap:8px 18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.thumb{display:block;width:96px;aspect-ratio:4/3;border-radius:3px;overflow:hidden;background:var(--pbg,var(--panel));box-shadow:0 1px 0 rgba(0,0,0,.08),0 8px 16px -12px rgba(0,0,0,.45)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.thumb svg{display:block;width:100%;height:100%}
+.info h3{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:1.4rem;line-height:1.05;letter-spacing:-.015em;margin:0 0 4px}
+.info p{margin:0 0 6px;color:var(--muted);font-size:.95rem}
+.meta{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--muted)}
+.meta .tag{color:var(--draft)}
+.meta .tag.live{color:var(--live)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{display:inline-block;text-decoration:none;border-radius:999px;padding:9px 18px;font-weight:600;font-size:.92rem;white-space:nowrap;border:1.5px solid var(--ink)}
+.btn.solid{background:var(--ink);color:var(--wall)}
+.btn.solid:hover{background:var(--accent);border-color:var(--accent)}
+.btn:not(.solid):hover{background:var(--ink);color:var(--wall)}
+@media (max-width:620px){
+  .row{grid-template-columns:80px 1fr;align-items:start}
+  .thumb{width:80px}
+  .acts{grid-column:1/-1;justify-content:flex-start}
+  .info h3{font-size:1.25rem}
+}
+.empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:48px 16px;margin-top:16px;border:1.5px dashed var(--muted);border-radius:3px;color:var(--muted)}
+.empty svg{width:34px;height:50px;opacity:.6}
+.empty strong{font-family:var(--display);font-stretch:80%;font-size:1.3rem;color:var(--ink)}
+
+footer{border-top:1.5px solid var(--ink);padding-block:20px calc(36px + env(safe-area-inset-bottom,0px));color:var(--muted)}
+footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:.88rem}
 </style>
 </head>
 <body>
-<main>
-  <h1>Acorn studio</h1>
-  <p class="lede">Only you can open this page. Drafts live here until you publish them to <a href="{{HOME_URL}}">the gallery</a>.</p>
-  <h2>Drafts</h2>
-  <ul id="drafts"></ul>
-  <h2>Published</h2>
-  <ul id="published"></ul>
-  <p class="fine">Publish opens a ready-made GitHub issue. Submitting it marks the acorn published, deploys it to its own address and adds it to the gallery; the issue then shows the link and closes itself. Drafts here share one address, so anything a draft saves in your browser is shared with the other drafts while you preview. <a href="/__signout">Sign out</a></p>
-</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="-56 -62 112 170">
+    <path d="M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z"/>
+    <path d="M-52 0A52 44 0 0 1 52 0Z"/><rect x="-5" y="-60" width="10" height="20" rx="3"/>
+  </symbol>
+</svg>
+<div class="w">
+  <div class="top">
+    <span class="brand"><svg fill="currentColor" aria-hidden="true"><use href="#mark"/></svg>Acorn Studio</span>
+    <span class="links">
+      <a class="pill" href="{{HOME_URL}}" target="_blank" rel="noopener">Visit the gallery ↗</a>
+      <a class="pill quiet" href="/__signout">Sign out</a>
+    </span>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>Acorn Studio<svg viewBox="-56 -62 112 170" aria-hidden="true"><path d="M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z" fill="var(--nut)"/><path d="M-52 0A52 44 0 0 1 52 0Z" fill="var(--cap)"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="var(--cap)"/></svg></h1>
+      <p class="lede">The gallery's back room, open only to you. New acorns wait here as drafts until you hang them in the gallery.</p>
+    </div>
+    <dl class="facts mono">
+      <dt>Drafts</dt><dd id="f-drafts"></dd>
+      <dt>Published</dt><dd id="f-live"></dd>
+      <dt>Open to</dt><dd>Only you</dd>
+    </dl>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Acorns">
+    <button class="tab" role="tab" id="tab-drafts" aria-controls="drafts" aria-selected="true">Drafts <span class="n" id="n-drafts"></span></button>
+    <button class="tab" role="tab" id="tab-published" aria-controls="published" aria-selected="false" tabindex="-1">Published <span class="n" id="n-published"></span></button>
+  </div>
+  <section class="panel" role="tabpanel" id="drafts" aria-labelledby="tab-drafts" tabindex="0"></section>
+  <section class="panel" role="tabpanel" id="published" aria-labelledby="tab-published" tabindex="0" hidden></section>
+
+  <footer class="mono">
+    <p><b>Publish</b> opens a ready-made GitHub issue. Submitting it marks the acorn published, gives it its own address and hangs it in the gallery; the issue then shows the link and closes itself.</p>
+    <p>Drafts here share one address, so anything a draft saves in your browser while you preview is shared with the other drafts.</p>
+  </footer>
+</div>
 <script>
 {
 // Filled in by tools/build.py from site/. Don't edit by hand.
 const ACORNS = {{ACORNS}};
 const REPO = '{{REPO}}';
+/* The gallery's poster inks and acorn shapes (jar/index.html), drawn small as a fallback thumbnail */
+const PAL = [
+  ['#2C5238','#D9A441','#F0E8D6'], ['#8F4A22','#2B1D12','#E3B25A'], ['#D9A441','#5C3A1E','#2C5238'],
+  ['#F0E8D6','#6B4423','#C98A3C'], ['#2B1D12','#C98A3C','#8A9A4A'], ['#B7BD84','#5C3A1E','#2C5238'],
+  ['#2F4858','#D9A441','#F0E8D6']
+];
+const NUT = 'M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z', CAP = 'M-52 0A52 44 0 0 1 52 0Z';
+const hash = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 8);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}); } catch (e) { return d; } };
+const fmt = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}); } catch (e) { return d; } };
 const live = a => 'https://' + a.name + '.{{DOMAIN}}/';
+const $ = id => document.getElementById(id);
+
+function thumb(a, href) {
+  const [bg, cap, nut] = PAL[hash(a.name + '!') % PAL.length];
+  /* The studio has every acorn's screenshot in previews/ (drafts' stay behind the password) */
+  const inner = a.preview
+    ? `<img src="${esc(a.preview)}" alt="" width="96" height="72" loading="lazy">`
+    : `<svg viewBox="0 0 160 120" aria-hidden="true"><g transform="translate(80 50) rotate(${(hash(a.name) % 50) - 25}) scale(.62)"><path d="${NUT}" fill="${nut}"/><path d="${CAP}" fill="${cap}"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="${cap}"/></g></svg>`;
+  return `<a class="thumb" href="${esc(href)}" target="_blank" rel="noopener" style="--pbg:${bg}" tabindex="-1" aria-hidden="true">${inner}</a>`;
+}
 const publishUrl = a => REPO + '/issues/new?' + new URLSearchParams({
   title: 'Publish ' + a.name,
   body: `Submitting this issue publishes the **${a.title}** acorn at ${live(a)} and lists it in the gallery.\n\nOnly the repo's owner or collaborators can publish this way. The issue closes itself when it's done.`
 });
-const card = a => `<li>
-  <div class="top"><span class="title">${esc(a.title)}</span>
-    <span class="badge ${a.published ? 'live' : 'draft'}">${a.published ? 'Published' : 'Draft'}</span>
-    ${a.gathered ? `<span class="date">${esc(fmt(a.gathered))}</span>` : ''}</div>
-  ${a.blurb ? `<p class="blurb">${esc(a.blurb)}</p>` : ''}
-  <div class="acts">${a.published
-    ? `<a href="${esc(live(a))}" target="_blank" rel="noopener">Open live page</a>`
-    : `<a href="${esc(a.name)}/" target="_blank" rel="noopener">Preview</a>
-       <a class="publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>`}</div>
+const row = (a, href, tag, acts) => `<li class="row">
+  ${thumb(a, href)}
+  <div class="info">
+    <h3>${esc(a.title)}</h3>
+    ${a.blurb ? `<p>${esc(a.blurb)}</p>` : ''}
+    <div class="meta mono">${tag}${a.gathered ? `<span>Gathered ${esc(fmt(a.gathered))}</span>` : ''}</div>
+  </div>
+  <div class="acts">${acts}</div>
 </li>`;
-const fill = (id, items, none) => {
-  document.getElementById(id).innerHTML = items.length ? items.map(card).join('') : `<li class="empty">${none}</li>`;
-};
-fill('drafts', ACORNS.filter(a => !a.published), 'No drafts right now. New acorns land here first.');
-fill('published', ACORNS.filter(a => a.published), 'Nothing published yet.');
+const draftCard = a => row(a, a.name + '/', '<span class="tag">Draft</span>',
+  `<a class="btn" href="${esc(a.name)}/" target="_blank" rel="noopener">Preview</a>
+   <a class="btn solid publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>`);
+const liveCard = a => row(a, live(a), `<span class="tag live">Published</span><span style="text-transform:none;letter-spacing:0">${esc(a.name)}.{{DOMAIN}}</span>`,
+  `<a class="btn" href="${esc(live(a))}" target="_blank" rel="noopener">Open ↗</a>`);
+const empty = (title, text) => `<div class="empty"><svg fill="currentColor" aria-hidden="true"><use href="#mark"/></svg><strong>${title}</strong><span>${text}</span></div>`;
+
+const newest = (x, y) => (y.gathered || '').localeCompare(x.gathered || '');
+const drafts = ACORNS.filter(a => !a.published).sort(newest);
+const pub = ACORNS.filter(a => a.published).sort(newest);
+$('f-drafts').textContent = $('n-drafts').textContent = drafts.length;
+$('f-live').textContent = $('n-published').textContent = pub.length;
+$('drafts').innerHTML = drafts.length ? `<ul class="list">${drafts.map(draftCard).join('')}</ul>`
+  : empty('No drafts right now', 'New acorns land here first, out of sight until you publish them.');
+$('published').innerHTML = pub.length ? `<ul class="list">${pub.map(liveCard).join('')}</ul>`
+  : empty('Nothing published yet', 'Works you publish from the Drafts tab show up here.');
+
+/* Tabs: click or arrow keys; the choice stays in the address (#published) */
+const tabs = [$('tab-drafts'), $('tab-published')];
+function select(tab, focus) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = !on;
+  }
+  if (focus) tab.focus();
+  try { history.replaceState(null, '', tab === tabs[1] ? '#published' : location.pathname); } catch (e) {}
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => select(t));
+  t.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i + 1) % 2], true); }
+  });
+});
+if (location.hash === '#published' || (!drafts.length && pub.length && location.hash !== '#drafts')) select(tabs[1]);
 }
 </script>
 </body>
