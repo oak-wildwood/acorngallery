@@ -1,0 +1,107 @@
+<!-- acorn-bar: floating "back to the jar" toolbar. Inject once, just before </body>, into every acorn except home. Self-contained, no external hosts. -->
+<script>
+(() => {
+  const HOME = 'https://home.acornjar.workers.dev/';
+  const HIDE_DAYS = 7;            /* how long a close is remembered on this acorn */
+  const KEY = 'acornjar.bar';     /* localStorage key; each acorn is its own origin, so this is per acorn */
+
+  /* Stay out of the way inside a frame (the home page's panel) and on home itself */
+  let framed = true; try { framed = window.top !== window.self; } catch (e) {}
+  if ((framed && !window.ACORN_BAR_DEMO) || location.hostname.startsWith('home.')) return;
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  const state = load();
+  if (state.closedUntil && Date.now() < state.closedUntil) return;
+
+  const host = document.createElement('acorn-bar');
+  host.style.cssText = 'all:initial;position:fixed;z-index:2147483000;left:0;top:0;';
+  const root = host.attachShadow({mode: 'closed'});
+  root.innerHTML = `<style>
+    :host{all:initial}
+    .bar{display:flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:999px;background:#2a1d12;color:#f4ecd6;
+      font:500 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.08) inset;
+      user-select:none;-webkit-user-select:none;touch-action:none;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .25s,transform .25s}
+    .bar.in{opacity:1;transform:none}
+    .bar.drag{cursor:grabbing;transition:none;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+    .grip{display:grid;place-items:center;width:28px;height:36px;border-radius:999px;cursor:grab;color:#b9a887;background:none;border:0;padding:0}
+    .grip svg{width:10px;height:16px}
+    a{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 6px;border-radius:999px;color:inherit;text-decoration:none;white-space:nowrap}
+    a svg{width:20px;height:24px;flex:none}
+    a span b{font-weight:600}
+    a span i{font-style:normal;color:#d9c9a8}
+    a:hover,.grip:hover,.x:hover{background:rgba(255,255,255,.1)}
+    .x{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;border:0;background:none;color:#d9c9a8;cursor:pointer;padding:0}
+    .x svg{width:14px;height:14px}
+    :focus-visible{outline:2px solid #e6944f;outline-offset:1px}
+    @media (max-width:420px){a span i{display:none}}
+    @media (prefers-reduced-motion:reduce){.bar{transition:none}}
+  </style>
+  <div class="bar" role="region" aria-label="Acorn jar">
+    <button class="grip" type="button" aria-label="Move toolbar (arrow keys)" title="Drag to move">
+      <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>
+    </button>
+    <a href="${HOME}">
+      <svg viewBox="-24 -38 48 76" aria-hidden="true">
+        <path d="M-17,-7 C-18,10 -10,24 0,31 C10,24 18,10 17,-7Z" fill="#b57b3d"/>
+        <path d="M4,-7 L17,-7 C18,10 10,24 0,31 C6,22 8,8 4,-7Z" fill="#000" opacity=".2"/>
+        <path d="M-21,-6 C-22,-18 -12,-26 0,-26 C12,-26 22,-18 21,-6 C14,-1 -14,-1 -21,-6Z" fill="#7a5230"/>
+        <path d="M0,-26 C1,-31 3,-34 7,-36" fill="none" stroke="#c9a46e" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span><b>The acorn jar</b> <i>· see all acorns</i></span>
+    </a>
+    <button class="x" type="button" aria-label="Close for ${HIDE_DAYS} days" title="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>`;
+
+  const bar = root.querySelector('.bar'), grip = root.querySelector('.grip');
+  const M = 12;
+  /* Position is kept as the bar's centre in viewport fractions, so it survives resizes and rotation */
+  let fx = typeof state.fx === 'number' ? state.fx : .5, fy = typeof state.fy === 'number' ? state.fy : 1;
+  function place() {
+    const w = bar.offsetWidth, h = bar.offsetHeight, vw = innerWidth, vh = innerHeight;
+    const x = Math.min(Math.max(M, fx * vw - w / 2), vw - w - M);
+    const y = Math.min(Math.max(M, fy * vh - h / 2), vh - h - M - 8);
+    host.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    return {x, y, w, h};
+  }
+  function setFrom(x, y) {
+    const w = bar.offsetWidth, h = bar.offsetHeight;
+    fx = (x + w / 2) / innerWidth; fy = (y + h / 2) / innerHeight;
+    place();
+  }
+  const remember = () => save({...load(), fx, fy});
+
+  let drag = null;
+  bar.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('a,.x')) return;
+    const r = place();
+    drag = {dx: e.clientX - r.x, dy: e.clientY - r.y, moved: false};
+    bar.setPointerCapture(e.pointerId); bar.classList.add('drag');
+  });
+  bar.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.moved = true; setFrom(e.clientX - drag.dx, e.clientY - drag.dy);
+  });
+  const end = () => { if (!drag) return; bar.classList.remove('drag'); if (drag.moved) remember(); drag = null; };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+  /* Stop a drag that started on the link from following it */
+  root.querySelector('a').addEventListener('dragstart', e => e.preventDefault());
+
+  grip.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 64 : 16, d = {ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step]}[e.key];
+    if (!d) return; e.preventDefault();
+    const r = place(); setFrom(r.x + d[0], r.y + d[1]); remember();
+  });
+
+  root.querySelector('.x').addEventListener('click', () => {
+    save({...load(), closedUntil: Date.now() + HIDE_DAYS * 864e5});
+    bar.classList.remove('in'); setTimeout(() => host.remove(), 260);
+  });
+  addEventListener('resize', place);
+
+  const show = () => { document.body.appendChild(host); place(); setTimeout(() => bar.classList.add('in'), 600); };
+  document.body ? show() : addEventListener('DOMContentLoaded', show);
+})();
+</script>
