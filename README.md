@@ -39,6 +39,8 @@ shared/                 copied into every acorn at deploy time
 tools/
   add_acorn.py          artifact HTML -> site/<name>/, plus a privacy report
   deploy.sh             deploys one acorn as its own Worker
+.claude/skills/publish-acorn/  Claude Code skill that runs the whole flow
+AGENTS.md               rules for AI coding agents working in the repo
 ```
 
 Every acorn gets its own subdomain, so each one's browser storage (saved
@@ -84,7 +86,7 @@ You'll need git, Python 3, Node.js (for `npx`) and a free
    or `--update` to replace an acorn you already added.
 
 6. **Read the report it prints**, and fix anything it flags before going on
-   (see [Before you publish](#before-you-publish)).
+   (see [Publishing](#publishing)).
 
 7. **Look at it locally:**
 
@@ -112,18 +114,36 @@ pick the Worker, then **Settings**) or run
 
 ### Using Claude Code?
 
-You can hand it the whole flow: "publish this artifact as an acorn", with this
-README as the instructions. Have it stop and ask you before every deploy.
+The repo ships a [Claude Code skill](.claude/skills/publish-acorn/SKILL.md)
+that runs this whole flow, safeguards included, when you say "publish this as
+an acorn". It loads automatically when Claude Code runs inside this repo. To
+use it from any folder (handy when the artifact was built in another project),
+link it into your personal skills:
 
-## Before you publish
+```bash
+mkdir -p ~/.claude/skills && ln -s "$PWD/.claude/skills/publish-acorn" ~/.claude/skills/publish-acorn
+```
+
+The skill stops and asks before every deploy. [AGENTS.md](AGENTS.md) holds the
+rules any coding agent should follow in this repo.
+
+## Publishing
 
 **Anyone with the link can open an acorn.** The headers and robots.txt ask
-search engines not to index anything, and nothing links the acorns together,
-but that is not access control. For anything private, put
+search engines not to index anything, but that is not access control, and if
+your copy of this repo is public, `site/` lists every acorn. For anything
+private, put
 [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/)
 in front of that Worker, or don't publish it.
 
-`add_acorn.py` helps you catch mistakes. Its report lists:
+Artifacts are often made from real life: a budget with your actual numbers, a
+checklist with your family's names, a tracker seeded with your account IDs.
+It's easy to forget those are in there when you hit publish. So there are two
+checks before anything goes live.
+
+### Pattern report
+
+`add_acorn.py` prints a report every time it builds a page. It lists:
 
 - email addresses and phone-like numbers in the page
 - private terms you list yourself in `~/.config/acornjar/private-terms.txt`
@@ -132,6 +152,25 @@ in front of that Worker, or don't publish it.
 - scripts or styles loaded from hosts other than the usual CDNs
 - claude.ai-only features (`window.claude`) that won't work off claude.ai
 - storage keys that clash with another acorn
+
+### AI safeguards
+
+Patterns can't tell a sample number from your real salary. So when you publish
+with the Claude Code skill, Claude also reads the whole page, including
+scripts, comments, hidden elements and seeded data, the way a stranger would,
+and looks for:
+
+- **personal details:** real names, addresses, employer, health, legal or
+  family situations, routines
+- **financial details:** income, tax figures, balances, and account, routing,
+  card or policy numbers, even partial ones
+- **account identifiers and secrets:** usernames, customer IDs, API keys,
+  tokens, private links, local file paths
+
+It quotes each finding, suggests a fix (usually removing it or swapping in an
+obviously fake example), and waits for your yes before it changes anything or
+deploys. It's a second pair of eyes, not a guarantee, so give the page your own
+read too.
 
 Data a page saves (localStorage) lives only in each visitor's browser. It does
 not carry over from the claude.ai copy of the same artifact.
