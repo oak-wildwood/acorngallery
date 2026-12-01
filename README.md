@@ -171,10 +171,11 @@ first deploy:
 3. Run **Actions**, **Deploy**, **Run workflow** on `main`, or merge anything,
    so the drafts go up.
 
-When the browser asks you to sign in, type anything as the username and the
-password as the password. Deploys keep the secret. To change the password,
-edit the secret; to lock the studio again, delete it. The Worker answers
-nothing without it, even before the next deploy. There's no limit on guesses,
+The studio then shows a sign-in page with one field, **Studio secret**. The
+right secret keeps that browser signed in for 30 days (**Sign out** is at the
+bottom of the studio). It only works over HTTPS. Deploys keep the secret. To change the password,
+edit the secret, which also signs everyone out; to lock the studio again, delete it. The Worker answers
+nothing without it, even before the next deploy. Each wrong guess takes a second, but there's no hard limit on guesses,
 so pick a long password, such as a few random words.
 
 Some details:
