@@ -42,7 +42,7 @@ acorn").
    Worker does not exist.
 3. **Build it:**
    ```bash
-   python3 tools/add_acorn.py <source.html> <name> --title "<Title>" --blurb "<one plain sentence for the jar>"
+   python3 tools/add_acorn.py <source.html> <name> --title "<Title>" --blurb "<one plain sentence for the gallery>"
    ```
    Write the blurb with the user; it shows under the title on the home page and
    is saved in `site/<name>/acorn.json` with today's date. Add `--update` when
@@ -91,7 +91,7 @@ acorn").
    unless step 4 or 5 found something: then show the findings and ask. If the
    user only asked what it would take, show `git diff --stat`, the safeguards
    result and the URL it will get, and ask.
-8. **Publish with a quick pull request.** Check how this jar deploys:
+8. **Publish with a quick pull request.** Check how this project deploys:
    `gh secret list --env production` (or plain `gh secret list`). If it shows
    `CLOUDFLARE_API_TOKEN`, merging to `main` deploys, so do all of this
    without stopping:
@@ -152,5 +152,5 @@ preview it. Don't ship anything yet.
 - Never put data a page saved (localStorage) or secrets into the repo.
 - First deploy needs `npx wrangler@<version> login`, which the user runs.
 - To take an acorn down, after asking: `npx wrangler@<version> delete --name <name>`,
-  remove `site/<name>/`, commit, and run `./tools/deploy.sh --home` so the jar
+  remove `site/<name>/`, commit, and run `./tools/deploy.sh --home` so the gallery
   stops listing it.

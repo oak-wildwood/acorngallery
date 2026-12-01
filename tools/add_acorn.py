@@ -2,7 +2,7 @@
 """Turn a single-page HTML app (a Claude artifact fragment or a full page)
 into site/<name>/ ready to deploy.
 
-  python3 tools/add_acorn.py SOURCE.html NAME --title "Shown Name" --blurb "One line for the jar" [--update]
+  python3 tools/add_acorn.py SOURCE.html NAME --title "Shown Name" --blurb "One line for the gallery" [--update]
   python3 tools/add_acorn.py site/NAME/index.html NAME --report-only
 
 It wraps fragments in a full HTML document, adds noindex and an install
@@ -79,7 +79,7 @@ def main():
     ap.add_argument("--title", help="name shown when installed as an app (required unless --report-only)")
     ap.add_argument("--short", help="short name under the app icon (default: title)")
     ap.add_argument("--color", default="#2a251e", help="icon background color")
-    ap.add_argument("--blurb", help="one sentence shown under the title on the jar's home page")
+    ap.add_argument("--blurb", help="one sentence shown under the title on the gallery's home page")
     ap.add_argument("--update", action="store_true", help="replace an existing acorn")
     ap.add_argument("--report-only", action="store_true",
                     help="only print the report for SOURCE; for hand-built pages copied into site/<name>/ with their own manifest and icon")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish acorns, then refresh the jar's home page so it lists them:
+# Publish acorns, then refresh the gallery's home page so it lists them:
 #   ./tools/deploy.sh <name> [<name>...]     deploy those acorns from site/, then the home page
 #   ./tools/deploy.sh --all                  deploy every acorn, then the home page (after a platform change)
 #   ./tools/deploy.sh --home                 deploy only the home page

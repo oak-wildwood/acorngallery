@@ -10,10 +10,10 @@ phone, hosted free on Cloudflare.
 
 [![Hosted on Cloudflare Workers](https://img.shields.io/badge/hosted_on-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/static-assets/)
 [![Hosting cost: $0](https://img.shields.io/badge/hosting-%240-2ea44f)](#-what-it-costs)
-[![No coding needed](https://img.shields.io/badge/coding-not_required-6f42c1)](#-make-your-own-jar)
+[![No coding needed](https://img.shields.io/badge/coding-not_required-6f42c1)](#-make-your-own-gallery)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**🫙 [Visit the jar](https://home.acornjar.workers.dev)**
+**🖼️ [Visit The Acorn Gallery](https://home.acornjar.workers.dev)**
 
 </div>
 
@@ -33,13 +33,14 @@ acornjar moves those creations out into the open web, on your own terms:
   `https://packing-list.yourname.workers.dev`, which you can text to anyone.
 - 📱 **Works like an app.** It opens on any phone and can be added to the home
   screen.
-- 🫙 **One home for all of them.** A home page (the jar) lists everything
-  you've published.
+- 🖼️ **One home for all of them.** A home page, The Acorn Gallery, hangs a
+  poster for everything you've published.
 - 🛡️ **A privacy check first.** Before anything goes live, Claude reads the
   page for names, money details and account numbers you might not want public.
 - 💸 **Free to host.** Cloudflare serves pages like these at no cost.
 
-Each published page is called an **acorn**. The jar is where you keep them.
+Each published page is called an **acorn**. The gallery is where they're on
+show. (The project and its repo are still called acornjar.)
 
 ### 🗺️ The first acorn
 
@@ -59,7 +60,7 @@ Cloudflare's free plan doesn't charge for serving static pages like acorns.
 Check [their pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 for current limits.
 
-## 🫙 Make your own jar
+## 🖼️ Make your own gallery
 
 You don't need to be a developer. Claude Code runs the commands for you. You
 create two free accounts and say yes at a few points.
@@ -69,7 +70,7 @@ create two free accounts and say yes at a few points.
 - **[Claude Code](https://claude.com/claude-code):** Claude that can work with
   files on your computer. The desktop app is the easiest way in.
 - **A free [GitHub](https://github.com/signup) account:** where your copy of
-  the jar lives.
+  the gallery lives.
 - **A free [Cloudflare](https://dash.cloudflare.com/sign-up) account:** where
   your acorns are hosted.
 
@@ -96,16 +97,16 @@ create two free accounts and say yes at a few points.
 
    Claude wraps the page, runs the privacy check, shows you what it found and
    the address it will get, and waits for your yes. Then it publishes the acorn
-   and updates your jar's home page to list it.
+   and updates your gallery's home page to show it.
 
-That's it. Your jar's home page is at `https://home.<your-subdomain>.workers.dev`.
+That's it. Your gallery's home page is at `https://home.<your-subdomain>.workers.dev`.
 
 ### 🚀 Optional: publish by merging on GitHub
 
 Instead of deploying from your computer, you can let GitHub do it. Claude
 opens a pull request with the new acorn, you look it over on GitHub, and
 pressing **Merge** publishes it. The repo's workflow
-(`.github/workflows/deploy.yml`) then redeploys the jar from `main`. Until you add
+(`.github/workflows/deploy.yml`) then redeploys the gallery from `main`. Until you add
 the two secrets below, it quietly skips the deploy.
 
 1. **Make a Cloudflare API token** that can only deploy Workers. In the
@@ -136,7 +137,7 @@ happen only when something lands on `main`.
 
 > [!TIP]
 > To use "publish this as an acorn" from any Claude Code chat, not only inside
-> the jar's folder, ask Claude to link the `publish-acorn` skill into your
+> the project's folder, ask Claude to link the `publish-acorn` skill into your
 > personal skills (`~/.claude/skills`).
 
 ## 🔒 Before you publish
@@ -144,7 +145,7 @@ happen only when something lands on `main`.
 > [!IMPORTANT]
 > **Anyone with the link can open an acorn.** Search engines are asked not to
 > list them, but that isn't a lock. If your copy of this repo is public, its
-> `site/` folder lists every acorn, and your jar's home page links them all.
+> `site/` folder lists every acorn, and your gallery's home page links them all.
 > Anything private needs
 > [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/)
 > in front of it, or shouldn't be published.
@@ -185,7 +186,7 @@ It doesn't carry over from the claude.ai copy.
 ## 🔧 For developers
 
 Everything below is what Claude Code does for you. It's here for anyone who
-wants to run it by hand or change how the jar works. It needs git, Python 3
+wants to run it by hand or change how the gallery works. It needs git, Python 3
 and Node.js (for `npx`); there are no other dependencies and no build step.
 
 ### Content and platform
@@ -194,19 +195,20 @@ The repo splits into two kinds of files:
 
 - **Content is the acorns.** Each is one folder in `site/<name>/`. Publishing
   adds or updates a folder there and nothing else.
-- **Platform is what serves them.** That's the jar's home page, the floating
+- **Platform is what serves them.** That's the gallery's home page, the floating
   acorn bar, shared headers, the tools and the config. Changing these is
   ordinary development, not publishing.
 
 ```
 site/<name>/              CONTENT: one folder per acorn
   index.html              the page
-  manifest.webmanifest    install info; its "name" is the title on the jar
+  manifest.webmanifest    install info; its "name" is the title in the gallery
   icon.svg                generated letter icon
-  acorn.json              {"blurb", "gathered"} shown on the jar
+  acorn.json              {"blurb", "gathered"} shown in the gallery
 jar/                      PLATFORM: the home page template and the acorn bar
-  index.html              the jar; its acorn list is filled in at build time
-  acorn-bar.html          floating "back to the jar" acorn added to every acorn
+  index.html              the gallery; its acorn list is filled in at build time
+  acorn-bar.html          floating "back to the gallery" acorn added to every acorn
+  fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
@@ -272,7 +274,7 @@ npx wrangler@4.169.1 login                  # once
 
 Every acorn gets a small acorn button in the bottom-right corner that pulses
 for a few seconds when the page opens. Tapping it opens a pill that links back
-to the jar; Escape, the collapse button or a tap elsewhere folds it back.
+to the gallery; Escape, the collapse button or a tap elsewhere folds it back.
 Visitors can drag it anywhere or hide it for a week, and it hides itself
 inside the home page's side panel. It's added at build time, so pages in `site/` stay
 exactly as saved.
@@ -287,4 +289,4 @@ exactly as saved.
 
 ## 📜 License
 
-MIT. See [LICENSE](LICENSE). Fork it, fill your own jar. 🌰
+MIT. See [LICENSE](LICENSE). Fork it, open your own gallery. 🌰
