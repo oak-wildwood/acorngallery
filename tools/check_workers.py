@@ -26,14 +26,14 @@ NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
 def get(url, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "acornjar-deploy", **(headers or {})})
+    req = urllib.request.Request(url, headers={"User-Agent": "acorngallery-deploy", **(headers or {})})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read().decode("utf-8", "replace")
 
 
 def studio_header(url):
     """True when the Worker at url answers with jar/studio-worker.js's marker, even on a 401."""
-    req = urllib.request.Request(url, headers={"User-Agent": "acornjar-deploy"})
+    req = urllib.request.Request(url, headers={"User-Agent": "acorngallery-deploy"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.headers.get("X-Acornjar") == "studio"

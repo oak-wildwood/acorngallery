@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌰 acornjar
+# 🌰 The Acorn Gallery
 
 **Keep the things you make with Claude. Give each one its own web address.**
 
@@ -27,7 +27,7 @@ but it lives inside that conversation. Sharing it means sharing a claude.ai
 link, and you don't decide where it lives, what it looks like, or how long it
 sticks around.
 
-acornjar moves those creations out into the open web, on your own terms:
+The Acorn Gallery moves those creations out into the open web, on your own terms:
 
 - 🔗 **Its own address.** Each one gets a plain link like
   `https://packing-list.yourname.workers.dev`, which you can text to anyone.
@@ -40,7 +40,7 @@ acornjar moves those creations out into the open web, on your own terms:
 - 💸 **Free to host.** Cloudflare serves pages like these at no cost.
 
 Each published page is called an **acorn**. The gallery is where they're on
-show. (The project and its repo are still called acornjar.)
+show.
 
 ### 🗺️ The first acorn
 
@@ -83,11 +83,11 @@ create two free accounts and say yes at a few points.
 
 2. **Get your copy.** Open Claude Code and say:
 
-   > Clone https://github.com/oak-wildwood/acornjar into a new folder called
-   > my-jar, save it as a new private repo on my GitHub, set jar.json up for my
+   > Clone https://github.com/oak-wildwood/acorngallery into a new folder called
+   > my-gallery, save it as a new private repo on my GitHub, set jar.json up for my
    > Cloudflare subdomain `<your-subdomain>`, and remove the example acorn.
 
-3. **Connect Cloudflare.** Say *"log me in to Cloudflare for acornjar"*. A
+3. **Connect Cloudflare.** Say *"log me in to Cloudflare for my acorn gallery"*. A
    browser window opens, and you click **Allow**. You only do this once.
 
 4. **Publish something.** In any chat where Claude made an artifact, or with
@@ -297,7 +297,7 @@ flowchart LR
   "subdomain": "acorngallery",
   "home": "home",
   "studio": "studio",
-  "repo": "https://github.com/oak-wildwood/acornjar",
+  "repo": "https://github.com/oak-wildwood/acorngallery",
   "wrangler": "4.169.1",
   "compatibility_date": "2026-11-01"
 }
