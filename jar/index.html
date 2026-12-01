@@ -78,7 +78,12 @@ section{padding-block:48px}
 .poster .art{transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-origin:50% 50%}
 .poster:hover,.poster:focus-visible{transform:translateY(-4px);box-shadow:0 1px 0 rgba(0,0,0,.08),0 24px 34px -20px rgba(0,0,0,.55)}
 .poster:hover .art{transform:rotate(-4deg) scale(1.04)}
-.p-meta{display:flex;justify-content:space-between;gap:8px;position:absolute;inset:0 0 auto 0;padding:12px 14px;font-family:var(--mono);font-size:.68rem;letter-spacing:.07em;text-transform:uppercase}
+/* A screenshot of the work's first screen, when it has one (tools/preview.py) */
+.poster.has-shot .p-meta{position:static}
+.poster .shot{display:block;margin:0 10px;aspect-ratio:4/3;overflow:hidden;background:var(--panel)}
+.poster .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-origin:50% 50%}
+.poster:hover .shot img,.poster:focus-visible .shot img{transform:rotate(-4deg) scale(1.1)}
+.p-meta{display:flex;justify-content:space-between;gap:8px;position:absolute;inset:0 0 auto 0;padding:12px 14px;z-index:1;font-family:var(--mono);font-size:.68rem;letter-spacing:.07em;text-transform:uppercase}
 .p-foot{display:block;padding:12px 14px 16px;border-top:1.5px solid currentColor}
 .p-title{display:block;font-family:var(--display);font-weight:800;font-stretch:75%;font-size:clamp(1.25rem,3.4vw,2.1rem);line-height:.95;letter-spacing:-.02em;text-wrap:balance;min-height:1.9em}
 .p-foot small{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;margin-top:8px;opacity:.85}
@@ -138,7 +143,7 @@ footer{border-top:1.5px solid var(--ink);padding-block:22px calc(40px + env(safe
 .view p{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;margin:0;color:var(--muted)}
 .view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
 @media (max-width:760px){ .room{width:100%;border-left:0} }
-@media (prefers-reduced-motion:reduce){ .poster,.poster .art,.room{transition:none!important} }
+@media (prefers-reduced-motion:reduce){ .poster,.poster .art,.poster .shot img,.room{transition:none!important} }
 </style>
 </head>
 <body>
@@ -253,11 +258,15 @@ const works = [...ACORNS].sort((x, y) => (x.gathered || '').localeCompare(y.gath
 const byName = Object.fromEntries(works.map(a => [a.name, a]));
 const n = works.length;
 
-function poster(a) {
+function poster(a, eager) {
   const [ci, pi] = look(a), [bg, A, B, fg] = PAL[pi];
-  return `<a class="poster" href="${esc(url(a))}" data-open="${esc(a.name)}" style="--pbg:${bg};--pfg:${fg}" aria-label="Step inside ${esc(a.title)}">
-    <svg viewBox="0 0 400 400" aria-hidden="true"><g class="art">${COMP[ci](bg, A, B)}</g></svg>
+  /* The work's own first screen when there's a screenshot; otherwise a poster drawn from its name */
+  const art = a.preview
+    ? `<span class="shot"><img src="${esc(a.preview)}" alt="" width="1100" height="825"${eager ? '' : ' loading="lazy"'}></span>`
+    : `<svg viewBox="0 0 400 400" aria-hidden="true"><g class="art">${COMP[ci](bg, A, B)}</g></svg>`;
+  return `<a class="poster${a.preview ? ' has-shot' : ''}" href="${esc(url(a))}" data-open="${esc(a.name)}" style="--pbg:${bg};--pfg:${fg}" aria-label="Step inside ${esc(a.title)}">
     <span class="p-meta"><span>${no(a)}</span><span>The Acorn Gallery</span></span>
+    ${art}
     <span class="p-foot"><span class="p-title">${esc(a.title)}</span>${a.gathered ? `<small>On view since ${esc(fmt(a.gathered))}</small>` : ''}</span>
   </a>`;
 }
@@ -267,7 +276,7 @@ $('count').textContent = n === 1 ? '1 work' : n + ' works';
 $('newest').textContent = n && works[0].gathered ? fmt(works[0].gathered) : '–';
 if (n) {
   const first = works[0];
-  $('now').innerHTML = `<div>${poster(first)}</div>
+  $('now').innerHTML = `<div>${poster(first, true)}</div>
     <div>
       <span class="mono" style="color:var(--muted)">${no(first)}</span>
       <h3>${esc(first.title)}</h3>
