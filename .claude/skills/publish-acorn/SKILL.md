@@ -22,7 +22,7 @@ every publish, so never edit it here.
 
 A new acorn starts as a **draft** (`"published": false` in its `acorn.json`).
 Merging a draft puts it only in the owner's private studio
-(`https://<studio>.<subdomain>.workers.dev`, behind Cloudflare Access), where
+(`https://<studio>.<subdomain>.workers.dev`, behind the owner's password), where
 they preview it and press Publish when they're ready. So "publish this as an
 acorn" normally means: import it as a draft and tell the user to publish it
 from the studio. Pass `--publish` to `add_acorn.py` only when the user clearly

@@ -6,8 +6,8 @@
 #   add --build-only to any of these         build into dist/ without deploying
 # Drafts (acorn.json "published": false) never get their own Worker and never
 # show on the home page. They go only to the studio Worker named in jar.json,
-# and only once tools/studio_access.py sees it behind Cloudflare Access; until
-# then the studio is a locked placeholder. --build-only always builds the full
+# which asks for a password (the STUDIO_PASSWORD secret) before serving anything,
+# and only once that secret is set; until then the studio is a locked placeholder. --build-only always builds the full
 # studio into dist/ for previewing on your own computer.
 # Settings (workers.dev subdomain, home and studio names, repo link, wrangler version) live in jar.json.
 # Locally, run npx wrangler@<version in jar.json> login once. In CI, wrangler reads
@@ -64,11 +64,24 @@ for n in ${NAMES[@]+"${NAMES[@]}"}; do deploy "$n"; done
 deploy "$HOME_NAME"
 
 if [ -n "$STUDIO" ]; then
-  if python3 tools/studio_access.py; then
+  # The studio is a Worker (jar/studio-worker.js) that asks for the STUDIO_PASSWORD secret
+  # before serving any file. Drafts go up only when that secret exists; the Worker
+  # itself also refuses everything without it.
+  if npx --yes "wrangler@$WRANGLER" secret list --name "$STUDIO" --format json 2>/dev/null | grep -q '"STUDIO_PASSWORD"'; then
     python3 tools/build.py studio "dist/$STUDIO"
   else
-    echo "The studio isn't behind Cloudflare Access yet, so it gets a locked placeholder with no drafts. See the README's studio section."
+    echo "The studio has no STUDIO_PASSWORD secret yet, so it gets a locked placeholder with no drafts. See the README's studio section."
     python3 tools/build.py studio "dist/$STUDIO" --locked
   fi
-  deploy "$STUDIO"
+  cat > dist/studio.wrangler.json <<JSON
+{
+  "name": "$STUDIO",
+  "main": "../jar/studio-worker.js",
+  "compatibility_date": "$COMPAT",
+  "workers_dev": true,
+  "assets": {"directory": "$STUDIO", "binding": "ASSETS", "run_worker_first": true}
+}
+JSON
+  npx --yes "wrangler@$WRANGLER" deploy --config dist/studio.wrangler.json --keep-vars
+  echo "Live (password needed): https://$STUDIO.$DOMAIN/"
 fi

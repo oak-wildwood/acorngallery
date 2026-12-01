@@ -13,7 +13,7 @@ its manifest.webmanifest, the "blurb" and "gathered" date in its acorn.json,
 and its preview.jpg screenshot when it has one (made by tools/preview.py). Only
 the screenshots of listed acorns are copied to the home page, as
 previews/NAME.jpg. Drafts ("published": false) only go to the studio, which
-must sit behind Cloudflare Access (see tools/studio_access.py).
+jar/studio-worker.js puts behind a password (see tools/deploy.sh).
 """
 import hashlib, json, pathlib, shutil, sys
 
@@ -92,7 +92,7 @@ def build_acorn(name, out, c):
 def build_home(out, c):
     out = fresh(out)
     shutil.copytree(JAR, out, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("acorn-bar.html", "studio.html", "studio-locked.html"))
+                    ignore=shutil.ignore_patterns("acorn-bar.html", "studio*"))
     listed = published()  # never drafts: their screenshots and names stay out of the public home
     for a in listed:  # only listed acorns' screenshots go public
         if "preview" in a:
