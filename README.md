@@ -1,6 +1,6 @@
-# applets
+# acorns
 
-Small single-page tools, mostly built as Claude artifacts, published on one
+Small single-page tools ("acorns"), mostly built as Claude artifacts, published on one
 Cloudflare Pages site. Each applet is a folder: `site/<name>/` is served at
 `https://<project>.pages.dev/<name>/`.
 
