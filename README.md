@@ -206,7 +206,7 @@ site/<name>/              CONTENT: one folder per acorn
   acorn.json              {"blurb", "gathered"} shown on the jar
 jar/                      PLATFORM: the home page template and the acorn bar
   index.html              the jar; its acorn list is filled in at build time
-  acorn-bar.html          floating "back to the jar" pill added to every acorn
+  acorn-bar.html          floating "back to the jar" acorn added to every acorn
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
@@ -270,9 +270,11 @@ npx wrangler@4.169.1 login                  # once
 
 ### The acorn bar
 
-Every acorn gets a small floating pill that links back to the jar. Visitors
-can drag it anywhere or close it for a week, and it hides itself inside the
-home page's side panel. It's added at build time, so pages in `site/` stay
+Every acorn gets a small acorn button in the bottom-right corner that pulses
+for a few seconds when the page opens. Tapping it opens a pill that links back
+to the jar; Escape, the collapse button or a tap elsewhere folds it back.
+Visitors can drag it anywhere or hide it for a week, and it hides itself
+inside the home page's side panel. It's added at build time, so pages in `site/` stay
 exactly as saved.
 
 ### Limits
