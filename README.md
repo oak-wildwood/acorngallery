@@ -12,7 +12,7 @@ own, at its own URL, installable on your phone, in about a minute.
 [![No build step](https://img.shields.io/badge/build_step-none-6f42c1)](#-how-it-works)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**🫙 [Visit the jar](#)** <!-- TODO: link the jar's home page once its URL is settled --> _(home page coming soon)_
+**🫙 [Visit the jar](https://home.acornjar.workers.dev)**
 
 </div>
 
@@ -159,8 +159,9 @@ rules any coding agent should follow in this repo.
 
 > [!IMPORTANT]
 > **Anyone with the link can open an acorn.** The headers and robots.txt ask
-> search engines not to index anything, but that is not access control, and if
-> your copy of this repo is public, `site/` lists every acorn. For anything
+> search engines not to index anything, but that is not access control. If
+> your copy of this repo is public, `site/` lists every acorn, and a home page
+> that links them makes them easy to find. For anything
 > private, put
 > [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/)
 > in front of that Worker, or don't publish it.
