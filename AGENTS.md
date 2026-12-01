@@ -42,6 +42,14 @@ names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
 - **Don't change Cloudflare account settings** (subdomain, Access, domains)
   from the CLI; describe the dashboard steps to the owner instead.
 
+## How changes go live
+
+Merging to `main` deploys (`.github/workflows/deploy.yml`, when the repo has the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). So work on a branch
+and open a pull request; never push to `main` directly. Pull requests only
+build and run the privacy report. `./tools/deploy.sh` still works locally for
+repos without the secrets, and the same ask-first rule applies to both paths.
+
 ## Invariants that are easy to break by accident
 
 - `tools/deploy.sh <name>` overwrites any Worker on the account with the same
