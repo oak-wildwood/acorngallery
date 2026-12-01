@@ -15,7 +15,7 @@ Every acorn is a folder `site/<name>/`, deployed as its own Cloudflare Worker
 at `https://<name>.<subdomain>.workers.dev/`. The subdomain, the home page's
 name and the wrangler version are in `jar.json`; use that wrangler version
 wherever this skill says `wrangler@<version>`. This skill publishes content
-only. The home page (`jar/`) is platform: it rebuilds itself from `site/` on
+only. The home page (`gallery/`) is platform: it rebuilds itself from `site/` on
 every publish, so never edit it here.
 
 ## Drafts first

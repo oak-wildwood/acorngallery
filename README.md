@@ -157,7 +157,7 @@ from anyone else are ignored. You can also run **Actions**, **Publish acorn**,
 secrets from the section above.
 
 **Set a password first.** The studio is a small Worker
-(`jar/studio-worker.js`) that asks for a password before it serves anything,
+(`gallery/studio-worker.js`) that asks for a password before it serves anything,
 drafts included. The password is a secret on that Worker, so it never goes in
 the repo, and nothing besides Cloudflare is needed. Until it's set, the studio
 shows "Studio locked", and deploys leave drafts out of it. To set it, after the
@@ -262,7 +262,7 @@ site/<name>/              CONTENT: one folder per acorn
   icon.svg                generated letter icon
   acorn.json              {"blurb", "gathered", "published"}; false = draft, studio only
   preview.jpg             screenshot of its first screen, the gallery's thumbnail
-jar/                      PLATFORM: the home page template, the acorn bar and the studio
+gallery/                  PLATFORM: the home page template, the acorn bar and the studio
   index.html              the gallery; its list of published acorns is filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)

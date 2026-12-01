@@ -42,8 +42,8 @@ for n in ${NAMES[@]+"${NAMES[@]}"}; do
   fi
 done
 
-if [ "$BUILD_ONLY" = false ] && [ -n "$(git status --porcelain site shared jar jar.json tools)" ]; then
-  echo "Uncommitted changes in site/, shared/, jar/, jar.json or tools/. Commit first so the repo matches what is live." >&2
+if [ "$BUILD_ONLY" = false ] && [ -n "$(git status --porcelain site shared gallery jar.json tools)" ]; then
+  echo "Uncommitted changes in site/, shared/, gallery/, jar.json or tools/. Commit first so the repo matches what is live." >&2
   exit 1
 fi
 
@@ -64,7 +64,7 @@ for n in ${NAMES[@]+"${NAMES[@]}"}; do deploy "$n"; done
 deploy "$HOME_NAME"
 
 if [ -n "$STUDIO" ]; then
-  # The studio is a Worker (jar/studio-worker.js) that asks for the STUDIO_PASSWORD secret
+  # The studio is a Worker (gallery/studio-worker.js) that asks for the STUDIO_PASSWORD secret
   # before serving any file. Drafts go up only when that secret exists; the Worker
   # itself also refuses everything without it.
   if npx --yes "wrangler@$WRANGLER" secret list --name "$STUDIO" --format json 2>/dev/null | grep -q '"STUDIO_PASSWORD"'; then
@@ -76,7 +76,7 @@ if [ -n "$STUDIO" ]; then
   cat > dist/studio.wrangler.json <<JSON
 {
   "name": "$STUDIO",
-  "main": "../jar/studio-worker.js",
+  "main": "../gallery/studio-worker.js",
   "compatibility_date": "$COMPAT",
   "workers_dev": true,
   "assets": {"directory": "$STUDIO", "binding": "ASSETS", "run_worker_first": true}

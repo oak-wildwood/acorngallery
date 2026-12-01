@@ -13,12 +13,12 @@ published, and stays published in git history and forks after you delete it.
 Content and platform are separate. **Content** is the acorns in `site/<name>/`
 (one folder each; `acorn.json` holds the home page blurb, date and
 `published` flag). **Platform**
-is everything that serves them: `jar/` (the home page template and the acorn
+is everything that serves them: `gallery/` (the home page template and the acorn
 bar), `shared/` (headers, robots, 404), `tools/` and `jar.json` (subdomain,
 home page name, repo link, wrangler version). Publishing an acorn never edits
 platform files; a platform change is ordinary development, previewed with
 `./tools/deploy.sh --home --build-only` and shipped with `./tools/deploy.sh --home`.
-Nothing in `jar/` or `tools/` may hard-code the owner's subdomain, repo or
+Nothing in `gallery/` or `tools/` may hard-code the owner's subdomain, repo or
 names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
 `{{HOME_URL}}`, `{{STUDIO_URL}}` and `{{ACORNS}}`).
 
@@ -42,7 +42,7 @@ names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
   home. Drafts (`"published": false`) are hidden from the site, not from the
   repo, so the privacy checks apply to them too.
 - **Drafts never get their own Worker.** They go only to the studio Worker,
-  and only while it has its `STUDIO_PASSWORD` secret; `jar/studio-worker.js`
+  and only while it has its `STUDIO_PASSWORD` secret; `gallery/studio-worker.js`
   checks that password before serving any file.
   Don't weaken that check or deploy a draft by hand; publishing is the owner's
   call, made from the studio or by setting `"published": true` in a PR they
@@ -68,7 +68,7 @@ repos without the secrets, and the same ask-first rule applies to both paths.
   not exist).
 - Keep the wrangler version pinned in `jar.json`, and use that version in docs.
 - The home page's acorn list is generated from `site/` at build time. Never
-  hand-edit a list into `jar/index.html`; change `acorn.json` or the manifest.
+  hand-edit a list into `gallery/index.html`; change `acorn.json` or the manifest.
 - Each acorn's content can be owned by whoever built it; change the publishing
   setup around a page without rewriting the page itself unless asked.
 
