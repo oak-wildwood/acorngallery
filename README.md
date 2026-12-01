@@ -2,7 +2,7 @@
 
 Small single-page tools ("acorns"), mostly built as Claude artifacts, published on one
 Cloudflare Pages site. Each applet is a folder: `site/<name>/` is served at
-`https://<project>.pages.dev/<name>/`.
+`https://acornjar.pages.dev/<name>/` (Cloudflare project `acornjar`; a custom domain can be added later).
 
 ## Add or update one
 
