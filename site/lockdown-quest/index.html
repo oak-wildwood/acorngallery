@@ -101,6 +101,7 @@ aside .track{margin-top:8px;height:12px}
 .fine{margin-top:12px;font-size:.88rem;color:var(--mute)}
 
 main{display:grid;gap:20px;min-width:0}
+section.ch,details.side{scroll-margin-top:60px}
 section.ch{display:grid;gap:12px;scroll-margin-top:60px;min-width:0}
 section.ch.done{border-color:var(--done);box-shadow:0 0 0 1px var(--done)}
 .head{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center}
@@ -217,7 +218,7 @@ footer{grid-column:1/-1;text-align:center;font:italic 500 1.05rem var(--display)
 <header>
   <div class="eyebrow">A storybook in six short chapters</div>
   <h1>Identity Lockdown Quest</h1>
-  <p class="lede">Six chapters, each one a set of doors to lock against identity thieves. Check things off as you go and watch your traveler cross the map. Do it on a laptop with your phone beside you. Two or three sittings is plenty. If someone has already applied for credit in your name, start with the box marked "Start here."</p>
+  <p class="lede">Six chapters, each one a set of doors to lock against identity thieves. Check things off as you go and watch your traveler cross the map. Do it on a laptop with your phone beside you. Two or three sittings is plenty. If someone has already applied for credit in your name, start with the <a href="#start">"Start here" box</a>.</p>
   <svg class="rule" viewBox="0 0 120 10" aria-hidden="true"><path d="M0 5h48M72 5h48M60 1l5 4-5 4-5-4z" fill="none" stroke="currentColor" stroke-width="1.500"/></svg>
 </header>
 
@@ -285,9 +286,9 @@ footer{grid-column:1/-1;text-align:center;font:italic 500 1.05rem var(--display)
 </aside>
 
 <main>
-<details class="side" open>
+<details class="side" id="start" open>
   <summary><span class="eyebrow">Start here · The Pit of Despair</span>If someone applied for credit in your name</summary>
-  <p class="why">Do these first, then begin Chapter One. It feels worse than it is. Mostly, it is paperwork, done in this order.</p>
+  <p class="why">Do these first, then begin <a href="#l1">Chapter One</a>. It feels worse than it is. Mostly, it is paperwork, done in this order.</p>
   <ul>
     <li>Call the company's fraud team. Get a case number, and write down the date and who you spoke to.</li>
     <li>Ask them to close or deny it as fraud and remove the credit inquiry.</li>
@@ -319,7 +320,7 @@ Please also confirm in writing that I am not responsible, and remove any related
     <div class="eyebrow">Chapter One · The Cliffs<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
     <h2>Freeze your credit</h2>
   </div><svg class="spot" aria-hidden="true"><use href="#s-cliffs"/></svg></div>
-  <p class="why">A freeze blocks most new credit and accounts in your name: a wall nobody climbs without your say-so. It is free, and you can lift it when you apply for something. Equifax, Experian and TransUnion matter most, so do those today. The other three are extra walls. A freeze does not protect accounts you already have; Chapters Three and Six help with that. Each company is separate. Write these logins on paper for now and move them into your password manager in Chapter Two.</p>
+  <p class="why">A freeze blocks most new credit and accounts in your name: a wall nobody climbs without your say-so. It is free, and you can lift it when you apply for something. Equifax, Experian and TransUnion matter most, so do those today. The other three are extra walls. A freeze does not protect accounts you already have; <a href="#l3">Chapters Three</a> and <a href="#l6">Six</a> help with that. Each company is separate. Write these logins on paper for now and move them into your password manager in <a href="#l2">Chapter Two</a>.</p>
   <label class="task"><input type="checkbox" id="t44"><span><b>Read all three credit reports first</b><small><a href="https://www.annualcreditreport.com">annualcreditreport.com</a>. Look for accounts, addresses or inquiries you don't know.</small></span></label>
   <label class="task"><input type="checkbox" id="t11"><span><b>Freeze Equifax</b><small><a href="https://www.equifax.com/personal/credit-report-services/credit-freeze/">equifax.com credit freeze</a></small></span></label>
   <label class="task"><input type="checkbox" id="t12"><span><b>Freeze Experian</b><small><a href="https://www.experian.com/freeze/center.html">experian.com freeze center</a>. A paid "lock" or an alert is not the same as the free freeze.</small></span></label>
@@ -402,7 +403,7 @@ sword.glove.horse.miracle.cheese</pre>
     <div class="eyebrow">Chapter Five · The Ship with Black Sails<svg class="stamp" role="img" aria-label="Chapter complete"><use href="#s-flower"/></svg></div>
     <h2>Remove your data from broker sites</h2>
   </div><svg class="spot" aria-hidden="true"><use href="#s-ship"/></svg></div>
-  <p class="why">Data brokers publish your address, phone and relatives. Removal makes you harder to target, like a pirate everyone has heard of and nobody can find. It does not pull back a leaked Social Security number, which is why Chapter One comes first.</p>
+  <p class="why">Data brokers publish your address, phone and relatives. Removal makes you harder to target, like a pirate everyone has heard of and nobody can find. It does not pull back a leaked Social Security number, which is why <a href="#l1">Chapter One</a> comes first.</p>
   <div class="box">
     <b>Optery identity theft victim code: 20% off</b>
     <div class="row"><span class="code" id="code">62NNMVpx</span><button class="quiet" data-copy="code">Copy code</button><a class="btn" href="https://www.optery.com/pricing/" target="_blank" rel="noopener">Sign up at Optery</a></div>
