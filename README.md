@@ -13,7 +13,7 @@ phone, hosted free on Cloudflare.
 [![No coding needed](https://img.shields.io/badge/coding-not_required-6f42c1)](#-make-your-own-gallery)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**🖼️ [Visit The Acorn Gallery](https://home.acornjar.workers.dev)**
+**🖼️ [Visit The Acorn Gallery](https://home.acorngallery.workers.dev)**
 
 </div>
 
@@ -232,7 +232,7 @@ flowchart LR
 
 ```json
 {
-  "subdomain": "acornjar",
+  "subdomain": "acorngallery",
   "home": "home",
   "repo": "https://github.com/oak-wildwood/acornjar",
   "wrangler": "4.169.1",
