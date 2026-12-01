@@ -1,5 +1,6 @@
-# Pull requests: build everything, print the privacy report for changed acorns, and fail
-# unless each one has a current privacy stamp (tools/privacy.py). No secrets.
+# Pull requests: build everything and fail unless each changed acorn has a current privacy
+# stamp (tools/privacy.py). No secrets. Main: the same check covers every published acorn
+# before anything deploys.
 # Push to main: redeploy every published acorn, then the home page and the private studio,
 # to Cloudflare Workers. Drafts go only to the studio (see tools/deploy.sh).
 #   Deploying everything each time keeps what's live equal to main, even when a run
@@ -31,26 +32,38 @@ jobs:
           fetch-depth: 0
       - name: Build every acorn and the home page
         run: ./tools/deploy.sh --all --build-only
-      - name: Privacy check for changed acorns
-        if: github.event_name == 'pull_request'
+      - name: Privacy check
         env:
+          EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          # Every acorn this PR touches, draft or published, needs a current privacy stamp.
-          failed=0
-          for n in $(git diff --name-only "$BASE" HEAD -- site | cut -d/ -f2 | sort -u); do
-            [ -f "site/$n/index.html" ] || continue
-            echo "::group::$n"
-            python3 tools/add_acorn.py "site/$n/index.html" "$n" --report-only
-            echo "::endgroup::"
-            if ! out="$(python3 tools/privacy.py verify "$n")"; then
-              echo "::error title=Privacy check::$out"
-              failed=1
-            else
-              echo "$out"
+          # Pull requests: every acorn the PR touches, draft or published, needs a current
+          # privacy stamp. Main: every published acorn does, since a deploy ships them all.
+          # A failure here stops the deploy job. --public keeps matched text out of the log.
+          if [ "$EVENT" = "pull_request" ]; then
+            names=$(git diff --name-only "$BASE" HEAD -- site | cut -d/ -f2 | sort -u)
+            # Run main's copy of the checker, so a PR can't loosen the check that judges it.
+            checker=tools/privacy.py
+            if git cat-file -e "$BASE:tools/privacy.py" 2>/dev/null; then
+              git show "$BASE:tools/privacy.py" > "$RUNNER_TEMP/privacy.py"
+              checker="$RUNNER_TEMP/privacy.py"
             fi
-          done
-          exit $failed
+            if ! git diff --quiet "$BASE" HEAD -- tools/privacy.py .github/workflows; then
+              echo "::warning title=Privacy check::This PR changes the privacy checker or a workflow. Read those changes yourself before merging."
+            fi
+          else
+            names=$(python3 tools/build.py published)
+            checker=tools/privacy.py
+          fi
+          set --
+          for n in $names; do [ -f "site/$n/index.html" ] && set -- "$@" "$n"; done
+          [ $# -gt 0 ] || { echo "No acorns to check."; exit 0; }
+          if ! out="$(PRIVACY_ROOT="$PWD" python3 "$checker" verify --public "$@")"; then
+            echo "$out"
+            echo "$out" | grep "can't go public" | while read -r line; do echo "::error title=Privacy check::$line"; done
+            exit 1
+          fi
+          echo "$out"
 
   deploy:
     needs: check

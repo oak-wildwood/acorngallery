@@ -151,8 +151,8 @@ Publish opens a GitHub issue that's already filled in ("Publish tip-calc").
 Pressing **Submit new issue** runs the `Publish acorn` workflow
 (`.github/workflows/publish.yml`), which marks the acorn published on `main`
 and starts a deploy. The issue gets a comment with the live link and closes
-itself. Only the repo's owner and collaborators can publish this way; issues
-from anyone else are ignored. A draft can only be published once it has
+itself. Only the repo's owner and collaborators with write access can publish
+this way; issues from anyone else are ignored. A draft can only be published once it has
 passed the privacy check (see [Before you publish](#-before-you-publish)). You can also run **Actions**, **Publish acorn**,
 **Run workflow** with the acorn's name. Publishing this way needs the deploy
 secrets from the section above.
@@ -239,14 +239,19 @@ not a guarantee, so give the page your own read too.
 
 Once the page is clean, `python3 tools/privacy.py stamp <name>` writes a
 `"checked"` stamp into `acorn.json`: the date, and a fingerprint of every
-file in the acorn's folder. Nothing goes public without a current stamp:
+file in the acorn's folder plus its blurb. Nothing goes public without a
+current stamp:
 
 - **Pull requests fail** for any changed acorn that has no stamp, has changed
-  since it was stamped, or has a pattern flag nobody accepted.
-- **The studio** shows "Privacy check passed" on each draft, and hides
+  since it was stamped, or has a pattern flag nobody accepted. They run
+  `main`'s copy of the checker, so a pull request can't loosen its own check,
+  and they warn when one changes the checker or a workflow.
+- **Deploys from `main` stop** if any published acorn fails the same check.
+- **The studio** shows "Privacy checked" on each draft, and hides
   **Publish** until there is one.
 - **The Publish workflow** checks again on `main` and refuses, with a comment
-  on the issue saying why.
+  on the issue saying why. Comments and logs name the kind of finding and the
+  file, never the matched text, since anyone can read them.
 
 Changing an acorn (including `add_acorn.py --update`) clears the stamp, so it
 gets checked again. If a flag is meant to be public, such as a support email,

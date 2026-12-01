@@ -33,7 +33,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (startsWith(github.event.issue.title, 'Publish ') &&
-       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+       contains(fromJSON('["OWNER","COLLABORATOR"]'), github.event.issue.author_association))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -46,7 +46,15 @@ jobs:
           ref: main
       - name: Check the acorn passed its privacy check
         id: check
+        env:
+          ACTOR: ${{ github.event.issue.user.login || github.actor }}
         run: |
+          # Only people who can write to the repo may publish (a read-only collaborator can't).
+          perm="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission 2>/dev/null || echo none)"
+          if [[ "$perm" != "admin" && "$perm" != "maintain" && "$perm" != "write" ]]; then
+            echo "msg=Only people who can write to this repo can publish, so nothing was published." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
           name="${INPUT_NAME:-${TITLE#Publish }}"
           name="$(echo "$name" | tr -d '[:space:]')"
           if ! [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || [ ! -f "site/$name/index.html" ]; then
@@ -55,7 +63,7 @@ jobs:
           fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
           # Refuses an acorn that was never stamped, changed after its stamp, or has new scan flags.
-          if ! out="$(python3 tools/privacy.py verify "$name")"; then
+          if ! out="$(python3 tools/privacy.py verify --public "$name")"; then
             echo "$out"
             echo "msg=Not published: $out Run the privacy check (publish-acorn skill, step 4), then \`python3 tools/privacy.py stamp $name\`, and merge that before publishing." >> "$GITHUB_OUTPUT"
             exit 1
