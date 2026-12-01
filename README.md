@@ -1,8 +1,8 @@
 # acorns
 
-Small single-page tools ("acorns"), mostly built as Claude artifacts, published on one
-Cloudflare Pages site. Each applet is a folder: `site/<name>/` is served at
-`https://acornjar.pages.dev/<name>/` (Cloudflare project `acornjar`; a custom domain can be added later).
+Small single-page tools ("acorns"), mostly built as Claude artifacts, published as static assets on Cloudflare Workers (`wrangler.jsonc`, Worker name
+`acornjar`). Each applet is a folder: `site/<name>/` is served at
+`https://acornjar.<account-subdomain>.workers.dev/<name>/`. A custom domain can be added later.
 
 ## Add or update one
 
@@ -29,7 +29,7 @@ uncommitted changes in `site/`.
 
 - Anyone with a link can open an applet. Search engines are asked not to
   index them, and the root page lists nothing, but that is not access control.
-  Put Cloudflare Access in front of the project for anything private.
+  Put Cloudflare Access in front of the Worker for anything private.
 - All applets share one origin, so browser storage is shared too. Give each
   applet its own storage key. The add script flags clashes.
 - Saved data (checkmarks and so on) lives in each visitor's browser and does
