@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# Publish acorns, then refresh the gallery's home page so it lists them:
-#   ./tools/deploy.sh <name> [<name>...]     deploy those acorns from site/, then the home page
-#   ./tools/deploy.sh --all                  deploy every acorn, then the home page (after a platform change)
-#   ./tools/deploy.sh --home                 deploy only the home page
+# Publish acorns, then refresh the gallery's home page and the private studio:
+#   ./tools/deploy.sh <name> [<name>...]     deploy those published acorns from site/, then home and studio
+#   ./tools/deploy.sh --all                  deploy every published acorn, then home and studio
+#   ./tools/deploy.sh --home                 deploy only the home page and the studio
 #   add --build-only to any of these         build into dist/ without deploying
-# Settings (workers.dev subdomain, home page name, repo link, wrangler version) live in jar.json.
+# Drafts (acorn.json "published": false) never get their own Worker and never
+# show on the home page. They go only to the studio Worker named in jar.json,
+# and only once tools/studio_access.py sees it behind Cloudflare Access; until
+# then the studio is a locked placeholder. --build-only always builds the full
+# studio into dist/ for previewing on your own computer.
+# Settings (workers.dev subdomain, home and studio names, repo link, wrangler version) live in jar.json.
 # Locally, run npx wrangler@<version in jar.json> login once. In CI, wrangler reads
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-read -r HOME_NAME WRANGLER COMPAT DOMAIN < <(python3 tools/build.py config)
+read -r HOME_NAME WRANGLER COMPAT DOMAIN STUDIO < <(python3 tools/build.py config)
+[ "$STUDIO" = "-" ] && STUDIO=""
 
 NAMES=() BUILD_ONLY=false TARGET=false
 for arg in "$@"; do
@@ -17,7 +23,7 @@ for arg in "$@"; do
     --build-only) BUILD_ONLY=true ;;
     --home) TARGET=true ;;
     --all) TARGET=true
-      for d in site/*/; do [ -f "$d/index.html" ] && NAMES+=("$(basename "$d")"); done ;;
+      while read -r n; do [ -n "$n" ] && NAMES+=("$n"); done < <(python3 tools/build.py published) ;;
     -*) echo "Unknown option $arg" >&2; exit 1 ;;
     *) TARGET=true; NAMES+=("$arg") ;;
   esac
@@ -26,9 +32,13 @@ if [ "$TARGET" = false ]; then
   echo "Usage: ./tools/deploy.sh <name>... | --all | --home  [--build-only]" >&2; exit 1
 fi
 
+DRAFTS=" $(python3 tools/build.py drafts | tr '\n' ' ') "
 for n in ${NAMES[@]+"${NAMES[@]}"}; do
   if ! [[ "$n" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
     echo "Acorn name \"$n\" must be lowercase letters, digits and single dashes (it becomes a subdomain)." >&2; exit 1
+  fi
+  if [ "$BUILD_ONLY" = false ] && [[ "$DRAFTS" == *" $n "* ]]; then
+    echo "\"$n\" is a draft (\"published\": false in site/$n/acorn.json), so it isn't deployed on its own. Publish it first." >&2; exit 1
   fi
 done
 
@@ -41,6 +51,7 @@ for n in ${NAMES[@]+"${NAMES[@]}"}; do python3 tools/build.py acorn "$n" "dist/$
 python3 tools/build.py home "dist/$HOME_NAME"
 
 if [ "$BUILD_ONLY" = true ]; then
+  [ -n "$STUDIO" ] && python3 tools/build.py studio "dist/$STUDIO"
   echo "Not deployed. Preview with: python3 -m http.server --directory dist/<name>"
   exit 0
 fi
@@ -51,3 +62,13 @@ deploy() {
 }
 for n in ${NAMES[@]+"${NAMES[@]}"}; do deploy "$n"; done
 deploy "$HOME_NAME"
+
+if [ -n "$STUDIO" ]; then
+  if python3 tools/studio_access.py; then
+    python3 tools/build.py studio "dist/$STUDIO"
+  else
+    echo "The studio isn't behind Cloudflare Access yet, so it gets a locked placeholder with no drafts. See the README's studio section."
+    python3 tools/build.py studio "dist/$STUDIO" --locked
+  fi
+  deploy "$STUDIO"
+fi

@@ -18,6 +18,18 @@ wherever this skill says `wrangler@<version>`. This skill publishes content
 only. The home page (`jar/`) is platform: it rebuilds itself from `site/` on
 every publish, so never edit it here.
 
+## Drafts first
+
+A new acorn starts as a **draft** (`"published": false` in its `acorn.json`).
+Merging a draft puts it only in the owner's private studio
+(`https://<studio>.<subdomain>.workers.dev`, behind Cloudflare Access), where
+they preview it and press Publish when they're ready. So "publish this as an
+acorn" normally means: import it as a draft and tell the user to publish it
+from the studio. Pass `--publish` to `add_acorn.py` only when the user clearly
+asks for it to go public now. If `jar.json` has no `"studio"`, there is no
+studio: use `--publish` and treat it as before. The safeguards read (step 4)
+applies to drafts too, because the repo itself may be public.
+
 ## The workflow this serves
 
 An idea gets brainstormed and built as a Claude artifact, and changed there
@@ -45,7 +57,9 @@ acorn").
    python3 tools/add_acorn.py <source.html> <name> --title "<Title>" --blurb "<one plain sentence for the gallery>"
    ```
    Write the blurb with the user; it shows under the title on the home page and
-   is saved in `site/<name>/acorn.json` with today's date. Add `--update` when
+   is saved in `site/<name>/acorn.json` with today's date and
+   `"published": false` (add `--publish` only if the user wants it public now;
+   see "Drafts first"). Add `--update` when
    replacing an existing acorn (the date is kept), `--color "#hex"` for the
    icon. Keep the script's report for step 4. The script also saves
    `site/<name>/preview.jpg`, a screenshot of the page's first screen that the
@@ -119,15 +133,19 @@ acorn").
       then `gh run watch <id> --exit-status`). If it fails, read the log
       (`gh run view <id> --log-failed`) and report the error; don't fall back
       to a local deploy without asking.
-   6. Load the live URL and confirm the change is there.
-   7. Remove the worktree. Tell the user it is merged and live, with the PR
-      link and the live URLs.
+   6. For a published acorn, load the live URL and confirm the change is
+      there. For a draft, there is no public URL: it's in the studio.
+   7. Remove the worktree. Tell the user it is merged, with the PR link, and
+      either the live URLs or, for a draft, the studio link and that pressing
+      Publish there makes it public.
 
    Without the secret, deploy from here instead after a yes; one command
    deploys the acorn, then the home page:
    ```bash
    git add site && git commit -m "Add <name> acorn" && ./tools/deploy.sh <name>
    ```
+   (`deploy.sh` refuses a draft by name; for a draft run `./tools/deploy.sh --home`,
+   which refreshes the studio.)
    Push only if the user asks. Report the live URLs.
 
 ## Shipping a change to an existing acorn

@@ -140,6 +140,60 @@ happen only when something lands on `main`.
 > the project's folder, ask Claude to link the `publish-acorn` skill into your
 > personal skills (`~/.claude/skills`).
 
+## 🧪 Drafts and your private studio
+
+New acorns start as **drafts**. A draft doesn't get its own address and
+doesn't show in the gallery. It shows only in your **studio**, a private page
+at `https://studio.<your-subdomain>.workers.dev` that only you can open. There
+you can preview each draft and press **Publish** when it's ready.
+
+Publish opens a GitHub issue that's already filled in ("Publish tip-calc").
+Pressing **Submit new issue** runs the `Publish acorn` workflow
+(`.github/workflows/publish.yml`), which marks the acorn published on `main`
+and starts a deploy. The issue gets a comment with the live link and closes
+itself. Only the repo's owner and collaborators can publish this way; issues
+from anyone else are ignored. You can also run **Actions**, **Publish acorn**,
+**Run workflow** with the acorn's name. Publishing this way needs the deploy
+secrets from the section above.
+
+**Lock the studio first.** Drafts only go to the studio once it is behind
+[Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-public-app/).
+Every deploy checks that a visitor without a login is sent to Cloudflare's
+sign-in page. Until it is, the studio shows a "Studio locked" page with no
+drafts in it. To lock it, after the first deploy:
+
+1. In the Cloudflare dashboard, open **Workers & Pages**, then the `studio`
+   Worker, then **Settings**.
+2. Under **Domains & Routes**, find the `workers.dev` row, open its menu and
+   turn on **Cloudflare Access**. (The first time, Cloudflare asks you to
+   pick a Zero Trust team name, on the free plan.)
+3. Open the Access application it made (**Manage Cloudflare Access**) and
+   make sure its policy allows only your own email address. Visitors get a
+   one-time code by email.
+4. Run **Actions**, **Deploy**, **Run workflow** on `main`, or merge anything,
+   so the drafts go up.
+
+If you ever turn Access off, the next deploy puts the locked page back, but
+the drafts stay reachable until that deploy runs.
+
+Some details:
+
+- In `site/<name>/acorn.json`, `"published": false` makes a draft. An acorn
+  without the flag counts as published, so older copies keep working.
+  `add_acorn.py --publish` skips the draft stage.
+- Drafts are hidden from the website, **not from the repo**. If your repo is
+  public, anyone can read drafts there. Keep drafts for a public repo somewhere
+  else until they're ready.
+- Drafts in the studio share one address (`studio.../<name>/`), so data they
+  save in your browser while you preview is shared between them.
+- To unpublish, set `"published": false` and merge. The gallery stops listing it,
+  but its own address stays live until you delete that Worker in the
+  dashboard. The deploy reminds you.
+- `./tools/deploy.sh --all --build-only` builds the full studio into
+  `dist/studio/` too, so you can look at drafts on your own computer with
+  `python3 -m http.server --directory dist/studio`.
+- Set `"studio"` in `jar.json` to `""` to turn the studio off.
+
 ## 🔒 Before you publish
 
 > [!IMPORTANT]
@@ -204,18 +258,22 @@ site/<name>/              CONTENT: one folder per acorn
   index.html              the page
   manifest.webmanifest    install info; its "name" is the title in the gallery
   icon.svg                generated letter icon
-  acorn.json              {"blurb", "gathered"} shown in the gallery
+  acorn.json              {"blurb", "gathered", "published"}; false = draft, studio only
   preview.jpg             screenshot of its first screen, the gallery's thumbnail
-jar/                      PLATFORM: the home page template and the acorn bar
-  index.html              the gallery; its acorn list is filled in at build time
+jar/                      PLATFORM: the home page template, the acorn bar and the studio
+  index.html              the gallery; its list of published acorns is filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
+  studio.html             the private studio: drafts, previews and Publish buttons
+  studio-locked.html      what the studio shows until it's behind Cloudflare Access
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
   preview.py              screenshots an acorn's first screen with headless Chrome
-  build.py                builds an acorn or the home page into dist/
-  deploy.sh               publishes an acorn, then refreshes the home page
+  build.py                builds an acorn, the home page or the studio into dist/
+  deploy.sh               publishes acorns, then refreshes the home page and the studio
+  check_workers.py        CI safety checks on Worker names before a deploy
+  studio_access.py        checks the studio is behind Cloudflare Access
 jar.json                  your settings (below)
 .claude/skills/publish-acorn/  the Claude Code skill behind "publish this as an acorn"
 AGENTS.md                 rules for AI coding agents in this repo
@@ -236,6 +294,7 @@ flowchart LR
 {
   "subdomain": "acorngallery",
   "home": "home",
+  "studio": "studio",
   "repo": "https://github.com/oak-wildwood/acornjar",
   "wrangler": "4.169.1",
   "compatibility_date": "2026-11-01"
@@ -243,7 +302,8 @@ flowchart LR
 ```
 
 Change `subdomain` to your workers.dev subdomain and `repo` to your copy.
-`home` is the home page's Worker name (and so its address). The build fills
+`home` is the home page's Worker name (and so its address), and `studio` the
+private studio's (`""` turns it off). The build fills
 these into the home page and the acorn bar, so nothing else is hard-coded.
 
 ### Commands

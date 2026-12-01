@@ -11,7 +11,8 @@ is meant to be public too, so anything committed here is effectively
 published, and stays published in git history and forks after you delete it.
 
 Content and platform are separate. **Content** is the acorns in `site/<name>/`
-(one folder each; `acorn.json` holds the home page blurb and date). **Platform**
+(one folder each; `acorn.json` holds the home page blurb, date and
+`published` flag). **Platform**
 is everything that serves them: `jar/` (the home page template and the acorn
 bar), `shared/` (headers, robots, 404), `tools/` and `jar.json` (subdomain,
 home page name, repo link, wrangler version). Publishing an acorn never edits
@@ -19,7 +20,7 @@ platform files; a platform change is ordinary development, previewed with
 `./tools/deploy.sh --home --build-only` and shipped with `./tools/deploy.sh --home`.
 Nothing in `jar/` or `tools/` may hard-code the owner's subdomain, repo or
 names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
-`{{HOME_URL}}` and `{{ACORNS}}`).
+`{{HOME_URL}}`, `{{STUDIO_URL}}` and `{{ACORNS}}`).
 
 ## Hard rules
 
@@ -38,7 +39,13 @@ names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
   anything from `.wrangler/`.
 - **Private acorns don't belong here.** The public repo lists every acorn's
   URL. Something meant for a few people needs Cloudflare Access or a different
-  home.
+  home. Drafts (`"published": false`) are hidden from the site, not from the
+  repo, so the privacy checks apply to them too.
+- **Drafts never get their own Worker.** They go only to the studio Worker,
+  and only while `tools/studio_access.py` sees it behind Cloudflare Access.
+  Don't weaken that check or deploy a draft by hand; publishing is the owner's
+  call, made from the studio or by setting `"published": true` in a PR they
+  asked for.
 - **Don't change Cloudflare account settings** (subdomain, Access, domains)
   from the CLI; describe the dashboard steps to the owner instead.
 
@@ -46,7 +53,9 @@ names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
 
 Merging to `main` deploys (`.github/workflows/deploy.yml`, when the repo has the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). So work on a branch
-and open a pull request; never push to `main` directly. Pull requests only
+and open a pull request; never push to `main` directly. The one exception is
+`.github/workflows/publish.yml`, which the owner triggers from the studio to
+flip an acorn's `published` flag on `main` and start a deploy. Pull requests only
 build and run the privacy report. `./tools/deploy.sh` still works locally for
 repos without the secrets, and the same ask-first rule applies to both paths.
 

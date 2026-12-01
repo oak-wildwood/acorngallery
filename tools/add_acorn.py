@@ -9,6 +9,8 @@ It wraps fragments in a full HTML document, adds noindex and an install
 manifest, takes the screenshot the gallery shows (tools/preview.py; skipped
 with a note if Chrome isn't installed), and prints a privacy and portability
 report. It never deploys.
+A new acorn starts as a draft ("published": false in acorn.json), which only
+the private studio shows; pass --publish to make it public right away.
 """
 import argparse, datetime, html, json, pathlib, re, sys
 
@@ -83,6 +85,8 @@ def main():
     ap.add_argument("--color", default="#2a251e", help="icon background color")
     ap.add_argument("--blurb", help="one sentence shown under the title on the gallery's home page")
     ap.add_argument("--update", action="store_true", help="replace an existing acorn")
+    ap.add_argument("--publish", action="store_true",
+                    help="mark it published (new acorns start as drafts that only the studio shows)")
     ap.add_argument("--report-only", action="store_true",
                     help="only print the report for SOURCE; for hand-built pages copied into site/<name>/ with their own manifest and icon")
     a = ap.parse_args()
@@ -135,8 +139,13 @@ def main():
         meta["blurb"] = a.blurb
     meta.setdefault("blurb", "")
     meta.setdefault("gathered", datetime.date.today().isoformat())
+    if a.publish:
+        meta["published"] = True
+    meta.setdefault("published", meta_path.exists())  # existing acorns without the flag are published
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {out.relative_to(ROOT)}/ (index.html, manifest.webmanifest, icon.svg, acorn.json)")
+    print("  Published: it goes in the gallery and gets its own address on the next deploy." if meta["published"]
+          else "  Draft: only the studio shows it until you publish it.")
     if not meta["blurb"]:
         print("  No --blurb yet: the home page will show the title only.")
     try:

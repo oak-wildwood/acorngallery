@@ -10,13 +10,17 @@ Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.
    counts as the jar's when the live home page lists it, or its page carries
    the acorn bar. ACORNJAR_ADOPT="name ..." overrides this for names you have
    checked by hand (the workflow's "Run workflow" button takes it as input).
-2. Warns about acorns removed from site/ whose Worker is still live. Nothing
-   deletes Workers automatically; delete them from the Cloudflare dashboard.
+   The studio's name (jar.json "studio") gets the same check; the studio counts
+   as this project's when it is behind Cloudflare Access or carries the studio marker.
+2. Warns about acorns removed from site/, or turned back into drafts, whose
+   Worker is still live. Nothing deletes Workers automatically; delete them
+   from the Cloudflare dashboard.
 """
 import json, os, re, subprocess, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build import ROOT, config  # noqa: E402
+from build import ROOT, acorns, config  # noqa: E402
+from studio_access import check as studio_check  # noqa: E402
 
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
@@ -67,6 +71,16 @@ def main():
         errors.append(f"{n}: a Worker with this name already exists on the account and isn't one of "
                       "this jar's acorns, so deploying would replace it. Rename the acorn, or if that "
                       f"Worker really is this acorn, use Run workflow with adopt: {n}")
+    studio = c["studio"]
+    if studio and studio in live and studio not in adopt and not studio_check(c["studio_url"])[0] \
+            and 'content="studio"' not in page(c["studio_url"]):
+        errors.append(f"{studio}: a Worker with this name already exists on the account and isn't this "
+                      "jar's studio. Change \"studio\" in jar.json, or if it really is the studio, use "
+                      f"Run workflow with adopt: {studio}")
+    for a in acorns():
+        if not a["published"] and a["name"] in live:
+            print(f"::warning::Acorn '{a['name']}' is a draft but its public Worker is still live at "
+                  f"https://{a['name']}.{c['domain']}/. Delete it in the Cloudflare dashboard if it should go.")
     for n in removed_acorns():
         if n in live and n != c["home"]:  # site/home/ once held the home page itself
             print(f"::warning::Acorn '{n}' was removed from site/ but its Worker is still live at "
