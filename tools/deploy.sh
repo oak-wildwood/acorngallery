@@ -2,7 +2,7 @@
 # Deploy one acorn as its own Worker: ./tools/deploy.sh <name>
 # Preview exactly what would go live, without deploying: ./tools/deploy.sh <name> --build-only
 # It goes live at https://<name>.<account-subdomain>.workers.dev/
-# First time only: npx wrangler@4.159.0 login, and register a workers.dev subdomain.
+# First time only: npx wrangler@4.169.1 login, and register a workers.dev subdomain.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME="${1:?Usage: ./tools/deploy.sh <name>   (a folder in site/)}"
@@ -30,5 +30,5 @@ if [ "${2:-}" = "--build-only" ]; then
   echo "Built dist/$NAME (not deployed). Preview: python3 -m http.server --directory dist/$NAME"
   exit 0
 fi
-npx --yes wrangler@4.159.0 deploy --name "$NAME" --assets "$OUT" \
+npx --yes wrangler@4.169.1 deploy --name "$NAME" --assets "$OUT" \
   --compatibility-date 2026-11-01 --keep-vars "${@:2}"

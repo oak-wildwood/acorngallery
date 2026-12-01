@@ -22,7 +22,7 @@ at `https://<name>.<subdomain>.workers.dev/`.
 2. **Pick a name** with the user: short, lowercase, dashes (`tip-calc`). It
    becomes a public subdomain, so no personal names in it. For a new acorn,
    check that no Worker already uses the name, because a deploy would replace it:
-   `npx wrangler@4.159.0 deployments list --name <name>` should report that the
+   `npx wrangler@4.169.1 deployments list --name <name>` should report that the
    Worker does not exist.
 3. **Build it:**
    ```bash
@@ -81,6 +81,6 @@ at `https://<name>.<subdomain>.workers.dev/`.
 - Anyone with the link can open an acorn. Private content gets Cloudflare
   Access (set up by the user in the dashboard) or stays unpublished.
 - Never put data a page saved (localStorage) or secrets into the repo.
-- First deploy needs `npx wrangler@4.159.0 login`, which the user runs.
-- To take an acorn down: `npx wrangler@4.159.0 delete --name <name>`, after
+- First deploy needs `npx wrangler@4.169.1 login`, which the user runs.
+- To take an acorn down: `npx wrangler@4.169.1 delete --name <name>`, after
   asking.

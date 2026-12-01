@@ -109,7 +109,7 @@ You'll need git, Python 3, Node.js (for `npx`) and a free
    no API token is needed:
 
    ```bash
-   npx wrangler@4.159.0 login
+   npx wrangler@4.169.1 login
    ```
 
 4. **Save your page.** In Claude, open the artifact, copy its code, and save it
@@ -156,7 +156,7 @@ You'll need git, Python 3, Node.js (for `npx`) and a free
 
 To take an acorn down, delete its Worker in the dashboard (**Workers & Pages**,
 pick the Worker, then **Settings**) or run
-`npx wrangler@4.159.0 delete --name <name>`.
+`npx wrangler@4.169.1 delete --name <name>`.
 
 ### 🤖 Using Claude Code?
 

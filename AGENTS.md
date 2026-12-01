@@ -35,7 +35,7 @@ published, and stays published in git history and forks after you delete it.
 
 - `tools/deploy.sh <name>` overwrites any Worker on the account with the same
   name, acorn or not. Check the name is unused before a first deploy
-  (`npx wrangler@4.159.0 deployments list --name <name>` should say it does
+  (`npx wrangler@4.169.1 deployments list --name <name>` should say it does
   not exist).
 - Keep the wrangler version pinned to the one in `tools/deploy.sh`.
 - Each acorn's content can be owned by whoever built it; change the publishing
