@@ -6,6 +6,7 @@
 #     (the studio pre-fills it, so publishing from a phone is one tap on Submit)
 #   - Actions > Publish acorn > Run workflow, with the acorn's name
 # Anyone else's issue is ignored, so this stays safe when the repo is public.
+# An acorn without a current privacy stamp (tools/privacy.py) is refused.
 name: Publish acorn
 
 on:
@@ -43,8 +44,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
-      - name: Mark the acorn published on main
-        id: flag
+      - name: Check the acorn passed its privacy check
+        id: check
         run: |
           name="${INPUT_NAME:-${TITLE#Publish }}"
           name="$(echo "$name" | tr -d '[:space:]')"
@@ -53,6 +54,19 @@ jobs:
             exit 1
           fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
+          # Refuses an acorn that was never stamped, changed after its stamp, or has new scan flags.
+          if ! out="$(python3 tools/privacy.py verify "$name")"; then
+            echo "$out"
+            echo "msg=Not published: $out Run the privacy check (publish-acorn skill, step 4), then \`python3 tools/privacy.py stamp $name\`, and merge that before publishing." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "$out"
+      - name: Mark the acorn published on main
+        id: flag
+        env:
+          NAME: ${{ steps.check.outputs.name }}
+        run: |
+          name="$NAME"
           python3 - "$name" <<'PY'
           import json, pathlib, sys
           p = pathlib.Path("site", sys.argv[1], "acorn.json")
@@ -77,7 +91,7 @@ jobs:
         env:
           OK: ${{ job.status == 'success' }}
           URL: ${{ steps.flag.outputs.url }}
-          MSG: ${{ steps.flag.outputs.msg }}
+          MSG: ${{ steps.check.outputs.msg || steps.flag.outputs.msg }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DEPLOYS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy.yml
         run: |

@@ -1,4 +1,5 @@
-# Pull requests: build everything and print the privacy report for changed acorns. No secrets.
+# Pull requests: build everything, print the privacy report for changed acorns, and fail
+# unless each one has a current privacy stamp (tools/privacy.py). No secrets.
 # Push to main: redeploy every published acorn, then the home page and the private studio,
 # to Cloudflare Workers. Drafts go only to the studio (see tools/deploy.sh).
 #   Deploying everything each time keeps what's live equal to main, even when a run
@@ -30,17 +31,26 @@ jobs:
           fetch-depth: 0
       - name: Build every acorn and the home page
         run: ./tools/deploy.sh --all --build-only
-      - name: Privacy report for changed acorns
+      - name: Privacy check for changed acorns
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          git diff --name-only "$BASE" HEAD -- site | cut -d/ -f2 | sort -u | while read -r n; do
+          # Every acorn this PR touches, draft or published, needs a current privacy stamp.
+          failed=0
+          for n in $(git diff --name-only "$BASE" HEAD -- site | cut -d/ -f2 | sort -u); do
             [ -f "site/$n/index.html" ] || continue
             echo "::group::$n"
             python3 tools/add_acorn.py "site/$n/index.html" "$n" --report-only
             echo "::endgroup::"
+            if ! out="$(python3 tools/privacy.py verify "$n")"; then
+              echo "::error title=Privacy check::$out"
+              failed=1
+            else
+              echo "$out"
+            fi
           done
+          exit $failed
 
   deploy:
     needs: check
