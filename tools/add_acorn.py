@@ -155,7 +155,7 @@ def main():
     except Exception as e:  # a missing browser shouldn't stop an import
         print(f"  No screenshot yet ({e}). The gallery draws a poster instead; run tools/preview.py {a.name} later.")
     report(a.name, page)
-    print("\nNext: read the whole page for anything personal (publish-acorn skill, step 4), fix what\n"
+    print("\nNext: read the whole page for anything personal (docs/publishing.md, step 4), fix what\n"
           f"turns up, then record the check with: python3 tools/privacy.py stamp {a.name}\n"
           "Unchecked acorns can't be published.")
 

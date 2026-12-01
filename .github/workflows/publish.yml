@@ -65,7 +65,7 @@ jobs:
           # Refuses an acorn that was never stamped, changed after its stamp, or has new scan flags.
           if ! out="$(python3 tools/privacy.py verify --public "$name")"; then
             echo "$out"
-            echo "msg=Not published: $out Run the privacy check (publish-acorn skill, step 4), then \`python3 tools/privacy.py stamp $name\`, and merge that before publishing." >> "$GITHUB_OUTPUT"
+            echo "msg=Not published: $out Run the privacy check (docs/publishing.md, step 4), then \`python3 tools/privacy.py stamp $name\`, and merge that before publishing." >> "$GITHUB_OUTPUT"
             exit 1
           fi
           echo "$out"

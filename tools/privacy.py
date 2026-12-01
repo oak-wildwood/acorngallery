@@ -9,7 +9,7 @@
 The check has two halves. The pattern scan below catches the obvious things
 (emails, phone numbers, local paths, key-shaped strings). The other half is a
 careful read of the whole page for anything personal, done by whoever adds
-the acorn (see step 4 of .claude/skills/publish-acorn/SKILL.md). Only after
+the acorn (see step 4 of docs/publishing.md). Only after
 that read, and after fixing what it found, does `stamp` record the check in
 site/NAME/acorn.json:
 
