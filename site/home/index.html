@@ -335,11 +335,12 @@ document.getElementById('pclose').addEventListener('click', close);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 /* Draggable divider between the list and the jar side (and the open acorn) */
 const split = document.getElementById('split'), wide = matchMedia('(min-width: 820px)');
-const SKEY = 'acornjar.home.split', MIN_LIST = 300, MIN_PANE = 340;
-let frac = 0.5; try { const v = parseFloat(localStorage.getItem(SKEY)); if (v > 0 && v < 1) frac = v; } catch (e) {}
+const SKEY = 'acornjar.home.split2', MIN_LIST = 340, MAX_LIST = .5, DEFAULT_LIST = .25;
+let frac = 1 - DEFAULT_LIST; try { const v = parseFloat(localStorage.getItem(SKEY)); if (v > 0 && v < 1) frac = v; } catch (e) {}
 function applySplit(save) {
   const w = document.documentElement.clientWidth;
-  const lo = Math.min(MIN_PANE, w / 2), hi = Math.max(lo, w - MIN_LIST);
+  /* frac is the jar side's share; the list stays between MIN_LIST px and MAX_LIST of the width */
+  const lo = w * (1 - MAX_LIST), hi = Math.max(lo, w - MIN_LIST);
   const px = Math.round(Math.min(hi, Math.max(lo, frac * w)));
   document.documentElement.style.setProperty('--pw', px + 'px');
   split.setAttribute('aria-valuemin', Math.round(lo / w * 100));
@@ -361,14 +362,20 @@ split.addEventListener('pointermove', e => {
 });
 const endSize = () => { if (!sizing) return; sizing = null; document.body.classList.remove('sizing'); applySplit(true); };
 split.addEventListener('pointerup', endSize); split.addEventListener('pointercancel', endSize);
-split.addEventListener('dblclick', () => { frac = .5; applySplit(true); });
+split.addEventListener('dblclick', () => { frac = 1 - DEFAULT_LIST; applySplit(true); });
 split.addEventListener('keydown', e => {
   const w = document.documentElement.clientWidth, step = (e.shiftKey ? 80 : 24) / w;
   if (e.key === 'ArrowLeft') frac += step; else if (e.key === 'ArrowRight') frac -= step;
-  else if (e.key === 'Home') frac = .5; else return;
+  else if (e.key === 'Home') frac = 1 - DEFAULT_LIST; else return;
   e.preventDefault(); applySplit(true);
 });
-addEventListener('resize', () => applySplit(false));
+const foot = document.querySelector('footer');
+const fitSplit = () => { const top = foot.getBoundingClientRect().top;
+  split.style.bottom = panel.classList.contains('shown') ? '0px' : Math.max(0, innerHeight - top) + 'px'; };
+addEventListener('scroll', fitSplit, {passive: true});
+addEventListener('resize', () => { applySplit(false); fitSplit(); });
+new MutationObserver(fitSplit).observe(panel, {attributes: true, attributeFilter: ['class']});
+fitSplit();
 applySplit(false);
 
 const route = () => { const h = decodeURIComponent(location.hash.slice(1)); if (byName[h]) open(h); };
