@@ -26,6 +26,12 @@ if [ "$TARGET" = false ]; then
   echo "Usage: ./tools/deploy.sh <name>... | --all | --home  [--build-only]" >&2; exit 1
 fi
 
+for n in ${NAMES[@]+"${NAMES[@]}"}; do
+  if ! [[ "$n" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+    echo "Acorn name \"$n\" must be lowercase letters, digits and single dashes (it becomes a subdomain)." >&2; exit 1
+  fi
+done
+
 if [ "$BUILD_ONLY" = false ] && [ -n "$(git status --porcelain site shared jar jar.json tools)" ]; then
   echo "Uncommitted changes in site/, shared/, jar/, jar.json or tools/. Commit first so the repo matches what is live." >&2
   exit 1

@@ -77,8 +77,9 @@ every publish, so never edit it here.
    get, then ask** before the commit and deploy. Publishing makes it reachable
    by anyone with the link, and a public repo lists it.
 8. **Publish** after a yes. First check how this jar deploys:
-   `gh secret list` showing `CLOUDFLARE_API_TOKEN` means merging to `main`
-   deploys, so the yes covers a branch and a pull request:
+   `gh secret list --env production` (or plain `gh secret list`) showing
+   `CLOUDFLARE_API_TOKEN` means merging to `main` deploys, so the yes covers a
+   branch and a pull request:
    ```bash
    git switch -c add-<name> && git add site && git commit -m "Add <name> acorn"
    git push -u origin add-<name> && gh pr create --fill

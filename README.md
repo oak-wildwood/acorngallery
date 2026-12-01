@@ -105,24 +105,34 @@ That's it. Your jar's home page is at `https://home.<your-subdomain>.workers.dev
 Instead of deploying from your computer, you can let GitHub do it. Claude
 opens a pull request with the new acorn, you look it over on GitHub, and
 pressing **Merge** publishes it. The repo's workflow
-(`.github/workflows/deploy.yml`) then deploys whatever changed. Until you add
+(`.github/workflows/deploy.yml`) then redeploys the jar from `main`. Until you add
 the two secrets below, it quietly skips the deploy.
 
-1. **Make a Cloudflare API token.** In the Cloudflare dashboard, open your
-   profile icon, then **API Tokens**, **Create Token**, and use the **Edit
-   Cloudflare Workers** template. Under **Account Resources**, pick your one
-   account. Under **Zone Resources**, pick **All zones** (acorns don't use any
-   zones, but the template asks). Create it and copy the token. It's shown
-   only once.
+1. **Make a Cloudflare API token** that can only deploy Workers. In the
+   Cloudflare dashboard, open your profile icon, then **API Tokens**,
+   **Create Token**, and **Create Custom Token**. Add two permissions:
+   **Account / Workers Scripts / Edit** and **Account / Account Settings /
+   Read**. Under **Account Resources**, pick your one account. Leave out zones.
+   Create it and copy the token. It's shown only once. (If the first deploy
+   says the token lacks a permission, add **User / User Details / Read**.)
 2. **Find your account ID.** It's on the right side of the **Workers & Pages**
    overview page, under **Account ID**.
-3. **Add both to GitHub.** In your repo, open **Settings**, then **Secrets and
-   variables**, then **Actions**, and **New repository secret**. Add
-   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. **Add both to a `production` environment on GitHub.** In your repo, open
+   **Settings**, then **Environments**, then **production** (or **New
+   environment** named `production` if it isn't there yet). Under
+   **Deployment branches and tags**, choose **Selected branches and tags** and
+   add `main`. Then, under **Environment secrets**, add
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Keeping them in the
+   environment, not in the repo's general secrets, means only `main` can
+   read them, so a branch with an edited workflow can't.
 
-Pull requests only build and check, with no secrets, so a stranger's pull
-request can never deploy anything. Deploys happen only when something lands
-on `main`.
+Every merge to `main` redeploys every acorn and then the home page, so what's
+live always matches `main`, even after a failed run. Before deploying, the
+workflow refuses an acorn name that's already taken by some other Worker on
+your account, and warns about acorns you removed whose Worker is still live
+(delete those in the dashboard). Pull requests only build and check, with no
+secrets, so a stranger's pull request can never deploy anything. Deploys
+happen only when something lands on `main`.
 
 > [!TIP]
 > To use "publish this as an acorn" from any Claude Code chat, not only inside
@@ -247,11 +257,11 @@ npx wrangler@4.169.1 login                  # once
   `--update` replaces an acorn and keeps its date, and `--color "#hex"` sets
   the icon color. For a full page that already has its own manifest and icon,
   copy it into `site/<name>/` with an `acorn.json` and run `--report-only`.
-- With the GitHub secrets set, merging to `main` runs the same script: a change
-  in `site/<name>/` deploys that acorn and the home page, and a change in
-  `jar/`, `shared/`, `tools/` or `jar.json` redeploys everything, since the
-  acorn bar and headers are baked into each acorn. **Actions**, **Deploy**,
-  **Run workflow** redeploys everything by hand.
+- With the GitHub secrets set, merging to `main` runs `./tools/deploy.sh --all`
+  after checking names against the Workers on your account. **Actions**,
+  **Deploy**, **Run workflow** (on `main`) does the same by hand; its `adopt`
+  box lets a name replace an existing Worker you've checked is really that
+  acorn.
 - `deploy.sh` refuses to run with uncommitted changes, so what's live always
   matches the repo. Deploying a name that already exists on your Cloudflare
   account replaces that Worker, so pick names you haven't used elsewhere.
