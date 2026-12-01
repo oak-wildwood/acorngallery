@@ -161,6 +161,11 @@ details.side>*+*{margin-top:12px}
 .bubble b{display:block;font:700 1.2rem var(--display);color:var(--gold)}
 .bubble::after{content:"";position:absolute;left:-9px;bottom:14px;width:14px;height:14px;background:var(--panel);border:solid var(--gold);border-width:0 0 2px 2px;transform:rotate(45deg)}
 
+header{position:relative}
+.themes{float:right;display:inline-flex;gap:2px;padding:3px;margin:0 0 8px 12px;border:1px solid var(--ctl);border-radius:99px;background:var(--panel)}
+.themes button{background:transparent;color:var(--ink);border:0;border-radius:99px;padding:5px 13px;font:700 .92rem var(--body);line-height:1.2}
+.themes button:hover{text-decoration:underline}
+.themes button[aria-pressed="true"]{background:var(--accent);color:var(--on);text-decoration:none}
 footer{grid-column:1/-1;text-align:center;font:italic 500 1.05rem var(--display);color:var(--mute);padding-top:8px}
 @media(max-width:899px){html{scroll-padding-top:64px}}
 @media(prefers-reduced-motion:no-preference){:root{scroll-behavior:smooth}}
@@ -216,6 +221,11 @@ footer{grid-column:1/-1;text-align:center;font:italic 500 1.05rem var(--display)
 
 <div class="wrap" id="top">
 <header>
+  <div class="themes" role="group" aria-label="Color theme">
+    <button type="button" data-mode="light" aria-pressed="false">Day</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Night</button>
+    <button type="button" data-mode="auto" aria-pressed="true">Auto</button>
+  </div>
   <div class="eyebrow">A storybook in six short chapters</div>
   <h1>Identity Lockdown Quest</h1>
   <p class="lede">Six chapters, each one a set of doors to lock against identity thieves. Check things off as you go and watch your traveler cross the map. Do it on a laptop with your phone beside you. Two or three sittings is plenty. If someone has already applied for credit in your name, start with the <a href="#start">"Start here" box</a>.</p>
@@ -459,6 +469,18 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
   const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);done('Selected. Press Ctrl/Cmd+C')};
   try{navigator.clipboard.writeText(el.textContent).then(()=>done('Copied'),fallback)}catch(e){fallback()}
 });
+
+// Day / Night / Auto. Auto follows the device setting; the choice is remembered in this browser.
+const TKEY='lockdown-quest-theme',root=document.documentElement,hostTheme=root.getAttribute('data-theme');
+function setTheme(mode,save){
+  if(mode==='light'||mode==='dark')root.setAttribute('data-theme',mode);
+  else if(hostTheme)root.setAttribute('data-theme',hostTheme);else root.removeAttribute('data-theme');
+  document.querySelectorAll('.themes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  if(save)try{localStorage.setItem(TKEY,mode)}catch(e){}
+}
+document.querySelectorAll('.themes button').forEach(b=>b.onclick=()=>setTheme(b.dataset.mode,true));
+let savedTheme='auto';try{savedTheme=localStorage.getItem(TKEY)||'auto'}catch(e){}
+setTheme(savedTheme,false);
 
 const KEY='lockdown-quest-v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
