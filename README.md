@@ -194,9 +194,6 @@ checks before anything goes live.
 `add_acorn.py` prints a report every time it builds a page. It lists:
 
 - email addresses and phone-like numbers in the page
-- private terms you list yourself in `~/.config/acornjar/private-terms.txt`
-  (one per line: family names, your street, your employer). The file lives
-  outside the repo so it is never committed.
 - scripts or styles loaded from hosts other than the usual CDNs
 - claude.ai-only features (`window.claude`) that won't work off claude.ai
 - storage keys that clash with another acorn

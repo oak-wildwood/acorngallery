@@ -61,9 +61,7 @@ at `https://<name>.<subdomain>.workers.dev/`.
    Cloudflare Access. If nothing turns up, say what you checked. This step is
    never skipped, including for `--update`.
 5. **Act on the other flags:** claude.ai runtime features won't work off
-   claude.ai, so tell the user which part breaks. If the private-terms file
-   `~/.config/acornjar/private-terms.txt` is missing, suggest creating it (one
-   term per line, never committed).
+   claude.ai, so tell the user which part breaks.
 6. **Look at it once** as it will go live: `./tools/deploy.sh <name> --build-only`,
    then serve `dist/<name>/` (`python3 -m http.server --directory dist/<name>`)
    in the browser pane at laptop and phone width. The build adds the floating

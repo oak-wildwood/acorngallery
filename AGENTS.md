@@ -23,9 +23,6 @@ published, and stays published in git history and forks after you delete it.
   safeguards read in `.claude/skills/publish-acorn/SKILL.md` (step 4). When
   unsure whether something should be public, ask and leave it out.
 - **No personal names in acorn names.** The name becomes a public subdomain.
-- **Never commit `~/.config/acornjar/private-terms.txt`** or copy its terms
-  anywhere in the repo, including commit messages. The file exists to keep
-  those words off the web.
 - **Never commit data a page saved** (localStorage exports, filled-in forms) or
   anything from `.wrangler/`.
 - **Private acorns don't belong here.** The public repo lists every acorn's

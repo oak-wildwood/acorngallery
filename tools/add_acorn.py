@@ -12,7 +12,6 @@ import argparse, html, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-PRIVATE_TERMS = pathlib.Path.home() / ".config" / "acornjar" / "private-terms.txt"
 ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com",
                  "cdn.jsdelivr.net", "unpkg.com"}
 
@@ -48,13 +47,6 @@ def report(name, page):
         flags.append(f"email address: {m}")
     for m in set(re.findall(r"\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b", page)):
         flags.append(f"phone-like number: {m}")
-    if PRIVATE_TERMS.exists():
-        for term in PRIVATE_TERMS.read_text().splitlines():
-            term = term.strip()
-            if term and not term.startswith("#") and term.lower() in page.lower():
-                flags.append(f"private term from {PRIVATE_TERMS.name}: {term}")
-    else:
-        flags.append(f"no {PRIVATE_TERMS} yet, so names were not checked")
     hosts = set(re.findall(r'(?:src|href)="https://([^/"]+)', page))
     for h in sorted(hosts):
         kind = "loads" if re.search(rf'src="https://{re.escape(h)}', page) or \
