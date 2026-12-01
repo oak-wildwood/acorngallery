@@ -1,13 +1,13 @@
-<!-- acorn-bar: floating "back to the jar" toolbar. Inject once, just before </body>, into every acorn except home. Self-contained, no external hosts. -->
+<!-- acorn-bar: floating "back to the jar" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}}. Self-contained, no external hosts. -->
 <script>
 (() => {
-  const HOME = 'https://home.acornjar.workers.dev/';
+  const HOME = '{{HOME_URL}}';
   const HIDE_DAYS = 7;            /* how long a close is remembered on this acorn */
   const KEY = 'acornjar.bar';     /* localStorage key; each acorn is its own origin, so this is per acorn */
 
   /* Stay out of the way inside a frame (the home page's panel) and on home itself */
   let framed = true; try { framed = window.top !== window.self; } catch (e) {}
-  if ((framed && !window.ACORN_BAR_DEMO) || location.hostname.startsWith('home.')) return;
+  if ((framed && !window.ACORN_BAR_DEMO) || location.hostname === new URL(HOME).hostname) return;
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };

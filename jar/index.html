@@ -31,7 +31,7 @@ body.open{overflow:hidden}
 h1{font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;font-weight:600}
 .lede{font-size:17px;color:var(--soft);max-width:34em;margin:0 0 28px}
 .fork{display:inline-flex;align-items:center;gap:10px;margin:-8px 0 28px;padding:7px 16px 7px 10px;border-radius:6px 18px 18px 6px;background:light-dark(#f4ecd6,#2a2418);border:1.5px solid light-dark(#a7834d,#6d5636);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.25;box-shadow:0 1px 0 light-dark(#d8c7a0,#000)}
-.fork svg{width:20px;height:20px;flex:none}
+.fork svg{width:18px;height:22px;flex:none}
 .fork b{font-weight:600}
 .fork span{color:var(--soft)}
 .fork:hover,.fork:focus-visible{border-color:var(--hot);color:var(--hot);outline:none}
@@ -87,6 +87,11 @@ li:last-child{border-bottom:0}
 footer{margin-top:auto;padding-top:40px;font-size:14px;color:var(--soft)}
 footer .in{display:grid;gap:12px;padding-top:18px;border-top:2px solid var(--rule)}
 footer p{margin:0;max-width:34em}
+footer h2{font-size:24px;line-height:1.15;margin:4px 0 0;font-weight:600;color:var(--ink)}
+footer p:not(.fine){font-size:16px;color:var(--ink)}
+footer .fine{font-size:13px}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .gh{display:flex;align-items:center;gap:12px;align-self:start;width:fit-content;max-width:100%;padding:10px 16px 10px 12px;border-radius:12px;background:var(--row);border:1px solid var(--rule);color:var(--ink);text-decoration:none}
 .gh svg{width:26px;height:26px;flex:none}
 .gh span{display:flex;flex-direction:column;line-height:1.3}
@@ -110,19 +115,22 @@ body.sizing iframe{pointer-events:none}
   <section class="text">
     <h1 class="serif">The acorn jar</h1>
     <p class="lede">Small single-page tools, each one gathered from a conversation and kept here. Pick an acorn to open it right here, or pop it out into its own tab.</p>
-    <a class="fork" href="https://github.com/oak-wildwood/acornjar" target="_blank" rel="noopener">
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-      <span><b>Make your own jar</b> · on GitHub</span>
+    <a class="fork" href="#keep">
+      <svg viewBox="-24 -38 48 76" aria-hidden="true"><path d="M-17,-7 C-18,10 -10,24 0,31 C10,24 18,10 17,-7Z" fill="#b57b3d"/><path d="M-21,-6 C-22,-18 -12,-26 0,-26 C12,-26 22,-18 21,-6 C14,-1 -14,-1 -21,-6Z" fill="#7a5230"/><path d="M0,-26 C1,-31 3,-34 7,-36" fill="none" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/></svg>
+      <span><b>Make your own jar</b> · free, no coding needed</span>
     </a>
     <p class="count" id="count"></p>
     <ol id="list"></ol>
-    <footer>
+    <footer id="keep">
       <div class="in">
-        <a class="gh" href="https://github.com/oak-wildwood/acornjar" target="_blank" rel="noopener">
+        <h2 class="serif">Keep what you make</h2>
+        <p>Made something useful in a chat with Claude, like a checklist, a calculator or a little guide for your family? It doesn't have to stay inside the conversation. Every acorn here started that way and now has its own web address, opens on any phone, and installs like an app.</p>
+        <p>Hosting on Cloudflare is free for pages like these, and Claude Code can do the setup for you, so you don't need to be a developer to fill a jar of your own.</p>
+        <a class="gh" href="{{REPO}}" target="_blank" rel="noopener">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span><b>acornjar on GitHub</b><small>Fork it and fill a jar of your own</small></span>
+          <span><b>Start your own jar</b><small>Step-by-step guide on GitHub</small></span>
         </a>
-        <p>Each acorn lives at its own address on acornjar.workers.dev and asks search engines not to index it.</p>
+        <p class="fine">Each acorn lives at its own address on {{DOMAIN}} and asks search engines not to index it.</p>
       </div>
     </footer>
   </section>
@@ -146,16 +154,14 @@ body.sizing iframe{pointer-events:none}
 <div class="split" id="split" role="separator" aria-orientation="vertical" aria-controls="panel" aria-label="Resize the jar side (arrow keys, Home to reset)" tabindex="0" title="Drag to resize, double-click to reset"></div>
 <script>
 {
-/* Add an acorn: one line here. name = its Worker name (https://<name>.acornjar.workers.dev/). */
-const ACORNS = [
-  {name:'lockdown-quest', title:'Identity Lockdown Quest', blurb:'A guided quest for locking down your accounts and online identity, one step at a time.', gathered:'2026-11-30'},
-];
+// Filled in by tools/build.py from each folder in site/ (manifest name + acorn.json). Don't edit by hand.
+const ACORNS = {{ACORNS}};
 
 const SHADES = ['#a8672f','#93592a','#b57b3d','#86502a','#9f7040','#b06a34'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h; };
-const url = a => 'https://' + a.name + '.acornjar.workers.dev/';
-const host = a => a.name + '.acornjar.workers.dev';
+const url = a => 'https://' + a.name + '.{{DOMAIN}}/';
+const host = a => a.name + '.{{DOMAIN}}';
 const shade = a => a.shade || SHADES[hash(a.name) % SHADES.length];
 const fmt = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}); } catch (e) { return d; } };
 const list = [...ACORNS].sort((a, b) => (b.gathered || '').localeCompare(a.gathered || ''));

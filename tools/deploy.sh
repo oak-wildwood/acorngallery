@@ -1,34 +1,43 @@
 #!/usr/bin/env bash
-# Deploy one acorn as its own Worker: ./tools/deploy.sh <name>
-# Preview exactly what would go live, without deploying: ./tools/deploy.sh <name> --build-only
-# It goes live at https://<name>.<account-subdomain>.workers.dev/
-# First time only: npx wrangler@4.169.1 login, and register a workers.dev subdomain.
+# Publish one acorn, then refresh the jar's home page so it lists it:
+#   ./tools/deploy.sh <name>                 deploy site/<name>, then the home page
+#   ./tools/deploy.sh --home                 deploy only the home page (after a platform change)
+#   add --build-only to either               build into dist/ without deploying
+# Settings (workers.dev subdomain, home page name, repo link, wrangler version) live in jar.json.
+# First time only: npx wrangler@<version in jar.json> login, and register a workers.dev subdomain.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-NAME="${1:?Usage: ./tools/deploy.sh <name>   (a folder in site/)}"
-[ -d "site/$NAME" ] || { echo "No site/$NAME folder." >&2; exit 1; }
-if [ -n "$(git status --porcelain "site/$NAME" shared tools/acorn-bar.html)" ]; then
-  echo "site/$NAME, shared/ or tools/acorn-bar.html has uncommitted changes. Commit first so the repo matches what is live." >&2
+read -r HOME_NAME WRANGLER COMPAT DOMAIN < <(python3 tools/build.py config)
+
+NAME="" BUILD_ONLY=false
+for arg in "$@"; do
+  case "$arg" in
+    --build-only) BUILD_ONLY=true ;;
+    --home) NAME="" ;;
+    -*) echo "Unknown option $arg" >&2; exit 1 ;;
+    *) NAME="$arg" ;;
+  esac
+done
+if [ $# -eq 0 ]; then
+  echo "Usage: ./tools/deploy.sh <name> | --home  [--build-only]" >&2; exit 1
+fi
+
+if [ "$BUILD_ONLY" = false ] && [ -n "$(git status --porcelain site shared jar jar.json tools)" ]; then
+  echo "Uncommitted changes in site/, shared/, jar/, jar.json or tools/. Commit first so the repo matches what is live." >&2
   exit 1
 fi
-OUT="$(mktemp -d)"; trap 'rm -rf "$OUT"' EXIT
-cp -R shared/. "$OUT/"; cp -R "site/$NAME/." "$OUT/"
-# Every acorn except the home page gets the floating "back to the jar" bar,
-# added here so page content in site/ stays untouched.
-if [ "$NAME" != "home" ] && [ -f tools/acorn-bar.html ]; then
-  python3 - "$OUT/index.html" tools/acorn-bar.html <<'PY'
-import sys
-page_path, bar_path = sys.argv[1], sys.argv[2]
-page, bar = open(page_path).read(), open(bar_path).read()
-i = page.lower().rfind("</body>")  # last one: the bar's own comment mentions </body>
-page = page[:i] + bar + page[i:] if i >= 0 else page + bar
-open(page_path, "w").write(page)
-PY
-fi
-if [ "${2:-}" = "--build-only" ]; then
-  rm -rf "dist/$NAME"; mkdir -p dist; cp -R "$OUT" "dist/$NAME"
-  echo "Built dist/$NAME (not deployed). Preview: python3 -m http.server --directory dist/$NAME"
+
+if [ -n "$NAME" ]; then python3 tools/build.py acorn "$NAME" "dist/$NAME"; fi
+python3 tools/build.py home "dist/$HOME_NAME"
+
+if [ "$BUILD_ONLY" = true ]; then
+  echo "Not deployed. Preview with: python3 -m http.server --directory dist/<name>"
   exit 0
 fi
-npx --yes wrangler@4.169.1 deploy --name "$NAME" --assets "$OUT" \
-  --compatibility-date 2026-11-01 --keep-vars "${@:2}"
+
+deploy() {
+  npx --yes "wrangler@$WRANGLER" deploy --name "$1" --assets "dist/$1" --compatibility-date "$COMPAT" --keep-vars
+}
+if [ -n "$NAME" ]; then deploy "$NAME"; fi
+deploy "$HOME_NAME"
+echo "Live: ${NAME:+https://$NAME.$DOMAIN/ and }https://$HOME_NAME.$DOMAIN/"
