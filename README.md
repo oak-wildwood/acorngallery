@@ -156,25 +156,26 @@ from anyone else are ignored. You can also run **Actions**, **Publish acorn**,
 **Run workflow** with the acorn's name. Publishing this way needs the deploy
 secrets from the section above.
 
-**Lock the studio first.** Drafts only go to the studio once it is behind
-[Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-public-app/).
-Every deploy checks that a visitor without a login is sent to Cloudflare's
-sign-in page. Until it is, the studio shows a "Studio locked" page with no
-drafts in it. To lock it, after the first deploy:
+**Set a password first.** The studio is a small Worker
+(`jar/studio-worker.js`) that asks for a password before it serves anything,
+drafts included. The password is a secret on that Worker, so it never goes in
+the repo, and nothing besides Cloudflare is needed. Until it's set, the studio
+shows "Studio locked", and deploys leave drafts out of it. To set it, after the
+first deploy:
 
 1. In the Cloudflare dashboard, open **Workers & Pages**, then the `studio`
-   Worker, then **Settings**.
-2. Under **Domains & Routes**, find the `workers.dev` row, open its menu and
-   turn on **Cloudflare Access**. (The first time, Cloudflare asks you to
-   pick a Zero Trust team name, on the free plan.)
-3. Open the Access application it made (**Manage Cloudflare Access**) and
-   make sure its policy allows only your own email address. Visitors get a
-   one-time code by email.
-4. Run **Actions**, **Deploy**, **Run workflow** on `main`, or merge anything,
+   Worker, then **Settings**, then **Variables and Secrets**.
+2. **Add** a variable of type **Secret** named `STUDIO_PASSWORD`. Use at least
+   12 characters; a shorter one keeps the studio locked. (Or run
+   `npx wrangler@4.169.1 secret put STUDIO_PASSWORD --name studio`.)
+3. Run **Actions**, **Deploy**, **Run workflow** on `main`, or merge anything,
    so the drafts go up.
 
-If you ever turn Access off, the next deploy puts the locked page back, but
-the drafts stay reachable until that deploy runs.
+When the browser asks you to sign in, type anything as the username and the
+password as the password. Deploys keep the secret. To change the password,
+edit the secret; to lock the studio again, delete it. The Worker answers
+nothing without it, even before the next deploy. There's no limit on guesses,
+so pick a long password, such as a few random words.
 
 Some details:
 
@@ -265,7 +266,8 @@ jar/                      PLATFORM: the home page template, the acorn bar and th
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
   studio.html             the private studio: drafts, previews and Publish buttons
-  studio-locked.html      what the studio shows until it's behind Cloudflare Access
+  studio-locked.html      the studio's placeholder until its password is set
+  studio-worker.js        the studio's password check, in front of every file
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
@@ -273,7 +275,6 @@ tools/
   build.py                builds an acorn, the home page or the studio into dist/
   deploy.sh               publishes acorns, then refreshes the home page and the studio
   check_workers.py        CI safety checks on Worker names before a deploy
-  studio_access.py        checks the studio is behind Cloudflare Access
 jar.json                  your settings (below)
 .claude/skills/publish-acorn/  the Claude Code skill behind "publish this as an acorn"
 AGENTS.md                 rules for AI coding agents in this repo

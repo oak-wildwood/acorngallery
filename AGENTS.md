@@ -42,7 +42,8 @@ names: read them from `jar.json` (the build fills `{{DOMAIN}}`, `{{REPO}}`,
   home. Drafts (`"published": false`) are hidden from the site, not from the
   repo, so the privacy checks apply to them too.
 - **Drafts never get their own Worker.** They go only to the studio Worker,
-  and only while `tools/studio_access.py` sees it behind Cloudflare Access.
+  and only while it has its `STUDIO_PASSWORD` secret; `jar/studio-worker.js`
+  checks that password before serving any file.
   Don't weaken that check or deploy a draft by hand; publishing is the owner's
   call, made from the studio or by setting `"published": true` in a PR they
   asked for.

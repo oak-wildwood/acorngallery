@@ -11,7 +11,8 @@ Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.
    the acorn bar. ACORNJAR_ADOPT="name ..." overrides this for names you have
    checked by hand (the workflow's "Run workflow" button takes it as input).
    The studio's name (jar.json "studio") gets the same check; the studio counts
-   as this project's when it is behind Cloudflare Access or carries the studio marker.
+   as this project's when its responses carry the X-Acornjar: studio header
+   (jar/studio-worker.js) or its page carries the studio marker.
 2. Warns about acorns removed from site/, or turned back into drafts, whose
    Worker is still live. Nothing deletes Workers automatically; delete them
    from the Cloudflare dashboard.
@@ -20,7 +21,6 @@ import json, os, re, subprocess, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import ROOT, acorns, config  # noqa: E402
-from studio_access import check as studio_check  # noqa: E402
 
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
@@ -29,6 +29,18 @@ def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "acornjar-deploy", **(headers or {})})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read().decode("utf-8", "replace")
+
+
+def studio_header(url):
+    """True when the Worker at url answers with jar/studio-worker.js's marker, even on a 401."""
+    req = urllib.request.Request(url, headers={"User-Agent": "acornjar-deploy"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.headers.get("X-Acornjar") == "studio"
+    except urllib.error.HTTPError as e:
+        return e.headers.get("X-Acornjar") == "studio"
+    except (urllib.error.URLError, OSError):
+        return False
 
 
 def page(url):
@@ -72,7 +84,7 @@ def main():
                       "this jar's acorns, so deploying would replace it. Rename the acorn, or if that "
                       f"Worker really is this acorn, use Run workflow with adopt: {n}")
     studio = c["studio"]
-    if studio and studio in live and studio not in adopt and not studio_check(c["studio_url"])[0] \
+    if studio and studio in live and studio not in adopt and not studio_header(c["studio_url"]) \
             and 'content="studio"' not in page(c["studio_url"]):
         errors.append(f"{studio}: a Worker with this name already exists on the account and isn't this "
                       "jar's studio. Change \"studio\" in jar.json, or if it really is the studio, use "
