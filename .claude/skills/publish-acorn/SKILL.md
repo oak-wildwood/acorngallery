@@ -76,12 +76,21 @@ every publish, so never edit it here.
 7. **Show the user `git diff --stat`, the safeguards result and the URL it will
    get, then ask** before the commit and deploy. Publishing makes it reachable
    by anyone with the link, and a public repo lists it.
-8. **Commit and deploy** after a yes. One command deploys the acorn, then
-   redeploys the home page so it lists it:
+8. **Publish** after a yes. First check how this jar deploys:
+   `gh secret list --env production` (or plain `gh secret list`) showing
+   `CLOUDFLARE_API_TOKEN` means merging to `main` deploys, so the yes covers a
+   branch and a pull request:
+   ```bash
+   git switch -c add-<name> && git add site && git commit -m "Add <name> acorn"
+   git push -u origin add-<name> && gh pr create --fill
+   ```
+   Give the user the PR link and say merging it publishes the acorn and
+   refreshes the home page. Without the secret, deploy from here instead; one
+   command deploys the acorn, then the home page:
    ```bash
    git add site && git commit -m "Add <name> acorn" && ./tools/deploy.sh <name>
    ```
-   Push only if the user asks. Report both live URLs the script prints.
+   Push only if the user asks. Report the live URLs.
 
 ## Rules
 
