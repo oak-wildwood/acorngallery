@@ -10,7 +10,7 @@ Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.
    counts as the gallery's when the live home page lists it, or its page carries
    the acorn bar. ACORNJAR_ADOPT="name ..." overrides this for names you have
    checked by hand (the workflow's "Run workflow" button takes it as input).
-   The studio's name (jar.json "studio") gets the same check; the studio counts
+   The studio's name (gallery.json "studio") gets the same check; the studio counts
    as this project's when its responses carry the X-Acornjar: studio header
    (gallery/studio-worker.js) or its page carries the studio marker.
 2. Warns about acorns removed from site/, or turned back into drafts, whose
@@ -87,7 +87,7 @@ def main():
     if studio and studio in live and studio not in adopt and not studio_header(c["studio_url"]) \
             and 'content="studio"' not in page(c["studio_url"]):
         errors.append(f"{studio}: a Worker with this name already exists on the account and isn't this "
-                      "jar's studio. Change \"studio\" in jar.json, or if it really is the studio, use "
+                      "gallery's studio. Change \"studio\" in gallery.json, or if it really is the studio, use "
                       f"Run workflow with adopt: {studio}")
     for a in acorns():
         if not a["published"] and a["name"] in live:

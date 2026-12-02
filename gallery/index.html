@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <title>{{NAME}}</title>
 <style>
-/* The gallery (its name comes from jar.json): a small contemporary museum. A giant condensed wordmark, one
+/* The gallery (its name comes from gallery.json): a small contemporary museum. A giant condensed wordmark, one
    "now showing" work, then a wall of flat exhibition posters drawn from two shapes,
    the acorn's cap and its nut. Each poster is generated from the acorn's name, so a
    new acorn needs no artwork. Fonts are self-hosted from fonts/ (SIL OFL, see OFL.txt). */
@@ -222,7 +222,7 @@ footer{border-top:1.5px solid var(--ink);padding-block:22px calc(40px + env(safe
 {
 // Filled in by tools/build.py from each folder in site/ (manifest name + acorn.json). Don't edit by hand.
 const ACORNS = {{ACORNS}};
-const GALLERY = {{NAME_JS}};  // jar.json "name", already HTML-escaped by the build
+const GALLERY = {{NAME_JS}};  // gallery.json "name", already HTML-escaped by the build
 
 /* Poster inks: acorn browns, oak greens and one dusk blue. [background, cap, nut, text]. Posters keep their colors in both themes. */
 const PAL = [

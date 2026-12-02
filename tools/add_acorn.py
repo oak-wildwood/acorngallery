@@ -97,9 +97,9 @@ def main():
 
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.name):
         sys.exit("name must be lowercase letters, digits and single dashes")
-    home = json.loads((ROOT / "jar.json").read_text())["home"]
+    home = json.loads((ROOT / "gallery.json").read_text())["home"]
     if a.name == home:
-        sys.exit(f'"{home}" is the home page\'s name in jar.json; pick another acorn name')
+        sys.exit(f'"{home}" is the home page\'s name in gallery.json; pick another acorn name')
     out = SITE / a.name
     if out.exists() and not a.update:
         sys.exit(f"{out} already exists; pass --update to replace it")

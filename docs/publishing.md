@@ -8,7 +8,7 @@ it and the [README](../README.md) before the first publish.
 
 Every acorn is a folder `site/<name>/`, deployed as its own Cloudflare Worker
 at `https://<name>.<subdomain>.workers.dev/`. The subdomain, the gallery's
-name and the wrangler version are in `jar.json`; use that wrangler version
+name and the wrangler version are in `gallery.json`; use that wrangler version
 wherever this guide says `wrangler@<version>`. Publishing touches content
 only. The home page (`gallery/`) is platform: it rebuilds itself from `site/`
 on every deploy, so never edit it while publishing.
@@ -25,7 +25,7 @@ Merging a draft puts it only in the owner's private studio
 they preview it and press Publish when they're ready. So "publish this as an
 acorn" normally means: import it as a draft and tell the owner to publish it
 from the studio. Pass `--publish` to `add_acorn.py` only when the owner clearly
-asks for it to go public now. If `jar.json` has no `"studio"`, there is no
+asks for it to go public now. If `gallery.json` has no `"studio"`, there is no
 studio: use `--publish`. The privacy read (step 4) applies to drafts too,
 because the repo itself may be public.
 

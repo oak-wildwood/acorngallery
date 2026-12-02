@@ -3,7 +3,7 @@
 // every request, for every file, passes through here first.
 //
 // The password is the Worker secret STUDIO_PASSWORD, which the owner sets once:
-//   npx wrangler@<version in jar.json> secret put STUDIO_PASSWORD --name <studio name>
+//   npx wrangler@<version in gallery.json> secret put STUDIO_PASSWORD --name <studio name>
 // or in the dashboard (Workers & Pages > studio > Settings > Variables and Secrets).
 // Visitors get a sign-in page; the right password sets a signed cookie that lasts
 // SESSION_DAYS. Changing the password signs everyone out.
