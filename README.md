@@ -188,11 +188,15 @@ The agent imports it as a draft with `tools/add_acorn.py`, runs the privacy
 checks, shows you what it found and the address it will get, and opens a pull
 request. Merging it puts the draft in your studio, where you press **Publish**.
 
-The full recipe is
-[`.claude/skills/publish-acorn/SKILL.md`](.claude/skills/publish-acorn/SKILL.md).
-Claude Code loads it automatically as a skill; any other agent can be told to
-read and follow it. To use it from any Claude Code chat, not only inside this
-folder, link it into your personal skills (`~/.claude/skills`).
+The full recipe is [`docs/publishing.md`](docs/publishing.md), written for
+any agent or for doing it by hand. Most coding agents read
+[`AGENTS.md`](AGENTS.md) on their own, and it points them there; if yours
+doesn't, tell it to read both files first.
+
+Claude Code also gets the recipe as a skill,
+[`publish-acorn`](.claude/skills/publish-acorn/SKILL.md). To use it from any
+Claude Code chat, not only inside this folder, link it into your personal
+skills (`~/.claude/skills`).
 
 ## 🧪 Drafts and your private studio
 
@@ -361,7 +365,8 @@ tools/
   deploy.sh               publishes acorns, then refreshes the home page and the studio
   check_workers.py        CI safety checks on Worker names before a deploy
 gallery.json              your settings (below)
-.claude/skills/publish-acorn/  the publishing recipe ("publish this as an acorn")
+docs/publishing.md        the publishing recipe ("publish this as an acorn"), for any agent
+.claude/skills/publish-acorn/  the same recipe as a Claude Code skill
 AGENTS.md                 rules for any AI coding agent in this repo
 ```
 

@@ -31,8 +31,8 @@ names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, 
   numbers, addresses, local paths, account IDs, tokens, and personal details
   about the owner or their family: names, locations, health, finances, job
   search, and personal habits or infrastructure (backups, home setup). Run
-  `tools/add_acorn.py` on every new or updated page, then do the AI
-  safeguards read in `.claude/skills/publish-acorn/SKILL.md` (step 4). When
+  `tools/add_acorn.py` on every new or updated page, then do the privacy
+  read in `docs/publishing.md` (step 4). When
   unsure whether something should be public, ask and leave it out.
 - **Stamp an acorn only after that read.** `python3 tools/privacy.py stamp
   <name>` records that the check ran on exactly the current files. Pull
@@ -79,6 +79,11 @@ repos without the secrets, and the same ask-first rule applies to both paths.
   hand-edit a list into `gallery/index.html`; change `acorn.json` or the manifest.
 - Each acorn's content can be owned by whoever built it; change the publishing
   setup around a page without rewriting the page itself unless asked.
+
+## Publishing an acorn
+
+Follow `docs/publishing.md` step by step. It is the one recipe for every
+agent; the Claude Code `publish-acorn` skill only points to it.
 
 ## Working in this repo
 
