@@ -1,8 +1,9 @@
-<!-- acorn-bar: floating "back to the gallery" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}}. Self-contained, no external hosts.
+<!-- acorn-bar: floating "back to the gallery" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}} and the gallery name. Self-contained, no external hosts.
      It starts as a small acorn button in a corner; tapping it opens the pill with the link home. -->
 <script>
 (() => {
   const HOME = '{{HOME_URL}}';
+  const NAME = {{NAME_JS}};      /* gallery.json "name", already HTML-escaped by the build */
   const HIDE_DAYS = 7;            /* how long a close is remembered on this acorn */
   const KEY = 'acornjar.bar';     /* localStorage key; each acorn is its own origin, so this is per acorn */
   const PULSE_MS = 9000;          /* the collapsed acorn pulses this long after it appears, then rests */
@@ -71,12 +72,12 @@
     }
   </style>
   <div class="wrap right">
-    <button class="fab shadow" type="button" aria-expanded="false" aria-label="The Acorn Gallery" title="The Acorn Gallery">${ACORN}</button>
-    <div class="bar shadow" role="region" aria-label="The Acorn Gallery">
+    <button class="fab shadow" type="button" aria-expanded="false" aria-label="${NAME}" title="${NAME}">${ACORN}</button>
+    <div class="bar shadow" role="region" aria-label="${NAME}">
       <button class="grip" type="button" aria-label="Move toolbar (arrow keys)" title="Drag to move">
         <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>
       </button>
-      <a href="${HOME}">${ACORN}<span><b>The Acorn Gallery</b> <i>· see all works</i></span></a>
+      <a href="${HOME}">${ACORN}<span><b>${NAME}</b> <i>· see all works</i></span></a>
       <button class="ic x" type="button" aria-label="Hide for ${HIDE_DAYS} days" title="Hide for ${HIDE_DAYS} days">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>

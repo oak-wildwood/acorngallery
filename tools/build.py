@@ -7,7 +7,7 @@
   python3 tools/build.py studio OUT --locked  # a placeholder studio with no drafts in it
   python3 tools/build.py published | drafts # acorn names, one per line
 
-Settings come from jar.json at the repo root. The home page lists every folder
+Settings come from gallery.json at the repo root. The home page lists every folder
 in site/ whose acorn.json doesn't say "published": false, using the "name" in
 its manifest.webmanifest, the "blurb" and "gathered" date in its acorn.json,
 and its preview.jpg screenshot when it has one (made by tools/preview.py). Only
@@ -15,26 +15,47 @@ the screenshots of listed acorns are copied to the home page, as
 previews/NAME.jpg. Drafts ("published": false) only go to the studio, which
 gallery/studio-worker.js puts behind a password (see tools/deploy.sh).
 """
-import hashlib, json, pathlib, shutil, sys
+import hashlib, html, json, pathlib, shutil, sys
 
 import privacy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE, JAR, SHARED = ROOT / "site", ROOT / "gallery", ROOT / "shared"
+# The acorn mark that sits inside the home page's wordmark (see wordmark())
+MARK = ('<svg viewBox="-56 -62 112 170" aria-hidden="true"><path d="M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z" fill="var(--nut)"/>'
+        '<path d="M-52 0A52 44 0 0 1 52 0Z" fill="var(--cap)"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="var(--cap)"/></svg>')
 
 
 def config():
-    c = json.loads((ROOT / "jar.json").read_text())
+    c = json.loads((ROOT / "gallery.json").read_text())
     c["domain"] = f'{c["subdomain"]}.workers.dev'
     c["home_url"] = f'https://{c["home"]}.{c["domain"]}/'
     c.setdefault("studio", "")
     c["studio_url"] = f'https://{c["studio"]}.{c["domain"]}/' if c["studio"] else ""
+    c.setdefault("name", "The Acorn Gallery")
     return c
+
+
+def wordmark(name):
+    """The home page's big heading: one word per line, the acorn mark after the second-to-last
+    word (after the only word for a one-word name), and a leading "The" set small."""
+    words = [html.escape(w) for w in name.split()] or ["Gallery"]
+    mark_at = max(len(words) - 2, 0)
+    if len(words) > 2 and words[0].lower() == "the":
+        mark_at = max(mark_at, 1)
+    out = []
+    for i, w in enumerate(words):
+        if i == 0 and w.lower() == "the" and len(words) > 1:
+            out.append(f'<span class="the">{w}</span>')
+        else:
+            out.append(f"<span>{w}{MARK if i == mark_at else ''}</span>")
+    return "".join(out)
 
 
 def fill(text, c, **extra):
     values = {"DOMAIN": c["domain"], "REPO": c["repo"], "HOME_URL": c["home_url"],
-              "STUDIO_URL": c["studio_url"], **extra}
+              "STUDIO_URL": c["studio_url"], "NAME": html.escape(c["name"]),
+              "NAME_JS": listing(html.escape(c["name"])), **extra}
     for k, v in values.items():
         text = text.replace("{{" + k + "}}", v)
     return text
@@ -78,7 +99,7 @@ def listing(items):
 
 def build_acorn(name, out, c):
     if name in (c["home"], c["studio"]):
-        sys.exit(f'"{name}" is the home page\'s or the studio\'s Worker name in jar.json; pick another acorn name')
+        sys.exit(f'"{name}" is the home page\'s or the studio\'s Worker name in gallery.json; pick another acorn name')
     src = SITE / name
     if not (src / "index.html").exists():
         sys.exit(f"No site/{name}/index.html")
@@ -102,14 +123,18 @@ def build_home(out, c):
             (out / "previews").mkdir(exist_ok=True)
             shutil.copyfile(SITE / a["name"] / "preview.jpg", out / "previews" / f'{a["name"]}.jpg')
     items = [{k: v for k, v in a.items() if k != "published"} for a in listed]
-    (out / "index.html").write_text(fill((out / "index.html").read_text(), c, ACORNS=listing(items)))
+    (out / "index.html").write_text(fill((out / "index.html").read_text(), c, ACORNS=listing(items),
+                                         WORDMARK=wordmark(c["name"])))
+    (out / "manifest.webmanifest").write_text(fill((out / "manifest.webmanifest").read_text(), c,
+        NAME=json.dumps(c["name"], ensure_ascii=False),
+        SHORT_NAME=json.dumps(c.get("short_name") or c["name"], ensure_ascii=False)))
     print(f'Built home ({len(items)} published) -> {out.relative_to(ROOT)}')
 
 
 def build_studio(out, c, locked=False):
     """The owner's private gallery: drafts at /<name>/, links to published acorns, Publish buttons."""
     if not c["studio"]:
-        sys.exit('No "studio" Worker name in jar.json')
+        sys.exit('No "studio" Worker name in gallery.json')
     out = fresh(out)
     for f in ("favicon.svg", "icon.svg", "apple-touch-icon.png"):
         if (JAR / f).exists():

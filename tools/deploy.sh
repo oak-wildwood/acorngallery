@@ -5,12 +5,12 @@
 #   ./tools/deploy.sh --home                 deploy only the home page and the studio
 #   add --build-only to any of these         build into dist/ without deploying
 # Drafts (acorn.json "published": false) never get their own Worker and never
-# show on the home page. They go only to the studio Worker named in jar.json,
+# show on the home page. They go only to the studio Worker named in gallery.json,
 # which asks for a password (the STUDIO_PASSWORD secret) before serving anything,
 # and only once that secret is set; until then the studio is a locked placeholder. --build-only always builds the full
 # studio into dist/ for previewing on your own computer.
-# Settings (workers.dev subdomain, home and studio names, repo link, wrangler version) live in jar.json.
-# Locally, run npx wrangler@<version in jar.json> login once. In CI, wrangler reads
+# Settings (workers.dev subdomain, home and studio names, repo link, wrangler version) live in gallery.json.
+# Locally, run npx wrangler@<version in gallery.json> login once. In CI, wrangler reads
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -42,8 +42,8 @@ for n in ${NAMES[@]+"${NAMES[@]}"}; do
   fi
 done
 
-if [ "$BUILD_ONLY" = false ] && [ -n "$(git status --porcelain site shared gallery jar.json tools)" ]; then
-  echo "Uncommitted changes in site/, shared/, gallery/, jar.json or tools/. Commit first so the repo matches what is live." >&2
+if [ "$BUILD_ONLY" = false ] && [ -n "$(git status --porcelain site shared gallery gallery.json tools)" ]; then
+  echo "Uncommitted changes in site/, shared/, gallery/, gallery.json or tools/. Commit first so the repo matches what is live." >&2
   exit 1
 fi
 
