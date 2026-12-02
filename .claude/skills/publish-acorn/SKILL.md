@@ -13,7 +13,7 @@ AGENTS.md hard rules apply throughout.
 
 Every acorn is a folder `site/<name>/`, deployed as its own Cloudflare Worker
 at `https://<name>.<subdomain>.workers.dev/`. The subdomain, the home page's
-name and the wrangler version are in `jar.json`; use that wrangler version
+name and the wrangler version are in `gallery.json`; use that wrangler version
 wherever this skill says `wrangler@<version>`. This skill publishes content
 only. The home page (`gallery/`) is platform: it rebuilds itself from `site/` on
 every publish, so never edit it here.
@@ -26,7 +26,7 @@ Merging a draft puts it only in the owner's private studio
 they preview it and press Publish when they're ready. So "publish this as an
 acorn" normally means: import it as a draft and tell the user to publish it
 from the studio. Pass `--publish` to `add_acorn.py` only when the user clearly
-asks for it to go public now. If `jar.json` has no `"studio"`, there is no
+asks for it to go public now. If `gallery.json` has no `"studio"`, there is no
 studio: use `--publish` and treat it as before. The safeguards read (step 4)
 applies to drafts too, because the repo itself may be public.
 

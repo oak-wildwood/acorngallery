@@ -73,7 +73,7 @@ for current limits.
 
 "The Acorn Gallery" is this copy's name, and its look is this copy's look.
 Please give yours its own: a name, and ideally a theme that fits what you'll
-keep in it. The name is one setting, `"name"` in [`jar.json`](jar.json); the
+keep in it. The name is one setting, `"name"` in [`gallery.json`](gallery.json); the
 build puts it into the page title, the heading, the posters, the "back to the
 gallery" button on every page and the install name. The look lives in
 `gallery/` and is yours to restyle. The word *acorn* is just what the code
@@ -109,7 +109,7 @@ way, including asking me before every push and every deploy.
    ideas.
 2. Make my copy: a new repository on my GitHub account created from this one
    (ask me whether it should be public or private), cloned to my computer.
-3. Edit jar.json: "name" and "short_name" for my gallery, "repo" for my new
+3. Edit gallery.json: "name" and "short_name" for my gallery, "repo" for my new
    repository, and "subdomain" for my workers.dev subdomain. Ask me for the
    subdomain and tell me where to find it in the Cloudflare dashboard.
 4. Remove the example acorn in site/, and adjust gallery/ to my theme if I
@@ -133,8 +133,8 @@ way, including asking me before every push and every deploy.
 2. **Pick your workers.dev subdomain.** In the Cloudflare dashboard, open
    **Workers & Pages**. The first time, it asks you to choose a subdomain.
    Your pages will live at `<page>.<your-subdomain>.workers.dev`.
-3. **Edit [`jar.json`](jar.json).** Set `name`, `short_name`, `subdomain` and
-   `repo` (details under [Settings](#settings-jarjson)).
+3. **Edit [`gallery.json`](gallery.json).** Set `name`, `short_name`, `subdomain` and
+   `repo` (details under [Settings](#settings-galleryjson)).
 4. **Remove the example acorn**: `git rm -r site/lockdown-quest`.
 5. **Connect GitHub to Cloudflare** so merges deploy (next section), or
    deploy from your own computer with `npx wrangler@4.169.1 login` and
@@ -251,7 +251,7 @@ Some details:
 - `./tools/deploy.sh --all --build-only` builds the full studio into
   `dist/studio/` too, so you can look at drafts on your own computer with
   `python3 -m http.server --directory dist/studio`.
-- Set `"studio"` in `jar.json` to `""` to turn the studio off.
+- Set `"studio"` in `gallery.json` to `""` to turn the studio off.
 
 ## 🔒 Before you publish
 
@@ -360,7 +360,7 @@ tools/
   build.py                builds an acorn, the home page or the studio into dist/
   deploy.sh               publishes acorns, then refreshes the home page and the studio
   check_workers.py        CI safety checks on Worker names before a deploy
-jar.json                  your settings (below)
+gallery.json              your settings (below)
 .claude/skills/publish-acorn/  the publishing recipe ("publish this as an acorn")
 AGENTS.md                 rules for any AI coding agent in this repo
 ```
@@ -374,7 +374,7 @@ flowchart LR
   E --> F["Publish<br/>own Worker + home page"]
 ```
 
-### Settings: `jar.json`
+### Settings: `gallery.json`
 
 ```json
 {

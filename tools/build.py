@@ -7,7 +7,7 @@
   python3 tools/build.py studio OUT --locked  # a placeholder studio with no drafts in it
   python3 tools/build.py published | drafts # acorn names, one per line
 
-Settings come from jar.json at the repo root. The home page lists every folder
+Settings come from gallery.json at the repo root. The home page lists every folder
 in site/ whose acorn.json doesn't say "published": false, using the "name" in
 its manifest.webmanifest, the "blurb" and "gathered" date in its acorn.json,
 and its preview.jpg screenshot when it has one (made by tools/preview.py). Only
@@ -27,7 +27,7 @@ MARK = ('<svg viewBox="-56 -62 112 170" aria-hidden="true"><path d="M-44 8C-44 6
 
 
 def config():
-    c = json.loads((ROOT / "jar.json").read_text())
+    c = json.loads((ROOT / "gallery.json").read_text())
     c["domain"] = f'{c["subdomain"]}.workers.dev'
     c["home_url"] = f'https://{c["home"]}.{c["domain"]}/'
     c.setdefault("studio", "")
@@ -99,7 +99,7 @@ def listing(items):
 
 def build_acorn(name, out, c):
     if name in (c["home"], c["studio"]):
-        sys.exit(f'"{name}" is the home page\'s or the studio\'s Worker name in jar.json; pick another acorn name')
+        sys.exit(f'"{name}" is the home page\'s or the studio\'s Worker name in gallery.json; pick another acorn name')
     src = SITE / name
     if not (src / "index.html").exists():
         sys.exit(f"No site/{name}/index.html")
@@ -134,7 +134,7 @@ def build_home(out, c):
 def build_studio(out, c, locked=False):
     """The owner's private gallery: drafts at /<name>/, links to published acorns, Publish buttons."""
     if not c["studio"]:
-        sys.exit('No "studio" Worker name in jar.json')
+        sys.exit('No "studio" Worker name in gallery.json')
     out = fresh(out)
     for f in ("favicon.svg", "icon.svg", "apple-touch-icon.png"):
         if (JAR / f).exists():

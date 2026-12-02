@@ -14,12 +14,12 @@ Content and platform are separate. **Content** is the acorns in `site/<name>/`
 (one folder each; `acorn.json` holds the home page blurb, date and
 `published` flag). **Platform**
 is everything that serves them: `gallery/` (the home page template and the acorn
-bar), `shared/` (headers, robots, 404), `tools/` and `jar.json` (gallery name,
+bar), `shared/` (headers, robots, 404), `tools/` and `gallery.json` (gallery name,
 subdomain, home page Worker name, repo link, wrangler version). Publishing an acorn never edits
 platform files; a platform change is ordinary development, previewed with
 `./tools/deploy.sh --home --build-only` and shipped with `./tools/deploy.sh --home`.
 Nothing in `gallery/` or `tools/` may hard-code the owner's subdomain, repo or
-names: read them from `jar.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, `{{REPO}}`,
+names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, `{{REPO}}`,
 `{{HOME_URL}}`, `{{STUDIO_URL}}` and `{{ACORNS}}`).
 
 ## Hard rules
@@ -74,7 +74,7 @@ repos without the secrets, and the same ask-first rule applies to both paths.
   name, acorn or not. Check the name is unused before a first deploy
   (`npx wrangler@4.169.1 deployments list --name <name>` should say it does
   not exist).
-- Keep the wrangler version pinned in `jar.json`, and use that version in docs.
+- Keep the wrangler version pinned in `gallery.json`, and use that version in docs.
 - The home page's acorn list is generated from `site/` at build time. Never
   hand-edit a list into `gallery/index.html`; change `acorn.json` or the manifest.
 - Each acorn's content can be owned by whoever built it; change the publishing
