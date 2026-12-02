@@ -56,12 +56,12 @@ through `npx`.
 
 ## 💸 What it costs
 
-| | Cost |
+| What | Cost |
 |---|---|
 | Hosting on Cloudflare (`*.workers.dev` address) | Free |
-| GitHub account (to keep your copy and run deploys) | Free |
-| A coding agent to do the setup and publishing for you | Whatever your agent costs; optional if you're comfortable with a terminal |
-| Your own domain, like `mygallery.com` | Optional, roughly $10–15 a year |
+| GitHub account (keeps your copy and runs deploys) | Free |
+| A coding agent (optional; you can run the commands yourself) | Depends on the agent you use |
+| Your own domain, like `mygallery.com` (optional; not set up for you) | Roughly $10–15 a year |
 
 Cloudflare's free plan doesn't charge for serving static pages like acorns.
 Check [their pricing](https://developers.cloudflare.com/workers/platform/pricing/)
