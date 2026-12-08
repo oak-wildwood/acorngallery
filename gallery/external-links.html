@@ -1,0 +1,30 @@
+<!-- external-links: tools/build.py adds this to every acorn (and to drafts in the studio), so a link
+     to another site opens in a new tab and the acorn stays open behind it. Pages should still say so
+     in their own HTML (target="_blank" rel="noopener noreferrer"); this covers links they miss and
+     links a script adds later. A link with its own target, or with data-same-tab, is left alone. -->
+<script>
+(() => {
+  const external = a => {
+    if (a.hasAttribute('download') || a.hasAttribute('data-same-tab')) return false;
+    try {
+      const u = new URL(a.href, location.href);
+      return /^https?:$/.test(u.protocol) && u.origin !== location.origin;
+    } catch (e) { return false; }
+  };
+  const fix = a => {
+    if (!(a instanceof HTMLAnchorElement) || !a.hasAttribute('href') || !external(a)) return;
+    if (!a.target) a.target = '_blank';
+    if (a.target !== '_blank') return;
+    const rel = new Set(a.rel.split(/\s+/).filter(Boolean));
+    rel.add('noopener'); rel.add('noreferrer');
+    a.rel = [...rel].join(' ');
+  };
+  const fixAll = () => document.querySelectorAll('a[href]').forEach(fix);
+  /* Catch links added or changed after load at the moment they are used, before the browser follows them */
+  const onUse = e => { const a = e.target.closest && e.target.closest('a[href]'); if (a) fix(a); };
+  document.addEventListener('click', onUse, true);
+  document.addEventListener('auxclick', onUse, true);
+  document.addEventListener('contextmenu', onUse, true);
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', fixAll) : fixAll();
+})();
+</script>

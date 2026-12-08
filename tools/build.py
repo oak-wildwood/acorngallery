@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build what goes live, into a folder. Used by tools/deploy.sh.
 
-  python3 tools/build.py acorn NAME OUT     # site/NAME + shared/ + the acorn bar
+  python3 tools/build.py acorn NAME OUT     # site/NAME + shared/ + the acorn bar and the external-links script
   python3 tools/build.py home OUT           # gallery/ + shared/, listing the published acorns
   python3 tools/build.py studio OUT         # the private studio: every acorn, drafts included
   python3 tools/build.py studio OUT --locked  # a placeholder studio with no drafts in it
@@ -97,6 +97,16 @@ def listing(items):
     return json.dumps(items, ensure_ascii=False, indent=1).replace("</", "<\\/")
 
 
+def add_before_body_end(page, snippet):
+    i = page.lower().rfind("</body>")  # the last one: a page may mention </body> in a comment
+    return page[:i] + snippet + page[i:] if i >= 0 else page + snippet
+
+
+def external_links():
+    """The script that opens links to other sites in a new tab (gallery/external-links.html)."""
+    return (JAR / "external-links.html").read_text()
+
+
 def build_acorn(name, out, c):
     if name in (c["home"], c["studio"]):
         sys.exit(f'"{name}" is the home page\'s or the studio\'s Worker name in gallery.json; pick another acorn name')
@@ -107,8 +117,7 @@ def build_acorn(name, out, c):
     shutil.copytree(src, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("acorn.json", "preview.jpg"))
     page = (out / "index.html").read_text()
     bar = fill((JAR / "acorn-bar.html").read_text(), c)
-    i = page.lower().rfind("</body>")  # the last one: a page may mention </body> in a comment
-    page = page[:i] + bar + page[i:] if i >= 0 else page + bar
+    page = add_before_body_end(page, external_links() + bar)
     (out / "index.html").write_text(page)
     print(f"Built acorn {name} -> {out.relative_to(ROOT)}")
 
@@ -116,7 +125,7 @@ def build_acorn(name, out, c):
 def build_home(out, c):
     out = fresh(out)
     shutil.copytree(JAR, out, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("acorn-bar.html", "studio*"))
+                    ignore=shutil.ignore_patterns("acorn-bar.html", "external-links.html", "studio*"))
     listed = published()  # never drafts: their screenshots and names stay out of the public home
     for a in listed:  # only listed acorns' screenshots go public
         if "preview" in a:
@@ -149,6 +158,8 @@ def build_studio(out, c, locked=False):
     for a in items:
         if not a["published"]:
             shutil.copytree(SITE / a["name"], out / a["name"], ignore=shutil.ignore_patterns("acorn.json"))
+            draft = out / a["name"] / "index.html"
+            draft.write_text(add_before_body_end(draft.read_text(), external_links()))
         if "preview" in a:  # every acorn's screenshot, drafts too; the studio is behind its password
             (out / "previews").mkdir(exist_ok=True)
             shutil.copyfile(SITE / a["name"] / "preview.jpg", out / "previews" / f'{a["name"]}.jpg')

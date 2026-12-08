@@ -58,7 +58,15 @@ the next round of changes is worked on (see
    now; see [Drafts first](#drafts-first)). Add `--update` when replacing an
    existing acorn (the date is kept), `--short "<Name>"` for a shorter name
    under the app icon, `--color "#hex"` for the icon. Keep the
-   script's report for step 4. The script also saves `site/<name>/preview.jpg`,
+   script's report for step 4.
+
+   **Links to other sites open in a new tab.** If the report lists external
+   links without `target="_blank" rel="noopener noreferrer"`, add both
+   attributes to each of those links in the source page (or, when the page
+   is someone else's to change, tell the owner) and run the step again.
+   The build adds a script that opens them in a new tab anyway, but the
+   page should behave the same wherever it runs. Mark a link that must stay
+   in the same tab with `data-same-tab`. The script also saves `site/<name>/preview.jpg`,
    a screenshot of the page's first screen that the gallery shows as the
    work's thumbnail. It needs Chrome (or Chromium, Edge or Brave) installed;
    without one it says so and the gallery draws a poster instead.

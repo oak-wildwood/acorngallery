@@ -352,6 +352,7 @@ site/<name>/              CONTENT: one folder per acorn
 gallery/                  PLATFORM: the home page template, the acorn bar and the studio
   index.html              the gallery; its name and list of published acorns are filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
+  external-links.html     script added to every acorn so links to other sites open in a new tab
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
   studio.html             the private studio: drafts, previews and Publish buttons
   studio-locked.html      the studio's placeholder until its password is set
@@ -446,6 +447,16 @@ to the gallery; Escape, the collapse button or a tap elsewhere folds it back.
 Visitors can drag it anywhere or hide it for a week, and it hides itself
 inside the home page's side panel. It's added at build time, so pages in
 `site/` stay exactly as saved.
+
+### Links to other sites
+
+Every link from an acorn to another site opens in a new tab, so the acorn
+stays open behind it. Pages should say so themselves, with
+`target="_blank" rel="noopener noreferrer"` on each such link, and
+`tools/add_acorn.py` lists the ones that don't. The build also adds a small
+script (`gallery/external-links.html`) to every acorn and studio draft that
+does the same for any link the page missed or a script added later. A link
+with its own `target`, or with `data-same-tab`, is left alone.
 
 ### Limits
 
