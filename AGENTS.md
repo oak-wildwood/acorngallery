@@ -75,6 +75,11 @@ repos without the secrets, and the same ask-first rule applies to both paths.
   (`npx wrangler@4.169.1 deployments list --name <name>` should say it does
   not exist).
 - Keep the wrangler version pinned in `gallery.json`, and use that version in docs.
+- Links from an acorn to another site open in a new tab: write them with
+  `target="_blank" rel="noopener noreferrer"` in every new or changed page
+  (`tools/add_acorn.py` lists the ones missing it). The build backs this up
+  with `gallery/external-links.html` for every acorn; keep that script in
+  the build, and don't remove the attributes from a page.
 - The home page's acorn list is generated from `site/` at build time. Never
   hand-edit a list into `gallery/index.html`; change `acorn.json` or the manifest.
 - Each acorn's content can be owned by whoever built it; change the publishing
