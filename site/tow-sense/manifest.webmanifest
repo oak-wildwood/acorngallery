@@ -1,0 +1,17 @@
+{
+  "name": "Tow sense",
+  "short_name": "Tow sense",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2a251e",
+  "theme_color": "#2a251e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

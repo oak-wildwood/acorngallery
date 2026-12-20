@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tow sense</title>
+<meta name="claude:search" content="An interactive towing primer for new trailer drivers. Slide your speed and rig length to see how far ahead to look and how much following gap to leave, check tongue weight, learn the Smith System five keys with towing notes, run a pre-trip checklist, and review what to do in trailer sway. Highway-sign styling on asphalt grey with a yellow centerline accent. Like a CDL space-management lesson for pickup-and-cargo-trailer drivers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14171b);--ink:light-dark(#1c1f23,#eceae4);--soft:light-dark(#5a5f66,#a7abb1);--card:light-dark(#fff,#1d2126);--line:light-dark(#e4e1d9,#2c3137);--asph:#23272d;--asph2:#2e333a;--yel:#f2b705;--red:light-dark(#c0392b,#ff7a6b);--ok:light-dark(#1d7a46,#5fd28f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em}h2{font-size:clamp(26px,4vw,36px);font-weight:800}h3{font-size:19px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}section{padding:48px 0;border-top:1px solid var(--line)}
+p{max-width:68ch}.soft{color:var(--soft)}a{color:inherit;text-decoration-color:var(--yel);text-decoration-thickness:2px}
+input[type=range]{width:100%;accent-color:var(--yel);height:44px}input[type=number]{font:inherit;font-size:16px;padding:8px 10px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--yel);background:var(--yel);color:#1c1f23;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--asph);color:#f3f1ea;padding:36px 0 28px}
+.hero h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.hero p{color:#c9ccd1}
+.road{margin:20px 0 8px;background:var(--asph2);border-radius:14px;padding:6px 0;position:relative}
+#rd{width:100%;height:170px;display:block}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 28px;margin-top:10px}
+.ctl label{font-weight:600;display:block}.ctl b{color:var(--yel);font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin-top:18px}
+.saved{font-size:14px;color:#c9ccd1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 0}
+.ghost{background:transparent;color:#f3f1ea;min-height:40px;padding:0 14px;font-size:14px}
+.stat{border-left:4px solid var(--yel);padding:4px 12px}.stat .n{font-size:clamp(20px,5.5vw,30px);font-weight:800;color:#fff;line-height:1.1}.stat .l{font-size:14px;color:#c9ccd1}
+.tog{display:flex;flex-wrap:wrap;gap:18px;margin-top:6px}.tog label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
+.tog input{width:20px;height:20px;accent-color:var(--yel)}
+</style>
+<header class="hero"><div class="w">
+<h1>Drive the road ahead, not the bumper ahead</h1>
+<p>With a trailer behind you, everything takes longer: stopping, changing lanes, getting out of trouble. The fix is to see problems sooner. Look 12–15 seconds down the road and leave a gap sized to your whole rig, not just the truck. Set your speed and length below to see what that looks like.</p>
+<div class="road"><svg id="rd" role="img" aria-label="Top-down road showing the rig, the following gap and the eye-lead zone"></svg></div>
+<div class="ctl">
+<div><label for="spd">Speed: <b id="spdv">60</b> mph</label><input id="spd" type="range" min="20" max="75" step="5" value="60"></div>
+<div><label for="truck">Truck length (ft)</label><input id="truck" type="number" min="10" max="30" step="0.5" value="17.5"></div>
+<div><label for="trl">Trailer, tongue to tail (ft)</label><input id="trl" type="number" min="5" max="40" step="0.5" value="21"></div>
+</div>
+<div class="tog"><label><input type="checkbox" id="night"> Night (+1 s)</label><label><input type="checkbox" id="wet"> Rain or poor roads (double it)</label></div>
+<p class="saved">Your numbers are saved on this device. <button id="rst" type="button" class="ghost">Reset to defaults</button></p>
+<div class="stats" id="stats"></div>
+<p style="font-size:14px" class="soft">Rule: 1 second per 10 ft of total length, plus 1 s above 40 mph (the FMCSA / CDL-manual rule). To check it on the road: when the car ahead passes a sign or shadow, count "one-thousand-one, one-thousand-two…" until your front bumper reaches it. The starting values are example defaults: a midsize pickup (≈17.5 ft) and a 17 ft cargo trailer measured tongue to tail (≈21 ft). Measure your own rig and enter its lengths. Rig drawn bigger than scale so you can see it.</p>
+</div></header>
+
+<style>
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+.key{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.key .k{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yel);color:#1c1f23;font-weight:800;margin-bottom:8px}
+.key p{margin:.3em 0 0;font-size:15px}.key .tow{color:var(--soft);font-size:14px;border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+</style>
+<section><div class="w">
+<h2>Where to look: the Smith System's 5 Keys</h2>
+<p>Professional drivers seem to know what's coming before it happens. That isn't talent; it's training. Many truck and delivery fleets teach the Smith System, a method from the 1950s built on five habits. Here they are, with what each one means once a trailer is behind you.</p>
+<div class="keys" id="keys"></div>
+</div></section>
+
+<style>
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;margin-top:10px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.steps span{background:var(--asph);color:#f3f1ea;border-radius:8px;padding:8px 12px;font-weight:600;font-size:15px}
+.steps span b{color:var(--yel)}
+</style>
+<section><div class="w">
+<h2>How to think and act: two more systems</h2>
+<p>The 5 Keys tell you where to look. These two cover what to do with what you see, and the order to act in. They feel slow and deliberate at first. With practice they become automatic, and that's when driving with a trailer starts to feel calm.</p>
+<div class="loop">
+<div><h3>Think: the IPDE loop</h3>
+<div class="steps"><span><b>I</b>dentify</span><span><b>P</b>redict</span><span><b>D</b>ecide</span><span><b>E</b>xecute</span></div>
+<p>Spot the hazard, guess what it will do, choose your move, carry it out, and repeat without stopping. Driver's ed teaches it, sometimes as SIPDE with "Search" up front. With a trailer, the Predict and Decide steps have to come earlier, because Execute takes longer.</p></div>
+<div><h3>Act: Roadcraft's system of car control</h3>
+<div class="steps"><span><b>I</b>nformation</span><span><b>P</b>osition</span><span><b>S</b>peed</span><span><b>G</b>ear</span><span><b>A</b>cceleration</span></div>
+<p>From the UK police driver's handbook: take in and give information, put the rig where it's safest, set speed <em>before</em> the hazard, pick the gear, then drive out smoothly. Applied to every turn, merge and hill, it gets rid of the last-second brake-and-swerve that a trailer punishes.</p></div>
+</div>
+<p><b>Try commentary driving.</b> On a quiet road, say out loud what you see and what you plan: "Brake lights two cars up, easing off. Truck on the on-ramp, I'll move left if it's clear." It's an old police training drill, and it quickly shows how far ahead you're really looking.</p>
+</div></section>
+
+<style>
+.tw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;align-items:start}
+.bar{height:26px;border-radius:6px;background:var(--line);position:relative;margin:14px 0 6px;overflow:hidden}
+.bar .z{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 35%,transparent)}
+.bar .m{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink)}
+.res{font-weight:800;font-size:20px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f label{font-weight:600;font-size:15px}
+</style>
+<section><div class="w tw">
+<div>
+<h2>Tongue weight check</h2>
+<p>Aim for 10–15% of the loaded trailer's weight on the hitch. Too little and the trailer wants to sway; too much overloads the truck's rear and lightens the steering. Rough guide: about 60% of the cargo ahead of the axles.</p>
+<div class="f">
+<div><label for="tw">Loaded trailer (lb)</label><input id="tw" type="number" min="500" max="10000" step="50" value="4200"></div>
+<div><label for="tg">Measured tongue (lb)</label><input id="tg" type="number" min="0" max="2000" step="10" value="380"></div>
+</div>
+<div class="bar" id="bar"><div class="z" id="zone"></div><div class="m" id="mark"></div></div>
+<div class="res" id="tres"></div>
+<p class="soft" style="font-size:14px" id="tnote"></p>
+<p class="soft" style="font-size:14px">Starting numbers are an example. A CAT truck-stop scale (<a href='https://www.google.com/maps/search/CAT+scale' target='_blank' rel='noopener noreferrer'>find one nearby ↗</a>) gives real numbers. Weigh the whole rig, then the truck alone. The trailer's weight is the difference, and the truck's extra weight when hitched is your tongue weight. A tongue weight scale (<a href='https://www.amazon.com/s?k=trailer+tongue+weight+scale' target='_blank' rel='noopener noreferrer'>find it ↗</a>) also works if you'd rather check at home.</p>
+</div>
+<div>
+<h2>If it starts to sway</h2>
+<ol id="sway" style="padding-left:1.2em"></ol>
+<p class="soft" style="font-size:15px">Then pull over and find out why: usually too little tongue weight, too much speed, or a crosswind or passing semi.</p>
+</div>
+</div></section>
+
+<style>
+.acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:16px;align-items:start}
+.acc details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.acc summary{cursor:pointer;font-weight:800;font-size:18px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";color:var(--yel);font-size:26px;line-height:1}
+.acc details[open] summary::after{content:"–"}
+.acc summary small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.acc ul{margin:0 0 16px;padding-left:1.1em}.acc li{margin:.45em 0;font-size:15px}
+</style>
+<section><div class="w">
+<h2>Skills for the tricky moments</h2>
+<p>Practice these in an empty parking lot with a few cones (or empty boxes) before you need them on the road. Twenty minutes of practice is worth more than any amount of reading.</p>
+<div class="acc" id="acc"></div>
+</div></section>
+
+<style>
+.mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:16px}
+.mt div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--yel);border-radius:12px;padding:14px 16px}
+.mt h3{margin:0 0 4px}.mt ul{margin:6px 0 0;padding-left:1.1em}.mt li{margin:.4em 0;font-size:15px}
+.mt .when{color:var(--soft);font-size:14px}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;margin-top:28px}
+.extra ul{padding-left:1.1em}.extra li{margin:.45em 0;font-size:15px}
+</style>
+<section><div class="w">
+<h2>Keep it rolling: maintenance</h2>
+<p>A trailer has no dashboard warning lights, so trouble shows up as a smoking hub or a flat on the shoulder. This schedule follows Dexter, one of the biggest trailer-axle makers. Your axle may be a different brand, so check the sticker on the axle or the trailer's manual.</p>
+<div class="mt" id="mt"></div>
+<div class="extra">
+<div><h3>Hitch, ball and coupler</h3><ul id="hitch"></ul></div>
+<div><h3>Feel the hubs at every stop</h3>
+<p style="font-size:15px">At fuel stops and rest breaks, carefully touch each wheel hub with the back of your hand, or use a cheap infrared thermometer (<a href='https://www.amazon.com/s?k=infrared+thermometer+automotive' target='_blank' rel='noopener noreferrer'>find it ↗</a>). Warm is normal. If one is much hotter than the others, or too hot to keep your hand on, that bearing or brake needs attention before you go farther.</p>
+<p style="font-size:15px">Carry a spare trailer tire that fits, a jack or drive-on ramp that can lift the trailer, and a lug wrench that fits its nuts. Sometimes the trailer's lug nuts are a different size than the truck's.</p></div>
+</div>
+</div></section>
+
+<style>
+.chk{columns:2 260px;column-gap:28px;padding:0;list-style:none}
+.chk li{break-inside:avoid}.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--yel);margin-top:2px}
+.chk input:checked+span{color:var(--soft);text-decoration:line-through}
+#prog{font-weight:800}
+</style>
+<section><div class="w">
+<h2>Walk-around before every trip <span id="prog" class="soft" style="font-size:18px"></span></h2>
+<ul class="chk" id="chk"></ul>
+<button id="clr" type="button" style="background:transparent;color:var(--ink)">Reset checklist</button>
+</div></section>
+
+<style>
+.res2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}
+.res2 a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none}
+.res2 a b{display:block}.res2 a span{color:var(--soft);font-size:14px}
+footer{background:var(--asph);color:#c9ccd1;padding:22px 0;font-size:14px}
+</style>
+<section><div class="w">
+<h2>Further reading</h2>
+<div class="res2" id="links"></div>
+</div></section>
+<footer><div class="w">A memory aid, not a substitute for your truck's owner's manual, door-jamb payload sticker or hands-on practice in an empty lot.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEYS=[
+["Aim high in steering","Look 12–15 seconds ahead, about a quarter mile at highway speed, not at the car in front.","Towing: you need that time. More mass means longer stops and slower lane changes."],
+["Get the big picture","Know what's beside and behind you, not just ahead. Check mirrors every 5–8 seconds.","Towing: tow mirrors are worth it; the trailer blocks your center mirror entirely."],
+["Keep your eyes moving","Scan; don't stare. Fixed eyes miss the merging car and the brake lights three cars up.","Towing: glance at the trailer in each mirror on every scan to catch sway or a loose strap early."],
+["Leave yourself an out","Keep a space cushion ahead and at least one side open so you always have somewhere to go.","Towing: stay out of packs, favor the right lane, and avoid sitting beside semis."],
+["Make sure they see you","Signal early, use lights, tap the horn or flash if needed, and make eye contact at intersections.","Towing: signal longer than feels normal. Drivers misjudge how long your rig is."]];
+$('keys').innerHTML=KEYS.map((k,i)=>`<div class="key"><div class="k">${i+1}</div><h3>${k[0]}</h3><p>${k[1]}</p><p class="tow">${k[2]}</p></div>`).join('');
+
+const SWAY=["Take your foot off the gas. Don't hit the truck's brakes hard.","Hold the wheel steady and straight; don't steer against the swing.","If you have a brake controller, squeeze its manual lever gently to brake the trailer only. That pulls the trailer straight.","Let speed bleed off until it settles, then signal and pull off safely."];
+$('sway').innerHTML=SWAY.map(s=>`<li style="margin:.5em 0">${s}</li>`).join('');
+
+const SKILLS=[
+["Turning","The trailer cuts the corner",["The trailer's wheels follow a tighter path than the truck's. Swing wider than feels right and pull farther into the intersection before you turn.","Watch the trailer's inside wheel in your mirror through the whole turn. Curbs, signposts and gas-pump islands are what it hits.","Right turns are the tight ones. Stay close to the lane line, not over in the next lane, so nobody squeezes in on your right.","Tandem axles scrub sideways in very tight turns. Go slowly and avoid full-lock turns where you can, especially on gravel or soft ground."]],
+["Backing up","Hand at the bottom of the wheel",["Put one hand at the bottom of the steering wheel. Move that hand the way you want the trailer's back end to go.","Make small corrections, and go slowly. If it's getting away from you, stop, pull forward to straighten out, and try again. Everyone does this.","Back from the driver's side when you can: you can see the trailer by looking out your window, not only in the mirror.","Get a spotter. Agree on hand signals first, and stop any time you can't see them.","If you're unsure, get out and look. Pros call it GOAL: Get Out And Look."]],
+["Mirrors","Your new eyes",["The trailer blocks your center mirror completely. A 7 ft wide cargo box is wider than most midsize trucks, so extended tow mirrors (clip-on or slide-out) are worth it (<a href='https://www.amazon.com/s?k=clip+on+towing+mirrors' target='_blank' rel='noopener noreferrer'>find it ↗</a>).","Set each mirror so the trailer's side just shows on the inner edge. Most of the glass should show the lane beside you.","Check mirrors every 5–8 seconds. It's the only way to know what's beside and behind you.","Your blind spots are now much bigger. Assume a car is hiding beside the trailer until you've seen it isn't."]],
+["Lane changes and merging","Signal early, move slowly",["Signal longer than you think you need. Give other drivers time to see how long you are.","After passing, don't move back over until you can see the whole car you passed in your mirror, plus some space.","Change lanes gently. A quick swerve can start sway.","Plan exits early and get into the right lane well ahead of time. You can't make a last-second dive across lanes."]],
+["Fuel stops","Plan the way out before you pull in",["Before you pull in, look at how you'll get out. Pick stations with room to drive straight through.","Use the outer pumps, or the RV and truck lanes where there are some. Truck stops and big travel centers are usually easiest.","Pull far enough forward that the trailer clears the pump island, and watch its wheels as you leave.","Fuel up before the tank gets low. A tall, boxy trailer can cut your mileage sharply, and an easy station may not come along when you need it."]],
+["Parking","Look for space, not convenience",["Park at the far edge of the lot, where you can take up several spots or pull straight through.","Never pull into a spot or lane you can't get out of going forward. A dead end with a trailer is a bad day.","Watch out for drive-throughs, low parking garages and bank canopies. Know your trailer's height.","When you stop on any slope, chock the trailer wheels before you unhitch."]],
+["Hills and braking","Let gears do the work",["Use Tow/Haul mode, and on long downhills shift down a gear or two so the engine helps hold your speed.","Don't ride the brakes all the way down a mountain. Brake firmly to slow down, then ease off and let them cool.","Set your brake controller so the trailer brakes a little before the truck does. The rig should stop straight, without the trailer pushing.","Start braking earlier for everything: lights, traffic, off-ramps."]],
+["Wind and big trucks","Expect a shove",["A passing semi pushes you away, then pulls you back in. Hold the wheel steady and ease off the gas a little; don't jerk the wheel.","A boxy cargo trailer is a big sail. On gusty days slow down, or wait it out if the wind is strong.","Bridges, gaps between hills, and open plains are where crosswinds hit hardest."]],
+["Speed and planning","Slower is the whole trick",["Drive slower than traffic and stay in the right lane. Some states also set a lower speed limit for vehicles towing, so check the rules for each state you'll drive through.","Plan your route ahead of time. Avoid tight downtown streets, steep grades and roads with low bridges when you can.","Take breaks. Towing is more tiring than ordinary driving because you're concentrating the whole time."]]];
+$('acc').innerHTML=SKILLS.map((s,i)=>`<details${i===0?' open':''}><summary><span>${s[0]}<small>${s[1]}</small></span></summary><ul>${s[2].map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
+
+const MT=[
+["Every trip","Before you leave",["Test the trailer brakes: roll forward slowly and squeeze the controller's manual lever","Check the breakaway battery is charged and the switch works","Set tire pressures cold, to the number on the trailer's tire or VIN sticker"]],
+["Weekly","When you're towing a lot",["Look over tires for cuts, bulges and uneven wear","Trailer tires usually age out before they wear out: check the 4-digit date code (week and year) on the sidewall, and ask a tire shop about tires more than about 5 years old"]],
+["3 months or 3,000 mi","Whichever comes first",["Adjust the brakes (unless they're self-adjusting)","Grease the suspension's equalizer and spring bolts if they have grease fittings","Torque the lug nuts to spec"]],
+["6 months or 6,000 mi","",["Inspect brake magnets for wear","Check the brake controller's output","Look over the suspension for worn or loose parts: springs, shackles, bushings"]],
+["12 months or 12,000 mi","The big one",["Clean, inspect and repack the wheel bearings with trailer bearing grease (<a href='https://www.amazon.com/s?k=trailer+wheel+bearing+grease' target='_blank' rel='noopener noreferrer'>find it ↗</a>) and new grease seals","Inspect brake shoes, drums and wiring","Many people have a trailer shop do this once a year. Even \"easy-lube\" hubs with grease fittings still need a full repack on this schedule."]]];
+$('mt').innerHTML=MT.map(m=>`<div><h3>${m[0]}</h3>${m[1]?`<span class="when">${m[1]}</span>`:''}<ul>${m[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const HITCH=["Keep a thin coat of grease on the ball, or use a ball lube disc (<a href='https://www.amazon.com/s?k=trailer+hitch+ball+grease' target='_blank' rel='noopener noreferrer'>grease ↗</a>, <a href='https://www.amazon.com/s?k=trailer+ball+lube+disc' target='_blank' rel='noopener noreferrer'>discs ↗</a>). It cuts wear and stops the clunking. Wipe it off or use a ball cover when you're not towing, so it doesn't collect grit.","Check that the ball nut is tight, and that the ball's size stamped on top matches the coupler's.","Squirt a little lube into the coupler latch so it closes cleanly and locks every time.","Put dielectric grease (<a href='https://www.amazon.com/s?k=dielectric+grease' target='_blank' rel='noopener noreferrer'>find it ↗</a>) on the 7-pin plug's contacts so lights and brakes don't drop out from corrosion.","Look for wear or cracks in the receiver, hitch pin, clip and safety-chain hooks.","Grease the tongue jack once or twice a year."];
+$('hitch').innerHTML=HITCH.map(x=>`<li>${x}</li>`).join('');
+
+const CHK=["Coupler fully latched and pinned on the ball (right ball size)","Safety chains crossed under the tongue, slack but off the ground","Breakaway cable clipped to the truck frame, not the chains","7-pin plugged in; brake, turn and running lights tested","Brake controller gain set for this load (test in a lot at about 20 mph)","Tire pressures cold, truck and trailer, to the sidewall/placard","Lug nuts torqued; re-check after the first 50 miles on new wheels","Cargo strapped low, heavy items forward of the axles","Tongue jack fully raised, wheel chocks stowed","Doors and ramp latched; mirrors set to see the trailer's sides","Tow/Haul mode on","Stop after 10–15 minutes to re-check straps and hitch"];
+let saved={};try{saved=JSON.parse(localStorage.getItem('towchk')||'{}')}catch(e){}
+$('chk').innerHTML=CHK.map((c,i)=>`<li><label><input type="checkbox" id="c${i}" ${saved[i]?'checked':''}><span>${c}</span></label></li>`).join('');
+const prog=()=>{const n=CHK.filter((_,i)=>$('c'+i).checked).length;$('prog').textContent=`${n}/${CHK.length}`};
+$('chk').addEventListener('change',()=>{const s={};CHK.forEach((_,i)=>s[i]=$('c'+i).checked);try{localStorage.setItem('towchk',JSON.stringify(s))}catch(e){}prog()});
+$('clr').addEventListener('click',()=>{CHK.forEach((_,i)=>$('c'+i).checked=false);$('chk').dispatchEvent(new Event('change'))});
+prog();
+
+const LINKS=[
+["https://www.smith-system.com/about/smith-5keys","Smith System: the 5 Keys","The source, from the company that teaches them."],
+["https://en.wikipedia.org/wiki/Smith_System_(driving)","Smith System on Wikipedia","Short history and the five habits."],
+["https://en.wikipedia.org/wiki/Roadcraft","Roadcraft on Wikipedia","The UK police system of car control (IPSGA)."],
+["https://sgi.sk.ca/handbook/-/knowledge_base/drivers/the-ipde-method-of-driving","IPDE method (Saskatchewan handbook)","A clear driver's-handbook explanation of the loop."],
+["https://www.fmcsa.dot.gov/safety/driver-safety/cmv-driving-tips-following-too-closely","FMCSA: following too closely","Where the 1-second-per-10-ft rule comes from."],
+["https://www.dextergroup.com/Resources/Learning-Library/Informational/6037/the-ultimate-trailer-and-rv-maintenance-schedule","Dexter: trailer maintenance schedule","The axle maker's full checklist, with a printable PDF."],
+["https://www.etrailer.com/faq_trailertowtips.aspx","etrailer: trailer towing tips","Loading, tongue weight and handling sway."],
+["https://www.cars.com/articles/pickup-trucks-101-towing-tips-for-beginners-454357/","Cars.com: towing tips for beginners","Hookup, Tow/Haul mode and weight-distribution basics."]];
+$('links').innerHTML=LINKS.map(l=>`<a href="${l[0]}" target="_blank" rel="noopener noreferrer"><b>${l[1]} ↗</b><span>${l[2]}</span></a>`).join('');
+
+/* following distance + road */
+const svg=$('rd');let model={};
+function calc(){
+ const v=+$('spd').value,len=(+$('truck').value||0)+(+$('trl').value||0);
+ let s=Math.ceil(len/10)+(v>40?1:0)+($('night').checked?1:0);if($('wet').checked)s*=2;
+ const fps=v*5280/3600;
+ model={v,len,s,fps,gap:s*fps,eyeLo:12*fps,eyeHi:15*fps};
+ $('spdv').textContent=v;
+ const st=[[`${s} s`,'minimum following gap'],[`${Math.round(model.gap)} ft`,'that gap at this speed'],[`${Math.round(model.eyeLo)}–${Math.round(model.eyeHi)} ft`,'look this far ahead (12–15 s)'],[`${Math.round(len)} ft`,'total rig length']];
+ $('stats').innerHTML=st.map(x=>`<div class="stat"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
+ draw();
+}
+function draw(){
+ const W=svg.clientWidth||600,H=170,m=model,pad=14,span=m.eyeHi*1.08;
+ const rigW=Math.max(90,W*.16),x0=pad,front=x0+rigW,usable=W-front-pad,px=f=>front+f/span*usable;
+ const y=H/2,ns='http://www.w3.org/2000/svg';
+ let h=`<rect x="0" y="${y-48}" width="${W}" height="96" fill="#3a4048"/>`;
+ for(let x=0;x<W;x+=34)h+=`<rect x="${x}" y="${y-2}" width="18" height="4" fill="#f2b705" opacity=".9"/>`;
+ h+=`<rect x="0" y="${y-48}" width="${W}" height="3" fill="#e9e6dc"/><rect x="0" y="${y+45}" width="${W}" height="3" fill="#e9e6dc"/>`;
+ // eye zone
+ h+=`<rect x="${px(m.eyeLo)}" y="${y-44}" width="${px(m.eyeHi)-px(m.eyeLo)}" height="88" fill="#f2b705" opacity=".22"/>`;
+ h+=`<text x="${(px(m.eyeLo)+px(m.eyeHi))/2}" y="${y-54}" fill="#f2b705" font-size="13" font-weight="700" text-anchor="middle">eyes here</text>`;
+ // gap
+ const gx=px(m.gap);
+ h+=`<line x1="${front+2}" x2="${gx-2}" y1="${y+22}" y2="${y+22}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`;
+ h+=`<text x="${(front+gx)/2}" y="${y+64}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">${m.s} s gap</text>`;
+ // car ahead
+ const cw=26;h+=`<rect x="${Math.min(gx,W-pad-cw)}" y="${y+10}" width="${cw}" height="24" rx="6" fill="#d9534f"/>`;
+ // rig: trailer then truck, lane at y+22
+ const tw=rigW*.55,trw=rigW*.42;
+ h+=`<rect x="${x0}" y="${y+6}" width="${tw}" height="32" rx="3" fill="#e9e6dc"/><rect x="${x0+tw}" y="${y+20}" width="${rigW*.04}" height="4" fill="#bbb"/>`;
+ h+=`<rect x="${x0+tw+rigW*.04}" y="${y+9}" width="${trw}" height="26" rx="5" fill="#5b8fd1"/><rect x="${x0+tw+rigW*.04+trw*.55}" y="${y+12}" width="${trw*.3}" height="20" rx="3" fill="#2b3f5c"/>`;
+ h+=`<text x="${x0}" y="${y-54}" fill="#c9ccd1" font-size="13" font-weight="700">you</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+}
+['spd','truck','trl','night','wet'].forEach(i=>$(i).addEventListener('input',calc));
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+
+/* tongue */
+function tongue(){
+ const w=+$('tw').value||0,t=+$('tg').value||0,pct=w?t/w*100:0,max=25;
+ $('zone').style.left=(10/max*100)+'%';$('zone').style.width=(5/max*100)+'%';
+ $('mark').style.left=Math.min(99,pct/max*100)+'%';
+ const lo=Math.round(w*.1),hi=Math.round(w*.15);
+ let msg,col;
+ if(pct<10){msg=`${pct.toFixed(1)}%: too light, sway risk`;col='var(--red)'}else if(pct>15){msg=`${pct.toFixed(1)}%: too heavy on the hitch`;col='var(--red)'}else{msg=`${pct.toFixed(1)}%: in the sweet spot`;col='var(--ok)'}
+ $('tres').textContent=msg;$('tres').style.color=col;
+ $('tnote').textContent=`Target for ${w.toLocaleString()} lb: ${lo}–${hi} lb on the tongue. Tongue weight counts against the truck's payload, along with passengers and anything in the bed.`;
+}
+['tw','tg'].forEach(i=>$(i).addEventListener('input',tongue));
+
+/* remember inputs on this device */
+const FIELDS=['spd','truck','trl','night','wet','tw','tg'],DEF={};
+FIELDS.forEach(i=>{const e=$(i);DEF[i]=e.type=='checkbox'?e.defaultChecked:e.defaultValue});
+try{const s=JSON.parse(localStorage.getItem('towinputs')||'{}');FIELDS.forEach(i=>{if(i in s){const e=$(i);if(e.type=='checkbox')e.checked=!!s[i];else e.value=s[i]}})}catch(e){}
+const save=()=>{const s={};FIELDS.forEach(i=>{const e=$(i);s[i]=e.type=='checkbox'?e.checked:e.value});try{localStorage.setItem('towinputs',JSON.stringify(s))}catch(e){}};
+FIELDS.forEach(i=>$(i).addEventListener('input',save));
+$('rst').addEventListener('click',()=>{FIELDS.forEach(i=>{const e=$(i);if(e.type=='checkbox')e.checked=DEF[i];else e.value=DEF[i]});try{localStorage.removeItem('towinputs')}catch(e){}calc();tongue()});
+calc();tongue();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
