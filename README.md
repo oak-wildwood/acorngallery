@@ -474,6 +474,12 @@ Visitors can drag it anywhere or hide it for a week, and it hides itself
 inside the home page's side panel. It's added at build time, so pages in
 `site/` stay exactly as saved.
 
+Beside the button, a **Make this your own** link opens
+[Start your own gallery](#-start-your-own-gallery) in your `repo`'s README, in a
+new tab. Its × dismisses the link for good on that acorn, in that browser. If
+you rename that heading, update the link in `gallery/acorn-bar.html`; if your
+repo is private, visitors can't open it.
+
 ### Links to other sites
 
 Every link from an acorn to another site opens in a new tab, so the acorn

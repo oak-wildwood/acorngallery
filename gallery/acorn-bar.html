@@ -1,8 +1,10 @@
-<!-- acorn-bar: floating "back to the gallery" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}} and the gallery name. Self-contained, no external hosts.
-     It starts as a small acorn button in a corner; tapping it opens the pill with the link home. -->
+<!-- acorn-bar: floating "back to the gallery" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}}, {{REPO}} and the gallery name. Self-contained, no external hosts.
+     It starts as a small acorn button in a corner, with a "Make this your own" link to the README's
+     setup section tucked beside it (its x dismisses it for good on that acorn); tapping the acorn opens the pill with the link home. -->
 <script>
 (() => {
   const HOME = '{{HOME_URL}}';
+  const OWN = '{{REPO}}#-start-your-own-gallery';  /* the README's "Start your own gallery" section */
   const NAME = {{NAME_JS}};      /* gallery.json "name", already HTML-escaped by the build */
   const HIDE_DAYS = 7;            /* how long a close is remembered on this acorn */
   const KEY = 'acornjar.bar';     /* localStorage key; each acorn is its own origin, so this is per acorn */
@@ -46,12 +48,21 @@
     @keyframes ring{0%{box-shadow:0 0 0 0 rgba(217,164,65,.55)}80%,100%{box-shadow:0 0 0 14px rgba(217,164,65,0)}}
     @keyframes bob{0%,100%{transform:none}15%{transform:scale(1.12) rotate(-8deg)}30%{transform:scale(1)}}
 
+    /* Collapsed: the "Make this your own" tab, tucked behind the acorn on the side facing the page */
+    .fab{z-index:1}
+    .own{position:absolute;top:6px;display:flex;align-items:center;height:36px;border-radius:999px}
+    .own a{padding:0 6px;font-size:13px;font-weight:600}
+    .own .ic{width:32px}
+    .own .ic svg{width:11px;height:11px}
+    .wrap.right .own{right:24px;padding-right:24px;transform-origin:right center}
+    .wrap.left .own{left:24px;padding-left:24px;flex-direction:row-reverse;transform-origin:left center}
+
     /* Expanded: the pill */
     .bar{position:absolute;top:2px;display:flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:999px;touch-action:none}
     .wrap.right .bar{right:2px;transform-origin:right center}
     .wrap.left .bar{left:2px;transform-origin:left center}
     .wrap.left .min{order:-1}  /* collapse sits where the acorn was, so a double tap never hides it */
-    .wrap.open .fab,.wrap:not(.open) .bar{opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden;
+    .wrap.open .fab,.wrap.open .own,.wrap:not(.open) .bar{opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden;
       transition:opacity .15s,transform .2s,visibility 0s .2s}
     .grip{display:grid;place-items:center;width:28px;height:36px;border-radius:999px;cursor:grab;color:#a89c8a;background:none;border:0;padding:0}
     .grip svg{width:10px;height:16px}
@@ -73,6 +84,12 @@
   </style>
   <div class="wrap right">
     <button class="fab shadow" type="button" aria-expanded="false" aria-label="${NAME}" title="${NAME}">${ACORN}</button>
+    ${state.ownClosed ? '' : `<div class="own shadow">
+      <button class="ic" type="button" aria-label="Dismiss this link" title="Dismiss">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <a href="${OWN}" target="_blank" rel="noopener noreferrer">Make this your own</a>
+    </div>`}
     <div class="bar shadow" role="region" aria-label="${NAME}">
       <button class="grip" type="button" aria-label="Move toolbar (arrow keys)" title="Drag to move">
         <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>
@@ -88,7 +105,8 @@
   </div>`;
 
   const wrap = root.querySelector('.wrap'), fab = root.querySelector('.fab'), bar = root.querySelector('.bar');
-  const grip = root.querySelector('.grip'), link = root.querySelector('a');
+  const grip = root.querySelector('.grip'), link = root.querySelector('.bar a');
+  let own = root.querySelector('.own');  /* own is null once dismissed */
   const M = 14, S = 48;  /* margin from the viewport edge; size of the collapsed acorn */
 
   /* Position is the acorn's centre in viewport fractions, so it survives resizes and rotation.
@@ -100,13 +118,16 @@
     const vw = innerWidth, vh = innerHeight;
     const x = Math.min(Math.max(M, ax * vw - S / 2), vw - S - M);
     const y = Math.min(Math.max(M, ay * vh - S / 2), vh - S - M);
-    /* The pill grows away from the nearer side edge, and slides in if it would run off screen */
+    /* The pill and the link grow away from the nearer side edge, and slide in if they would run off screen */
     const right = x + S / 2 > vw / 2;
     wrap.classList.toggle('right', right); wrap.classList.toggle('left', !right);
     let shift = 0;
     if (open) {
       const w = bar.offsetWidth + 4;
       shift = right ? Math.max(0, M - (x + S - w)) : Math.min(0, vw - M - (x + w));
+    } else if (own) {
+      const w = own.offsetWidth, c = x + S / 2;
+      shift = right ? Math.max(0, 4 - (c - w)) : Math.min(0, vw - 4 - (c + w));
     }
     host.style.transform = `translate(${Math.round(x + shift)}px,${Math.round(y)}px)`;
     return {x, y};
@@ -146,13 +167,18 @@
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
-  link.addEventListener('dragstart', e => e.preventDefault());
+  for (const a of root.querySelectorAll('a')) a.addEventListener('dragstart', e => e.preventDefault());
 
   fab.addEventListener('click', e => { if (!suppressClick) setOpen(true, true); });
   root.querySelector('.min').addEventListener('click', () => setOpen(false, true));
   root.querySelector('.x').addEventListener('click', () => {
     save({...load(), closedUntil: Date.now() + HIDE_DAYS * 864e5});
     wrap.classList.remove('in'); setTimeout(() => host.remove(), 260);
+  });
+
+  if (own) own.querySelector('.ic').addEventListener('click', () => {
+    save({...load(), ownClosed: true});
+    own.remove(); own = null; place(); fab.focus();
   });
 
   /* Arrow keys move it, from the collapsed acorn or the pill's grip; Escape collapses */
