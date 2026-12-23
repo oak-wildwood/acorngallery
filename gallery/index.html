@@ -174,7 +174,7 @@ footer{border-top:1.5px solid var(--ink);padding-block:22px calc(40px + env(safe
   </div>
 
   <section aria-labelledby="h-now">
-    <div class="head"><h2 id="h-now">Now showing</h2><span class="mono">The newest work</span></div>
+    <div class="head"><h2 id="h-now">Now showing</h2><span class="mono" id="nownote">The newest work</span></div>
     <div class="now" id="now"></div>
   </section>
 
@@ -222,6 +222,8 @@ footer{border-top:1.5px solid var(--ink);padding-block:22px calc(40px + env(safe
 {
 // Filled in by tools/build.py from each folder in site/ (manifest name + acorn.json). Don't edit by hand.
 const ACORNS = {{ACORNS}};
+// The owner's pick for "Now showing", or null (site/featured.json, set from the studio)
+const FEATURED = {{FEATURED}};
 const GALLERY = {{NAME_JS}};  // gallery.json "name", already HTML-escaped by the build
 
 /* Poster inks: acorn browns, oak greens and one dusk blue. [background, cap, nut, text]. Posters keep their colors in both themes. */
@@ -258,6 +260,9 @@ const $ = id => document.getElementById(id);
 const works = [...ACORNS].sort((x, y) => (x.gathered || '').localeCompare(y.gathered || '')).map((a, i) => ({...a, no: i + 1})).reverse();
 const byName = Object.fromEntries(works.map(a => [a.name, a]));
 const n = works.length;
+/* "Now showing" is the owner's pick through its last day (the visitor's own date), then the newest work */
+const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join('-');  // YYYY-MM-DD
+const pick = FEATURED && (!FEATURED.until || today <= FEATURED.until) ? byName[FEATURED.name] : null;
 
 function poster(a, eager) {
   const [ci, pi] = look(a), [bg, A, B, fg] = PAL[pi];
@@ -276,7 +281,8 @@ const slot = (title, text) => `<div class="slot"><svg fill="currentColor" aria-h
 $('count').textContent = n === 1 ? '1 work' : n + ' works';
 $('newest').textContent = n && works[0].gathered ? fmt(works[0].gathered) : '–';
 if (n) {
-  const first = works[0];
+  const first = pick || works[0];
+  if (pick) $('nownote').textContent = 'Featured work';
   $('now').innerHTML = `<div>${poster(first, true)}</div>
     <div>
       <span class="mono" style="color:var(--muted)">${no(first)}</span>
@@ -289,8 +295,8 @@ if (n) {
   $('now').innerHTML = slot('Nothing on view yet', 'The first acorn you publish is hung here.');
   $('collection').hidden = true;
 }
-const rest = works.slice(1);
-$('colnote').textContent = rest.length ? `${rest.length} earlier ${rest.length === 1 ? 'work' : 'works'}, newest first` : 'One work so far';
+const rest = works.filter(a => a !== (pick || works[0]));
+$('colnote').textContent = rest.length ? `${rest.length} ${pick ? 'other' : 'earlier'} ${rest.length === 1 ? 'work' : 'works'}, newest first` : 'One work so far';
 $('grid').innerHTML = rest.map(a => `<div class="work">${poster(a)}${a.blurb ? `<p>${esc(a.blurb)}</p>` : ''}<a class="out" href="${esc(url(a))}" target="_blank" rel="noopener">Open in new tab ↗</a></div>`).join('')
   + (rest.length < 3 ? slot('Reserved for the next acorn', 'Publish one and its poster is printed and hung here automatically.') : '');
 
