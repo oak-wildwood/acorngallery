@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<title>Weekly timesheet</title>
+<meta name="claude:search" content="A weekly timesheet tracker and work hours log. Enter start time, end time and unpaid break for each day, Sunday to Saturday, and it adds up daily and weekly hours. A Full day button fills in usual hours, which are set in a settings panel, and a checkbox marks each day as reported. Past weeks are kept as a list of totals that open for viewing or editing. Looks like a punch-clock time card. Also: time card, hours tracker, work log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4ebe7,#121816);--card:light-dark(#fff,#1b2320);--ink:light-dark(#1f2a27,#e6eeea);--soft:light-dark(#56635f,#a0afa9);--line:light-dark(#d5deda,#303b37);--punch:light-dark(#1f6b57,#7fcfb4);--on:light-dark(#fff,#10201a);--today:light-dark(#edf5f1,#24332d);--bad:light-dark(#b3201d,#ff9c8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:960px;margin:auto;padding:clamp(20px,4vw,44px) 16px 56px}
+h1,h2,.big,.hrs,.wk b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:40px;line-height:1.05;margin:0}h2{font-size:28px;line-height:1.1;margin:40px 0 12px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+button{font:600 16px Barlow,system-ui,sans-serif;color:inherit;background:none;border:2px solid var(--ink);border-radius:6px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--punch);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:var(--card);border-radius:10px;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:4px 20px;padding:18px 20px}
+#range{font-size:18px;font-weight:600}#which{color:var(--soft)}
+.big{font-size:60px;font-weight:700;line-height:.95;color:var(--punch)}.big small{font-size:24px}
+.row{display:grid;align-items:end;padding:10px 20px;border-top:1px solid var(--line)}
+.row.now{background:var(--today)}
+.day{align-self:center;font-weight:600;line-height:1.25}.day span{display:block;font-weight:400;color:var(--soft);font-size:14px}
+label{font-size:13px;color:var(--soft);display:block}
+input{display:block;width:100%;height:44px;font:500 16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:6px;padding:0 8px;appearance:none;-webkit-appearance:none}
+input:disabled{opacity:.5}
+.row input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.row input[type=number]{-moz-appearance:textfield}.row input::-webkit-inner-spin-button{display:none}
+.full{border:0;padding:0;align-self:end;justify-self:start;font-size:14px;font-weight:500;color:var(--punch);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.rep input,.rep{cursor:pointer}.rep input{appearance:auto;-webkit-appearance:auto;accent-color:var(--punch);width:24px;height:24px;margin:10px 0}
+.rep:has(:disabled),.rep input:disabled{cursor:default}
+#panel{padding:18px 20px;margin-bottom:16px}#panel h2{margin:0 0 4px}#panel p{margin:0 0 12px;color:var(--soft)}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.set label{flex:1 1 120px}.set button{background:var(--punch);border-color:var(--punch);color:var(--on)}
+#setmsg{flex:1 1 100%;min-height:1.5em}#setmsg.err{color:var(--bad)}
+.wk small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.hrs{font-size:26px;font-weight:700;text-align:right;align-self:center;line-height:1.1}
+.hrs.warn{font:500 14px/1.2 Barlow,system-ui,sans-serif;color:var(--bad)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--line)}
+#status{font-size:14px;color:var(--soft)}#status.err{color:var(--bad);font-weight:600}
+.wk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 90px;gap:14px;align-items:center;width:100%;padding:8px 20px;min-height:52px;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;font-weight:500}
+.wk:first-child{border-top:0}.wk[aria-current]{background:var(--today)}.wk b{font-size:24px;text-align:right}
+.bar{height:16px}.bar i{display:block;height:100%;background:var(--punch)}
+#past p{margin:0;padding:22px 20px;color:var(--soft)}
+/* middle columns form a centred group; day and hours stay at the edges */
+@media(min-width:701px){.row .rep{display:flex;flex-direction:column-reverse;align-items:center;line-height:16px;white-space:nowrap;align-self:center;gap:6px}.row .rep input{margin:0}.row{grid-template-columns:86px minmax(16px,1fr) 56px minmax(10px,40px) 92px minmax(8px,20px) 92px minmax(10px,40px) 60px minmax(10px,40px) 66px minmax(16px,1fr) 52px}.row>:nth-child(2){grid-column:3}.row>:nth-child(3){grid-column:5}.row>:nth-child(4){grid-column:7}.row>:nth-child(5){grid-column:9}.row>:nth-child(6){grid-column:11}.row>:nth-child(7){grid-column:13}}
+@media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr)) 78px;gap:6px 8px;padding:12px 14px}.day{grid-column:1/3;grid-row:1}.full{grid-column:2;grid-row:1;align-self:center;justify-self:end}.day span{display:inline;margin-left:6px}.hrs{grid-column:3;grid-row:1}.rep{grid-column:2/4;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px;font-size:15px;min-height:44px}#panel{padding-inline:14px}.top,.foot{padding-inline:14px}.wk{padding-inline:14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 72px}}
+</style></head><body><main>
+<header><h1>Weekly timesheet</h1><nav><button id="prev" aria-label="Previous week">←</button><button id="this">This week</button><button id="next" aria-label="Next week">→</button><button id="gear" aria-expanded="false" aria-controls="panel">Settings</button></nav></header>
+<form class="card" id="panel" hidden><h2>Full day hours</h2><p>The Full day button fills these in. Days you already entered don't change.</p>
+<div class="set"><label>Start<input type="time" id="set-start" required></label><label>End<input type="time" id="set-end" required></label><label>Break, min<input type="number" id="set-break" inputmode="numeric" min="0" max="720" step="1"></label><button id="set-save">Save</button><div id="setmsg" role="status"></div></div></form>
+<section class="card"><div class="top"><div><div id="range"></div><div id="which"></div></div><div class="big"><span id="total">0</span> <small>hours</small></div></div>
+<div id="rows"></div>
+<div class="foot"><span id="status" role="status">Loading your hours…</span><button id="copy">Copy week</button></div></section>
+<h2>Past weeks</h2><section class="card" id="past"><p>Loading…</p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),F=['start','end','break'],pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const date=k=>{const[y,m,d]=k.split('-');return new Date(+y,m-1,+d,12)};            // noon: safe across clock changes
+const add=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return key(d)};
+const sunday=k=>add(k,-date(k).getDay());                                            // weeks start on Sunday
+const fmt=(k,o)=>date(k).toLocaleDateString('en-US',o),today=()=>key(new Date());
+const mins=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?m[1]*60+ +m[2]:null};
+// minutes worked, null if incomplete, NaN if the break is longer than the shift; an end before the start is an overnight shift
+const worked=r=>{const a=mins(r?.start),b=mins(r?.end);if(a===null||b===null)return null;const n=(b-a+1440)%1440-(+r.break||0);return n<0?NaN:n};
+const hrs=m=>String(+(m/60).toFixed(2)),clock=t=>{const m=mins(t);return`${(m/60|0)%12||12}:${pad(m%60)} ${m<720?'AM':'PM'}`};
+const span=w=>{const e=add(w,6),y=e.slice(0,4)!==today().slice(0,4);return fmt(w,{month:'short',day:'numeric'})+' – '+fmt(e,{month:'short',day:'numeric',...(y&&{year:'numeric'})})};
+let full={start:'09:45',end:'16:15',break:30},fullReady=false,saveFull=null,days={},week=sunday(today()),seen=today(),ready=false,save=null;
+const isFull=r=>F.every(f=>f==='break'?(+r[f]||0)===full.break:r[f]===full[f]);
+const dirty=new Set(),busy=new Set(),timers={};
+const sum=w=>{let t=0;for(let i=0;i<7;i++)t+=worked(days[add(w,i)])||0;return t};
+const say=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
+
+function openWeek(w){
+  week=w;const now=today();
+  $('rows').innerHTML=Array.from({length:7},(_,i)=>{const k=add(w,i),n=fmt(k,{weekday:'long'});return`<div class="row${k===now?' now':''}" data-k="${k}"><div class="day">${n}<span>${fmt(k,{month:'short',day:'numeric'})}</span></div>
+<button class="full" id="full-${k}"></button><label>Start<input type="time" id="start-${k}" data-f="start" aria-label="${n} start"></label><label>End<input type="time" id="end-${k}" data-f="end" aria-label="${n} end"></label>
+<label>Break, min<input type="number" inputmode="numeric" min="0" max="720" step="1" placeholder="0" id="break-${k}" data-f="break" aria-label="${n} break in minutes"></label><label class="rep">Reported<input type="checkbox" id="reported-${k}" data-f="reported" aria-label="${n} Reported"></label><div class="hrs"></div></div>`}).join('');
+  paint();
+}
+function paint(){
+  const cur=sunday(today());
+  $('range').textContent=span(week);$('which').textContent=week===cur?'This week':week===add(cur,-7)?'Last week':week>cur?'Upcoming week':'Past week';
+  $('this').disabled=week===cur;$('total').textContent=hrs(sum(week));$('copy').disabled=!ready;
+  for(const row of $('rows').children){
+    const r=days[row.dataset.k]||{},m=worked(r),h=row.querySelector('.hrs');
+    for(const e of row.querySelectorAll('input:not([type=checkbox])')){e.disabled=!ready;const v=String(r[e.dataset.f]??'');if(e!==document.activeElement&&e.value!==v)e.value=v}
+    const has=F.some(f=>(r[f]??'')!==''),b=row.querySelector('.full'),c=row.querySelector('.rep input'),same=has&&isFull(r);
+    b.textContent=same?'Clear':'Full day';b.disabled=!ready||!fullReady||(has&&!same);b.title=b.disabled&&has?'Clear the times to use Full day':'';   // never overwrites typed times
+    b.setAttribute('aria-label',b.textContent+' '+fmt(row.dataset.k,{weekday:'long'}));
+    c.checked=!!r.reported;c.disabled=!ready||(!has&&!r.reported);
+    const half=m===null&&(r.start||r.end);
+    h.textContent=half?(r.start?'No end yet':'No start yet'):Number.isNaN(m)?'Break is too long':m===null?'–':hrs(m);
+    h.classList.toggle('warn',!!half||Number.isNaN(m));
+  }
+  if(!ready)return;
+  const list=[...new Set([add(cur,-7),...Object.keys(days).map(sunday)])].filter(w=>w<cur).sort().reverse(),max=Math.max(2400,...list.map(sum));
+  $('past').innerHTML=list.map(w=>{let n=0;for(let i=0;i<7;i++){const r=days[add(w,i)];if(worked(r)>0&&!r.reported)n++}const note=n?`${n} ${n===1?'day':'days'} not reported`:sum(w)?'All reported':'';return`<button class="wk" data-w="${w}"${w===week?' aria-current="true"':''}><span>${span(w)}<small>${note}</small></span><span class="bar"><i style="width:${sum(w)/max*100}%"></i></span><b>${hrs(sum(w))} h</b></button>`}).join('');
+}
+async function flush(k){
+  clearTimeout(timers[k]);if(busy.has(k)||!dirty.has(k))return;
+  busy.add(k);dirty.delete(k);say('Saving…');let ok=true;
+  try{await save(k,days[k]?{...days[k]}:null)}
+  catch(e){ok=false;dirty.add(k);say(e?.code==='invalid_argument'?'Only the owner can change this timesheet.':'Not saved yet. Trying again in a few seconds; keep this page open.',true);if(e?.code!=='invalid_argument')timers[k]=setTimeout(flush,5000,k)}
+  busy.delete(k);
+  if(ok){if(dirty.has(k))flush(k);else if(!dirty.size&&!busy.size)say('All changes saved')}
+}
+const blank=k=>({start:'',end:'',break:'',reported:false,...days[k]});
+function put(k,r){
+  if(r.reported||F.some(f=>r[f]!==''))days[k]=r;else delete days[k];
+  dirty.add(k);say('Saving…');clearTimeout(timers[k]);timers[k]=setTimeout(flush,600,k);paint();
+}
+$('rows').addEventListener('input',e=>{
+  const el=e.target,k=el.closest('.row').dataset.k;if(!ready||el.validity.badInput)return;
+  const r=blank(k);
+  if(el.type==='checkbox')r.reported=el.checked;else r[el.dataset.f]=el.dataset.f==='break'?(el.value===''?'':Math.max(0,Math.min(720,Math.round(+el.value)))):el.value;
+  put(k,r);
+});
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('.full');if(!b||b.disabled)return;
+  const k=b.closest('.row').dataset.k,r=blank(k);
+  put(k,{...r,...(isFull(r)?{start:'',end:'',break:''}:full)});
+});
+$('rows').addEventListener('focusout',e=>{const k=e.target.closest('.row')?.dataset.k;if(k)flush(k);setTimeout(paint)});
+const flushAll=()=>[...dirty].forEach(flush);
+addEventListener('pagehide',flushAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return flushAll();const t=today();if(t!==seen){const was=sunday(seen);seen=t;openWeek(week===was?sunday(t):week)}});
+$('prev').onclick=()=>openWeek(add(week,-7));$('next').onclick=()=>openWeek(add(week,7));$('this').onclick=()=>openWeek(sunday(today()));
+const formFull=()=>({start:$('set-start').value,end:$('set-end').value,break:Math.round(+$('set-break').value)||0});
+const setMsg=(t,bad)=>{$('setmsg').textContent=t;$('setmsg').classList.toggle('err',!!bad)};
+const showFull=()=>{const m=worked(formFull());setMsg(m===null?'':Number.isNaN(m)?'The break is longer than the shift.':`A full day is ${hrs(m)} hours.`,Number.isNaN(m))};
+const fillPanel=()=>{for(const f of F)$('set-'+f).value=full[f];$('set-save').disabled=!fullReady;showFull()};
+$('gear').onclick=()=>{const h=$('panel').hidden=!$('panel').hidden;$('gear').setAttribute('aria-expanded',!h);if(!h)fillPanel()};
+$('panel').oninput=showFull;
+$('panel').onsubmit=async e=>{
+  e.preventDefault();const v=formFull(),m=worked(v);if(!fullReady||m===null||Number.isNaN(m))return showFull();
+  $('set-save').disabled=true;setMsg('Saving…');
+  try{await saveFull(v);full=v;paint();setMsg(`Saved. A full day is ${hrs(m)} hours.`)}catch{setMsg('Not saved. Try again.',true)}
+  $('set-save').disabled=false;
+};
+function loadFull(r){
+  if(r&&mins(r.start)!==null&&mins(r.end)!==null)full={start:r.start,end:r.end,break:+r.break||0};
+  const first=!fullReady;fullReady=true;if(first&&!$('panel').hidden)fillPanel();paint();
+}
+$('past').onclick=e=>{const b=e.target.closest('.wk');if(b){openWeek(b.dataset.w);scrollTo({top:0})}};
+$('copy').onclick=async()=>{
+  const L=[`Week of ${span(week)}`];
+  for(let i=0;i<7;i++){const k=add(week,i),r=days[k],m=worked(r);if(m!==null&&!Number.isNaN(m))L.push(`${fmt(k,{weekday:'short',month:'short',day:'numeric'})}: ${clock(r.start)} to ${clock(r.end)}${+r.break?`, ${r.break} min break`:''}, ${hrs(m)} h`)}
+  L.push(`Total: ${hrs(sum(week))} hours`);
+  try{await navigator.clipboard.writeText(L.join('\n'));$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy"}
+  setTimeout(()=>$('copy').textContent='Copy week',1800);
+};
+function load(all){
+  const next={};for(const k in all)if(/^\d{4}-\d\d-\d\d$/.test(k)){const r=all[k];next[k]={start:mins(r.start)===null?'':r.start,end:mins(r.end)===null?'':r.end,break:r.break===''||r.break==null?'':+r.break||0,reported:r.reported===true}}
+  for(const k of new Set([...dirty,...busy])){if(days[k])next[k]=days[k];else delete next[k]}                 // unsaved edits win over what arrives
+  days=next;
+}
+async function start(){
+  if(!window.claude?.use){                                                           // opened as a plain file: keep hours in this browser
+    try{load(JSON.parse(localStorage.timesheet||'{}'));save=async()=>{localStorage.timesheet=JSON.stringify(days)};saveFull=async v=>{localStorage.timesheetFullDay=JSON.stringify(v)};ready=true;loadFull(JSON.parse(localStorage.timesheetFullDay||'null'));say('Saved in this browser only')}catch{say("This browser won't let the page save.",true)}
+    return paint();
+  }
+  const slow=setTimeout(()=>say("Can't reach your saved hours yet. Still trying…",true),10000);
+  const db=await window.claude.use('db');
+  if(!db){clearTimeout(slow);$('past').innerHTML='<p>Saved hours are unavailable in this view.</p>';return say('Saving is unavailable here. Open this page on claude.ai while signed in.',true)}
+  save=(k,r)=>r?db.doc('days/'+k).set(r):db.doc('days/'+k).delete();
+  saveFull=v=>db.doc('settings/fullday').set(v);
+  db.doc('settings/fullday').onSnapshot(s=>{if(!s.metadata.fromCache||fullReady)loadFull(s.data())},()=>{fullReady=false;paint();setMsg("Can't reach your settings. Reload the page.",true)});
+  db.collection('days').onSnapshot(s=>{
+    if(s.metadata.fromCache&&!ready)return;                                          // never edit on top of an unconfirmed copy
+    load(Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));
+    if(!ready){ready=true;clearTimeout(slow);say('Changes save as you type')}
+    paint();
+  },()=>{clearTimeout(slow);ready=false;paint();say('Lost the connection to your saved hours. Reload the page.',true)});
+}
+openWeek(week);start();
+}</script></body></html>
