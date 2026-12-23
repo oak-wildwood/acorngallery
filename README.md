@@ -290,7 +290,7 @@ before anything goes live.
 ### 🔍 Pattern report
 
 `tools/add_acorn.py` prints a report every time it builds a page. It lists
-email addresses and phone-like numbers, scripts loaded from unusual hosts,
+email addresses and phone-like numbers, code that sends data out of the browser,
 claude.ai-only features that won't work outside Claude, and storage that
 clashes with another acorn.
 
@@ -335,8 +335,16 @@ The stamp proves the check ran on these exact files; it can't judge a page on
 its own. To make the pull request check a real gate, require the **check**
 job in a branch protection rule for `main`.
 
-Data a page saves (checkmarks and so on) stays in each visitor's own browser.
-It doesn't carry over from the copy in your chat.
+### 🏠 Visitor data stays in the browser
+
+Data a page saves (checkmarks, hours and so on) stays in each visitor's own
+browser, and it doesn't carry over from the copy in your chat. Acorns have no
+backend, shared storage, network calls, cookies or analytics. The same scan
+flags pages that break this rule, and every published acorn is served with a
+Content-Security-Policy that tells the browser to refuse outside connections
+(Google Fonts is the one exception). No AI is involved in either. The rule and
+a checklist you can do by hand are in
+[docs/publishing.md](docs/publishing.md#the-browser-only-data-rule).
 
 ---
 
@@ -368,6 +376,7 @@ site/featured.json        the home page's featured acorn and its last day (optio
 gallery/                  PLATFORM: the home page template, the acorn bar and the studio
   index.html              the gallery; its name and list of published acorns are filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
+  external-links.html     script added to every acorn so links to other sites open in a new tab
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
   studio.html             the private studio: drafts, previews, Publish buttons, the featured acorn
   studio-locked.html      the studio's placeholder until its password is set
@@ -376,6 +385,7 @@ shared/                   copied into every Worker: _headers, robots.txt, 404.ht
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
   privacy.py              the privacy stamp: scan, stamp and verify
+  test_privacy.py         tests for the scan and the header that blocks outside connections
   feature.py              picks the home page's featured acorn
   preview.py              screenshots an acorn's first screen with headless Chrome
   build.py                builds an acorn, the home page or the studio into dist/
@@ -390,7 +400,7 @@ AGENTS.md                 rules for any AI coding agent in this repo
 ```mermaid
 flowchart LR
   A["HTML page<br/>(one file)"] --> B["add_acorn.py<br/>wrap + manifest + icon"]
-  B --> C{"Privacy checks<br/>pattern report + AI read"}
+  B --> C{"Privacy checks<br/>pattern scan + full read"}
   C -->|clean| D["privacy.py stamp<br/>+ pull request"]
   D --> E["merge to main<br/>draft in the studio"]
   E --> F["Publish<br/>own Worker + home page"]
@@ -469,6 +479,16 @@ Beside the button, a **Make this your own** link opens
 new tab. Its × dismisses the link for good on that acorn, in that browser. If
 you rename that heading, update the link in `gallery/acorn-bar.html`; if your
 repo is private, visitors can't open it.
+
+### Links to other sites
+
+Every link from an acorn to another site opens in a new tab, so the acorn
+stays open behind it. Pages should say so themselves, with
+`target="_blank" rel="noopener noreferrer"` on each such link, and
+`tools/add_acorn.py` lists the ones that don't. The build also adds a small
+script (`gallery/external-links.html`) to every acorn and studio draft that
+does the same for any link the page missed or a script added later. A link
+with its own `target`, or with `data-same-tab`, is left alone.
 
 ### Limits
 

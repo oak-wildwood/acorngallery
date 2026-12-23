@@ -19,8 +19,6 @@ import privacy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com",
-                 "cdn.jsdelivr.net", "unpkg.com"}
 
 HEAD = """<!doctype html>
 <html lang="en">
@@ -47,15 +45,26 @@ ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 """
 
 
+def same_tab_links(page):
+    """Links to other sites that don't say target="_blank" rel="noopener noreferrer".
+    The build makes them open a new tab anyway (gallery/external-links.html); this asks
+    for the page itself to say so, so it behaves the same anywhere it runs."""
+    found = []
+    for tag in re.findall(r"<a\b[^>]*>", page, re.I):
+        href = re.search(r"""\bhref\s*=\s*["']?(https?://[^"'\s>]+)""", tag, re.I)
+        if not href or re.search(r"\bdata-same-tab\b", tag, re.I):
+            continue
+        target = re.search(r"""\btarget\s*=\s*["']?([^"'\s>]+)""", tag, re.I)
+        rel = re.search(r"""\brel\s*=\s*["']([^"']*)""", tag, re.I)
+        rels = set(rel.group(1).lower().split()) if rel else set()
+        if not target or target.group(1) != "_blank" or not {"noopener", "noreferrer"} <= rels:
+            found.append(href.group(1))
+    return found
+
+
 def report(name, page):
     """Print what a human should look at before this goes on the web."""
     flags = privacy.scan_text(page)
-    hosts = set(re.findall(r'(?:src|href)="https://([^/"]+)', page))
-    for h in sorted(hosts):
-        kind = "loads" if re.search(rf'src="https://{re.escape(h)}', page) or \
-            re.search(rf'<link[^>]+href="https://{re.escape(h)}', page) else "links to"
-        if kind == "loads" and h not in ALLOWED_HOSTS:
-            flags.append(f"loads code or styles from an unusual host: {h}")
     if "window.claude" in page or "claude.use(" in page:
         flags.append("uses claude.ai runtime features, which will not work off claude.ai")
     keys = set(re.findall(r"""(?:KEY\s*=\s*|localStorage\.(?:get|set)Item\()['"]([^'"]+)""", page))
@@ -70,6 +79,16 @@ def report(name, page):
         if k in others:
             flags.append(f"storage key '{k}' is also used by '{others[k]}'; rename one")
     print(f"\nStorage keys: {', '.join(sorted(keys)) or 'none found'}")
+    loose = same_tab_links(page)
+    if loose:
+        print(f'External links without target="_blank" rel="noopener noreferrer": {len(loose)}. The build opens '
+              "them in a new tab anyway; add both attributes to each in the page (docs/publishing.md, step 3):")
+        for u in loose[:10]:
+            print("  -", u)
+        if len(loose) > 10:
+            print(f"  - and {len(loose) - 10} more")
+    else:
+        print('External links: all open in a new tab (target="_blank" rel="noopener noreferrer").')
     print("Review before deploying:" if flags else "No privacy or portability flags.")
     for f in flags:
         print("  -", f)

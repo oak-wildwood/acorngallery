@@ -41,6 +41,11 @@ names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, 
   studio publishes with one tap and nobody reads the page again. Never stamp a
   page you haven't read, never `--accept` a scan flag the owner hasn't
   confirmed is meant to be public, and never weaken `privacy.py verify`.
+- **Visitor data stays in the visitor's browser.** An acorn has no backend,
+  shared storage, network calls, cookies or analytics (see "The browser-only
+  data rule" in `docs/publishing.md`). `tools/privacy.py` flags violations and
+  `tools/build.py` sends a Content-Security-Policy that blocks them. Never
+  loosen either one to make a page work; fix the page.
 - **No personal names in acorn names.** The name becomes a public subdomain.
 - **Never commit data a page saved** (localStorage exports, filled-in forms) or
   anything from `.wrangler/`.
@@ -76,6 +81,11 @@ repos without the secrets, and the same ask-first rule applies to both paths.
   (`npx wrangler@4.169.1 deployments list --name <name>` should say it does
   not exist).
 - Keep the wrangler version pinned in `gallery.json`, and use that version in docs.
+- Links from an acorn to another site open in a new tab: write them with
+  `target="_blank" rel="noopener noreferrer"` in every new or changed page
+  (`tools/add_acorn.py` lists the ones missing it). The build backs this up
+  with `gallery/external-links.html` for every acorn; keep that script in
+  the build, and don't remove the attributes from a page.
 - The home page's acorn list is generated from `site/` at build time. Never
   hand-edit a list into `gallery/index.html`; change `acorn.json` or the manifest.
 - The "Now showing" acorn is the owner's pick in `site/featured.json`, or the newest
