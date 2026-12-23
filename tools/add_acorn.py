@@ -19,8 +19,6 @@ import privacy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com",
-                 "cdn.jsdelivr.net", "unpkg.com"}
 
 HEAD = """<!doctype html>
 <html lang="en">
@@ -50,12 +48,6 @@ ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 def report(name, page):
     """Print what a human should look at before this goes on the web."""
     flags = privacy.scan_text(page)
-    hosts = set(re.findall(r'(?:src|href)="https://([^/"]+)', page))
-    for h in sorted(hosts):
-        kind = "loads" if re.search(rf'src="https://{re.escape(h)}', page) or \
-            re.search(rf'<link[^>]+href="https://{re.escape(h)}', page) else "links to"
-        if kind == "loads" and h not in ALLOWED_HOSTS:
-            flags.append(f"loads code or styles from an unusual host: {h}")
     if "window.claude" in page or "claude.use(" in page:
         flags.append("uses claude.ai runtime features, which will not work off claude.ai")
     keys = set(re.findall(r"""(?:KEY\s*=\s*|localStorage\.(?:get|set)Item\()['"]([^'"]+)""", page))

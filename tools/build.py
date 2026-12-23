@@ -26,6 +26,22 @@ SITE, JAR, SHARED = ROOT / "site", ROOT / "gallery", ROOT / "shared"
 MARK = ('<svg viewBox="-56 -62 112 170" aria-hidden="true"><path d="M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z" fill="var(--nut)"/>'
         '<path d="M-52 0A52 44 0 0 1 52 0Z" fill="var(--cap)"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="var(--cap)"/></svg>')
 
+# Sent with every acorn that gets its own Worker (not studio drafts), so the visitor's browser enforces the browser-only data rule
+# (docs/publishing.md) even if something slipped past tools/privacy.py: no
+# connections, form posts, frames, or code and images from other sites. Google Fonts is allowed.
+ACORN_CSP = "; ".join([
+    "default-src 'none'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
+    "manifest-src 'self'",
+    "connect-src 'none'",
+    "form-action 'none'",
+    "base-uri 'none'",
+])
+
 
 def config():
     c = json.loads((ROOT / "gallery.json").read_text())
@@ -131,6 +147,10 @@ def build_acorn(name, out, c):
     i = page.lower().rfind("</body>")  # the last one: a page may mention </body> in a comment
     page = page[:i] + bar + page[i:] if i >= 0 else page + bar
     (out / "index.html").write_text(page)
+    headers = (out / "_headers").read_text()
+    if not headers.startswith("/*\n"):
+        sys.exit("shared/_headers must start with the /* rule, which gets each acorn's Content-Security-Policy")
+    (out / "_headers").write_text(headers.replace("/*\n", f"/*\n  Content-Security-Policy: {ACORN_CSP}\n", 1))
     print(f"Built acorn {name} -> {out.relative_to(ROOT)}")
 
 

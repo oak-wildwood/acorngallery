@@ -29,6 +29,52 @@ asks for it to go public now. If `gallery.json` has no `"studio"`, there is no
 studio: use `--publish`. The privacy read (step 4) applies to drafts too,
 because the repo itself may be public.
 
+## The browser-only data rule
+
+Whatever a visitor types, checks or saves in an acorn stays in that visitor's
+own browser, private to them. An acorn has no backend, shared storage, network
+calls, cookies or analytics. Use `localStorage`, `sessionStorage` or
+`IndexedDB`, and offer a file download if people need to move their data.
+Google Fonts is the only outside host a page may load from. Copy any other
+library, image or font into the page or its folder.
+
+Two things enforce this, and neither needs an AI:
+
+- **The scan.** `python3 tools/privacy.py scan <name>` flags network calls,
+  forms that submit to a server, cookies, loads from and redirects to other
+  sites, dynamic code loads and chat app storage (such as `window.claude` and `window.storage`).
+  Stamping, pull request checks and the Publish workflow all refuse an acorn
+  with a flag nobody accepted.
+- **The browser.** `tools/build.py` adds a Content-Security-Policy header to
+  every published acorn, so the visitor's browser refuses these connections even
+  if the scan missed one. The studio's draft previews and a local
+  `http.server` don't send it, so a page that needs them can look fine there
+  and break once it's live.
+
+Use `--accept` for one of these flags only when it's a false alarm, such as the
+word appearing in the page's text. An app that really needs a server doesn't
+belong in the gallery.
+
+The browser doesn't stop a page from putting data into a link or redirect to
+another site, or from opening a WebRTC connection. The scan catches only the
+plain cases of these, so check for them by hand.
+
+**Checklist**, for a person with any browser:
+
+1. Run the scan. It should report no data flags.
+2. Serve the build (step 6), open the page, then open the browser's developer
+   tools on the **Network** tab and reload. Every request should go to
+   `localhost`, `fonts.googleapis.com` or `fonts.gstatic.com`.
+3. Use every feature: type, save, reset, export. No new request should appear.
+4. In the **Application** (or **Storage**) tab, saved data should be under
+   Local storage, Session storage or IndexedDB, and Cookies should be empty.
+5. Reload: the data is still there. Open the page in a private window: it
+   isn't.
+6. Search the source for `RTC`, which shouldn't be there. Then search for
+   `location` and `window.open`, and look at links the
+   page builds itself. None should carry what the visitor entered.
+7. Text about saving should be true, such as "Saved in this browser only".
+
 ## Where pages come from
 
 Pages usually start as an artifact or canvas in a chat with an AI assistant,
@@ -38,6 +84,9 @@ the next round of changes is worked on (see
 [Shipping a change](#shipping-a-change-to-an-existing-acorn)).
 
 ## Steps
+
+A person can do every step by hand; the commands need only Python 3, git and,
+for deploys, Node.js.
 
 1. **Find the source.** Use the HTML file on disk. If the page only exists in
    a chat, save it to a file first: copy it out of the chat, or, in Claude
@@ -96,6 +145,10 @@ the next round of changes is worked on (see
    Cloudflare Access. If nothing turns up, say what you checked. This step is
    never skipped, including for `--update`.
 
+   **Data check: what visitors enter stays with them.** Go through the
+   checklist in [The browser-only data rule](#the-browser-only-data-rule),
+   and fix the page if it fails. Do this for every new acorn and every update.
+
    **Stamp the check** once the owner has seen the result and every fix is in:
    `python3 tools/privacy.py stamp <name>`. It refuses while the pattern scan
    still flags something; for a flag the owner confirmed is meant to be public
@@ -108,7 +161,8 @@ the next round of changes is worked on (see
    it gets. Never stamp without doing the read.
 5. **Act on the other flags.** Features of a chat app's runtime (such as
    `window.claude` on claude.ai) won't work on the open web, so tell the owner
-   which part breaks.
+   which part breaks. Anything it saved through the chat app has to move to
+   the browser's own storage before the acorn can be stamped.
 6. **Look at it once** as it will go live: `./tools/deploy.sh <name> --build-only`
    builds the acorn and the home page into `dist/`. Serve `dist/<name>/`
    (`python3 -m http.server --directory dist/<name>`) and open it in a browser
@@ -188,6 +242,8 @@ claude.ai artifact so the owner can preview it). Don't ship anything yet.
 
 - Anyone with the link can open an acorn. Private content gets Cloudflare
   Access (set up by the owner in the dashboard) or stays unpublished.
+- An acorn keeps visitors' data in their own browser and sends it nowhere
+  ([the rule](#the-browser-only-data-rule)).
 - Never put data a page saved (localStorage) or secrets into the repo.
 - Deploying from your own computer needs `npx wrangler@<version> login`, which
   the owner runs once.
