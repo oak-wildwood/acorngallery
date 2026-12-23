@@ -257,6 +257,21 @@ Some details:
   `python3 -m http.server --directory dist/studio`.
 - Set `"studio"` in `gallery.json` to `""` to turn the studio off.
 
+### Choose the featured acorn
+
+The home page's **Now showing** spot holds the newest acorn unless you pick
+one. In the studio, choose an acorn under **Now showing on the home page**, add
+a last day if you want one, and press **Save**. As with Publish, that opens a
+filled-in GitHub issue ("Feature tip-calc until 2026-12-31"), and submitting it
+runs [`.github/workflows/feature.yml`](.github/workflows/feature.yml), which
+saves the choice in `site/featured.json` and deploys.
+
+The acorn stays featured through its last day, by the visitor's own calendar.
+The next day the newest acorn takes over, with no deploy needed. To go back
+sooner, save **The newest acorn (automatic)**. From a terminal, use
+`python3 tools/feature.py set tip-calc --until 2026-12-31` or
+`python3 tools/feature.py clear`, then commit.
+
 ## 🔒 Before you publish
 
 > [!IMPORTANT]
@@ -357,11 +372,12 @@ site/<name>/              CONTENT: one folder per acorn
   icon.svg                generated letter icon
   acorn.json              {"blurb", "gathered", "published", "checked"}; false = draft, studio only
   preview.jpg             screenshot of its first screen, the gallery's thumbnail
+site/featured.json        the home page's featured acorn and its last day (optional)
 gallery/                  PLATFORM: the home page template, the acorn bar and the studio
   index.html              the gallery; its name and list of published acorns are filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
-  studio.html             the private studio: drafts, previews and Publish buttons
+  studio.html             the private studio: drafts, previews, Publish buttons, the featured acorn
   studio-locked.html      the studio's placeholder until its password is set
   studio-worker.js        the studio's password check, in front of every file
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
@@ -369,6 +385,7 @@ tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
   privacy.py              the privacy stamp: scan, stamp and verify
   test_privacy.py         tests for the scan and the header that blocks outside connections
+  feature.py              picks the home page's featured acorn
   preview.py              screenshots an acorn's first screen with headless Chrome
   build.py                builds an acorn, the home page or the studio into dist/
   deploy.sh               publishes acorns, then refreshes the home page and the studio
@@ -415,8 +432,8 @@ flowchart LR
 | `compatibility_date` | Cloudflare Workers compatibility date for every Worker |
 
 Nothing in `gallery/` or `tools/` hard-codes these. The build fills
-`{{NAME}}`, `{{DOMAIN}}`, `{{REPO}}`, `{{HOME_URL}}`, `{{STUDIO_URL}}` and
-`{{ACORNS}}` into the templates.
+`{{NAME}}`, `{{DOMAIN}}`, `{{REPO}}`, `{{HOME_URL}}`, `{{STUDIO_URL}}`,
+`{{ACORNS}}` and `{{FEATURED}}` into the templates.
 
 ### Commands
 

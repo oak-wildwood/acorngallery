@@ -1,0 +1,96 @@
+# Set the acorn in the home page's "Now showing" spot. Runs when the owner submits
+# the ready-made issue that the studio's Save button opens ("Feature NAME until DATE"),
+# or from Actions > Feature acorn > Run workflow. It saves the choice in
+# site/featured.json on main and starts a deploy. The end date needs no run of its
+# own: the home page checks it in the visitor's browser.
+name: Feature acorn
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Acorn name (the folder in site/). Leave empty to show the newest acorn
+        type: string
+        default: ""
+      until:
+        description: Last day to feature it, as YYYY-MM-DD (optional)
+        type: string
+        default: ""
+
+permissions:
+  contents: write   # commit the choice to main
+  actions: write    # start the Deploy workflow
+  issues: write     # report back on the issue and close it
+
+concurrency:
+  group: feature-acorn
+  cancel-in-progress: false
+
+jobs:
+  feature:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.issue.title, 'Feature ') &&
+       contains(fromJSON('["OWNER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      TITLE: ${{ github.event.issue.title }}
+      INPUT_NAME: ${{ inputs.name }}
+      INPUT_UNTIL: ${{ inputs.until }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+      - name: Save the choice
+        id: save
+        env:
+          ACTOR: ${{ github.event.issue.user.login || github.actor }}
+        run: |
+          # Only people who can write to the repo may change the home page (a read-only collaborator can't).
+          perm="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission 2>/dev/null || echo none)"
+          if [[ "$perm" != "admin" && "$perm" != "maintain" && "$perm" != "write" ]]; then
+            echo "msg=Only people who can write to this repo can choose the featured acorn, so nothing changed." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          title="$TITLE"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            title="Feature ${INPUT_NAME:-the newest acorn}"
+            if [ -n "$INPUT_NAME" ] && [ -n "$INPUT_UNTIL" ]; then title="$title until $INPUT_UNTIL"; fi
+          fi
+          ok=true
+          out="$(python3 tools/feature.py title "$title" 2>&1)" || ok=false
+          echo "$out"
+          echo "msg=$(echo "$out" | tail -n 1)" >> "$GITHUB_OUTPUT"
+          [ "$ok" = true ]
+      - name: Commit it to main
+        run: |
+          git add -A site/featured.json 2>/dev/null || true  # no such path when it was never set
+          if git diff --cached --quiet; then
+            echo "Nothing to change; redeploying anyway."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git commit -m "feat: change the featured acorn"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Deploy
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+      - name: Report on the issue
+        if: always() && github.event_name == 'issues'
+        env:
+          OK: ${{ job.status == 'success' }}
+          MSG: ${{ (job.status == 'success' || steps.save.outcome == 'failure') && steps.save.outputs.msg || '' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEPLOYS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy.yml
+        run: |
+          if [ "$OK" = "true" ]; then
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "$MSG The home page updates when [the deploy]($DEPLOYS) finishes, usually within a couple of minutes."
+            gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+          else
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "${MSG:-Something went wrong.} See [the run]($RUN)."
+          fi

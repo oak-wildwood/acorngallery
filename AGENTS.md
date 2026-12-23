@@ -20,7 +20,7 @@ platform files; a platform change is ordinary development, previewed with
 `./tools/deploy.sh --home --build-only` and shipped with `./tools/deploy.sh --home`.
 Nothing in `gallery/` or `tools/` may hard-code the owner's subdomain, repo or
 names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, `{{REPO}}`,
-`{{HOME_URL}}`, `{{STUDIO_URL}}` and `{{ACORNS}}`).
+`{{HOME_URL}}`, `{{STUDIO_URL}}`, `{{ACORNS}}` and `{{FEATURED}}`).
 
 ## Hard rules
 
@@ -66,9 +66,10 @@ names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, 
 
 Merging to `main` deploys (`.github/workflows/deploy.yml`, when the repo has the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). So work on a branch
-and open a pull request; never push to `main` directly. The one exception is
-`.github/workflows/publish.yml`, which the owner triggers from the studio to
-flip an acorn's `published` flag on `main` and start a deploy. Pull requests only
+and open a pull request; never push to `main` directly. The two exceptions are
+workflows the owner triggers from the studio, which commit to `main` and start a
+deploy: `.github/workflows/publish.yml` flips an acorn's `published` flag, and
+`.github/workflows/feature.yml` saves the featured acorn in `site/featured.json`. Pull requests only
 build, print the privacy report and require a current privacy stamp for each
 changed acorn. `./tools/deploy.sh` still works locally for
 repos without the secrets, and the same ask-first rule applies to both paths.
@@ -82,6 +83,8 @@ repos without the secrets, and the same ask-first rule applies to both paths.
 - Keep the wrangler version pinned in `gallery.json`, and use that version in docs.
 - The home page's acorn list is generated from `site/` at build time. Never
   hand-edit a list into `gallery/index.html`; change `acorn.json` or the manifest.
+- The "Now showing" acorn is the owner's pick in `site/featured.json`, or the newest
+  acorn. Change it only when the owner asks, with `python3 tools/feature.py`.
 - Each acorn's content can be owned by whoever built it; change the publishing
   setup around a page without rewriting the page itself unless asked.
 
