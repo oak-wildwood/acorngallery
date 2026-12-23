@@ -25,7 +25,7 @@ SITE, JAR, SHARED = ROOT / "site", ROOT / "gallery", ROOT / "shared"
 MARK = ('<svg viewBox="-56 -62 112 170" aria-hidden="true"><path d="M-44 8C-44 60-14 92 0 104 14 92 44 60 44 8Z" fill="var(--nut)"/>'
         '<path d="M-52 0A52 44 0 0 1 52 0Z" fill="var(--cap)"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="var(--cap)"/></svg>')
 
-# Sent with every acorn, so the visitor's browser enforces the browser-only data rule
+# Sent with every acorn that gets its own Worker (not studio drafts), so the visitor's browser enforces the browser-only data rule
 # (docs/publishing.md) even if something slipped past tools/privacy.py: no
 # connections, form posts, frames, or code and images from other sites. Google Fonts is allowed.
 ACORN_CSP = "; ".join([

@@ -41,20 +41,22 @@ library, image or font into the page or its folder.
 Two things enforce this, and neither needs an AI:
 
 - **The scan.** `python3 tools/privacy.py scan <name>` flags network calls,
-  forms that submit to a server, cookies, loads from other sites, dynamic code
-  loads and chat app storage (such as `window.claude` and `window.storage`).
+  forms that submit to a server, cookies, loads from and redirects to other
+  sites, dynamic code loads and chat app storage (such as `window.claude` and `window.storage`).
   Stamping, pull request checks and the Publish workflow all refuse an acorn
   with a flag nobody accepted.
 - **The browser.** `tools/build.py` adds a Content-Security-Policy header to
-  every acorn, so the visitor's browser refuses these connections even if the
-  scan missed one. A page that needs them will break once it's live.
+  every published acorn, so the visitor's browser refuses these connections even
+  if the scan missed one. The studio's draft previews and a local
+  `http.server` don't send it, so a page that needs them can look fine there
+  and break once it's live.
 
 Use `--accept` for one of these flags only when it's a false alarm, such as the
 word appearing in the page's text. An app that really needs a server doesn't
 belong in the gallery.
 
-Neither one stops a page from putting data into a link or redirect to another
-site, so check that by hand. **Checklist**, for a person with any browser:
+The browser doesn't stop a page from putting data into a link or redirect to
+another site, and the scan catches only the plain cases, so check that by hand. **Checklist**, for a person with any browser:
 
 1. Run the scan. It should report no data flags.
 2. Serve the build (step 6), open the page, then open the browser's developer

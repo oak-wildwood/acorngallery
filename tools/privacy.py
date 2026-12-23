@@ -57,14 +57,18 @@ DATA_PATTERNS = [
     ("network call",
      r"\bfetch\s*\(|\b(?:window|self|globalThis)\s*\??\.\s*fetch\b|\bXMLHttpRequest\b|\bsendBeacon\b"
      r"|\bnew\s+(?:WebSocket|WebSocketStream|WebTransport|EventSource)\b|\b(?:webkit)?RTCPeerConnection\b"),
-    ("form that submits to a server", r"(?i)<form\b[^>]*\saction\s*=|\bformaction\s*="),
+    ("form that submits to a server", r"(?i)<form\b[^<>]*\saction\s*=|\bformaction\s*="),
     ("cookie", r"\bdocument\s*\.\s*cookie\b|\bcookieStore\b"),
     ("load from another site",
-     r"(?i)<(?:script|link|img|image|use|iframe|frame|source|video|audio|track|embed|object|input)\b[^>]*?"
+     r"(?i)<(?:script|link|img|image|use|iframe|frame|source|video|audio|track|embed|object|input)\b[^<>]*?"
      r"\s(?:src|srcset|href|xlink:href|data|poster)\s*=\s*[\"']?\s*" + OUTSIDE +
      r"|\burl\(\s*[\"']?" + OUTSIDE + r"|@import\s+[\"']" + OUTSIDE +
      r"|\.src(?:set)?\s*=\s*[\"'`]" + OUTSIDE +
      r"|\b(?:from|import)\s*[\"']" + OUTSIDE),
+    ("redirect to another site",
+     r"(?i)<meta\b[^<>]*\burl\s*=\s*[\"']?" + OUTSIDE +
+     r"|\blocation(?:\s*\.\s*href)?\s*=\s*[\"'`]" + OUTSIDE +
+     r"|\blocation\s*\.\s*(?:assign|replace)\s*\(\s*[\"'`]" + OUTSIDE),
     ("dynamic code load", r"\bimport\s*\(|\bimportScripts\s*\(|\bserviceWorker\s*\.\s*register\b"),
     ("message to another page", r"\b(?:parent|opener|top)\s*\??\.\s*postMessage\b"),
     # Storage and services that chat apps give their pages; some of it is shared between people.
@@ -190,7 +194,7 @@ def main():
         sys.exit("These --accept values don't match a current scan flag: " + "; ".join(unknown))
     left = [f for f in flags if f not in a.accept]
     if left:
-        sys.exit("Fix these first, or pass each one with --accept if it's meant to be public:\n"
+        sys.exit("Fix these first, or pass each one with --accept if it's meant to be public\n(or, for a data rule flag, if it's a false alarm):\n"
                  + "\n".join("  - " + f for f in left))
     meta = load(name)
     meta["checked"] = {"date": datetime.date.today().isoformat(), "sha256": fingerprint(name)}

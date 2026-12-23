@@ -275,7 +275,7 @@ before anything goes live.
 ### 🔍 Pattern report
 
 `tools/add_acorn.py` prints a report every time it builds a page. It lists
-email addresses and phone-like numbers, scripts loaded from unusual hosts,
+email addresses and phone-like numbers, code that sends data out of the browser,
 claude.ai-only features that won't work outside Claude, and storage that
 clashes with another acorn.
 
@@ -325,7 +325,7 @@ job in a branch protection rule for `main`.
 Data a page saves (checkmarks, hours and so on) stays in each visitor's own
 browser, and it doesn't carry over from the copy in your chat. Acorns have no
 backend, shared storage, network calls, cookies or analytics. The same scan
-flags pages that break this rule, and every acorn is served with a
+flags pages that break this rule, and every published acorn is served with a
 Content-Security-Policy that tells the browser to refuse outside connections
 (Google Fonts is the one exception). No AI is involved in either. The rule and
 a checklist you can do by hand are in
@@ -368,6 +368,7 @@ shared/                   copied into every Worker: _headers, robots.txt, 404.ht
 tools/
   add_acorn.py            artifact HTML -> site/<name>/, plus the pattern report
   privacy.py              the privacy stamp: scan, stamp and verify
+  test_privacy.py         tests for the scan and the header that blocks outside connections
   preview.py              screenshots an acorn's first screen with headless Chrome
   build.py                builds an acorn, the home page or the studio into dist/
   deploy.sh               publishes acorns, then refreshes the home page and the studio
