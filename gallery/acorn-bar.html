@@ -1,8 +1,10 @@
-<!-- acorn-bar: floating "back to the gallery" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}} and the gallery name. Self-contained, no external hosts.
-     It starts as a small acorn button in a corner; tapping it opens the pill with the link home. -->
+<!-- acorn-bar: floating "back to the gallery" toolbar. tools/build.py adds it to every acorn and fills in {{HOME_URL}}, {{REPO}} and the gallery name. Self-contained, no external hosts.
+     It starts as a small acorn button in a corner, with a "Make this your own" link to the README's
+     setup section tucked beside it; tapping the acorn opens the pill with the link home. -->
 <script>
 (() => {
   const HOME = '{{HOME_URL}}';
+  const OWN = '{{REPO}}#-start-your-own-gallery';  /* the README's "Start your own gallery" section */
   const NAME = {{NAME_JS}};      /* gallery.json "name", already HTML-escaped by the build */
   const HIDE_DAYS = 7;            /* how long a close is remembered on this acorn */
   const KEY = 'acornjar.bar';     /* localStorage key; each acorn is its own origin, so this is per acorn */
@@ -46,12 +48,19 @@
     @keyframes ring{0%{box-shadow:0 0 0 0 rgba(217,164,65,.55)}80%,100%{box-shadow:0 0 0 14px rgba(217,164,65,0)}}
     @keyframes bob{0%,100%{transform:none}15%{transform:scale(1.12) rotate(-8deg)}30%{transform:scale(1)}}
 
+    /* Collapsed: the "Make this your own" tab, tucked behind the acorn on the side facing the page */
+    .fab{z-index:1}
+    a.own{position:absolute;top:6px;gap:0;font-size:13px;font-weight:600}
+    .wrap.right a.own{right:24px;padding:0 32px 0 14px;transform-origin:right center}
+    .wrap.left a.own{left:24px;padding:0 14px 0 32px;transform-origin:left center}
+    a.own:hover{background:#3a2d20}
+
     /* Expanded: the pill */
     .bar{position:absolute;top:2px;display:flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:999px;touch-action:none}
     .wrap.right .bar{right:2px;transform-origin:right center}
     .wrap.left .bar{left:2px;transform-origin:left center}
     .wrap.left .min{order:-1}  /* collapse sits where the acorn was, so a double tap never hides it */
-    .wrap.open .fab,.wrap:not(.open) .bar{opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden;
+    .wrap.open .fab,.wrap.open .own,.wrap:not(.open) .bar{opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden;
       transition:opacity .15s,transform .2s,visibility 0s .2s}
     .grip{display:grid;place-items:center;width:28px;height:36px;border-radius:999px;cursor:grab;color:#a89c8a;background:none;border:0;padding:0}
     .grip svg{width:10px;height:16px}
@@ -73,6 +82,7 @@
   </style>
   <div class="wrap right">
     <button class="fab shadow" type="button" aria-expanded="false" aria-label="${NAME}" title="${NAME}">${ACORN}</button>
+    <a class="own shadow" href="${OWN}" target="_blank" rel="noopener noreferrer">Make this your own</a>
     <div class="bar shadow" role="region" aria-label="${NAME}">
       <button class="grip" type="button" aria-label="Move toolbar (arrow keys)" title="Drag to move">
         <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>
@@ -88,7 +98,7 @@
   </div>`;
 
   const wrap = root.querySelector('.wrap'), fab = root.querySelector('.fab'), bar = root.querySelector('.bar');
-  const grip = root.querySelector('.grip'), link = root.querySelector('a');
+  const grip = root.querySelector('.grip'), link = root.querySelector('.bar a'), own = root.querySelector('.own');
   const M = 14, S = 48;  /* margin from the viewport edge; size of the collapsed acorn */
 
   /* Position is the acorn's centre in viewport fractions, so it survives resizes and rotation.
@@ -146,7 +156,7 @@
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
-  link.addEventListener('dragstart', e => e.preventDefault());
+  for (const a of [link, own]) a.addEventListener('dragstart', e => e.preventDefault());
 
   fab.addEventListener('click', e => { if (!suppressClick) setOpen(true, true); });
   root.querySelector('.min').addEventListener('click', () => setOpen(false, true));

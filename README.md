@@ -458,8 +458,11 @@ npx wrangler@4.169.1 login                  # once, for deploying from your own 
 ### The acorn bar
 
 Every acorn gets a small acorn button in the bottom-right corner that pulses
-for a few seconds when the page opens. Tapping it opens a pill that links back
-to the gallery; Escape, the collapse button or a tap elsewhere folds it back.
+for a few seconds when the page opens. Beside it, a **Make this your own** link
+opens [Start your own gallery](#-start-your-own-gallery) in your `repo`'s README,
+in a new tab. (If you rename that heading, update the link in
+`gallery/acorn-bar.html`; if your repo is private, visitors can't open it.)
+Tapping the acorn opens a pill that links back to the gallery; Escape, the collapse button or a tap elsewhere folds it back.
 Visitors can drag it anywhere or hide it for a week, and it hides itself
 inside the home page's side panel. It's added at build time, so pages in
 `site/` stay exactly as saved.
