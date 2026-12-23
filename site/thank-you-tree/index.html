@@ -126,7 +126,7 @@ input::placeholder{color:#7d6165;opacity:1}
 .err{color:#a01020;font-weight:700;margin-top:6px}
 .wide{width:100%}
 .links{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;margin-top:14px}
-.links button,.links a{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.links button{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .paper{background:#fff repeating-linear-gradient(0deg,transparent 0 37px,#a9cfe6 37px 39px);border:2px solid #dccbb8;border-radius:8px;padding:0 18px 39px;font-size:20px;line-height:39px;overflow-wrap:anywhere;margin:4px 0 18px}
 .when{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 #toast{position:fixed;left:16px;bottom:18px;max-width:calc(100vw - 100px);background:var(--ink);color:var(--snow);border-radius:14px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:12px;z-index:5}
@@ -231,7 +231,7 @@ input::placeholder{color:#7d6165;opacity:1}
     <p class="block" id="bellmsg"></p>
     <p class="block"><b>Grown-ups:</b> this page can't buzz your phone when it's closed. Add it to a calendar and the calendar will.</p>
     <button class="go wide" type="button" id="ics">Add to calendar</button>
-    <div class="links"><a id="gcal" target="_blank" rel="noopener noreferrer">Use Google Calendar</a><button type="button" data-close>Done</button></div>
+    <div class="links"><button type="button" data-close>Done</button></div>
   </div>
 </div></dialog>
 
@@ -600,8 +600,6 @@ $('bellform').onsubmit = e => {
   data.bell = d.getTime(); change();
   $('belltitle').textContent = 'Reminder set!';
   $('bellmsg').textContent = `The reindeer will remind you here on ${dayName(d)}.`;
-  const [a, b] = stamps();
-  $('gcal').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: 'Write thank-you notes', dates: `${a}/${b}`});
   $('bellform').hidden = true; $('bellset').hidden = false; $('ics').focus();
 };
 $('belloff').onclick = () => { data.bell = null; $('bellbox').close(); change(); };
