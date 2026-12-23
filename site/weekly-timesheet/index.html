@@ -57,6 +57,11 @@ select{display:block;width:100%;height:44px;font:500 16px Barlow,system-ui,sans-
 /* middle columns form a centred group; day and hours stay at the edges */
 @media(min-width:701px){.row .rep{display:flex;flex-direction:column-reverse;align-items:center;line-height:16px;white-space:nowrap;align-self:center;gap:6px}.row .rep input{margin:0}.row{grid-template-columns:86px minmax(16px,1fr) 56px minmax(10px,40px) 92px minmax(8px,20px) 92px minmax(10px,40px) 60px minmax(10px,40px) 66px minmax(16px,1fr) 52px}.row>:nth-child(2){grid-column:3}.row>:nth-child(3){grid-column:5}.row>:nth-child(4){grid-column:7}.row>:nth-child(5){grid-column:9}.row>:nth-child(6){grid-column:11}.row>:nth-child(7){grid-column:13}.row>*{grid-row:1}.row .extras{justify-content:center}.row .rep{flex-direction:column-reverse;justify-content:center;align-self:center;gap:6px;min-height:0;font-size:13px;line-height:16px;text-align:center}.row:not(.inline) .extras{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding-top:8px}.row:not(.inline) .rep{flex-direction:row-reverse;font-size:15px;min-height:44px;align-self:end}}
 @media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr)) 78px;gap:6px 8px;padding:12px 14px}.day{grid-column:1/3;grid-row:1}.full{grid-column:2;grid-row:1;align-self:center;justify-self:end}.day span{display:inline;margin-left:6px}.hrs{grid-column:3;grid-row:1}.extras{grid-column:1/-1}.row.inline .extras{grid-column:2/4}#panel{padding-inline:14px}.top,.foot{padding-inline:14px}.wk{padding-inline:14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 72px}}
+@media(min-width:880px){.row.pair{grid-template-columns:86px minmax(12px,1fr) 56px minmax(10px,28px) 92px minmax(8px,16px) 92px minmax(10px,28px) 60px minmax(10px,28px) auto minmax(12px,1fr) 52px}.row.pair:not(.inline) .extras{grid-column:11;grid-row:1;padding-top:0;flex-wrap:nowrap;gap:14px}.row.pair .note{flex:0 0 150px}.row.pair:not(.inline) .rep{flex-direction:column-reverse;min-width:66px;min-height:0;align-self:center;font-size:13px;gap:6px}}
+@media(max-width:700px){.row.pair .extras{flex-wrap:nowrap;align-items:center}.row.pair .note{flex:1 1 0}}
+.grip{flex:none;border:0;padding:0;width:32px;min-width:32px;font-size:22px;color:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.field.drag{background:var(--today);border-radius:8px}.field.drag .grip{cursor:grabbing}
+.field label{flex-basis:110px}@media(max-width:480px){.field .remove{margin-left:44px}}
 </style></head><body><main>
 <header><h1>Weekly timesheet</h1><nav><button id="prev" aria-label="Previous week">←</button><button id="this">This week</button><button id="next" aria-label="Next week">→</button><button id="gear" aria-expanded="false" aria-controls="panel">Settings</button></nav></header>
 <div class="card" id="panel" hidden>
@@ -94,9 +99,9 @@ const say=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err'
 
 function openWeek(w){
   week=w;const now=today();
-  const inline=fields.length===1&&fields[0].type==='checkbox';
+  const inline=fields.length===1&&fields[0].type==='checkbox',pair=fields.length===2&&fields.filter(f=>f.type==='text').length<2;
   const extras=(k,n)=>fields.map(f=>`<label class="${f.type==='checkbox'?'rep':'note'}">${esc(f.label)}<input type="${f.type}"${f.type==='text'?' maxlength="120"':''} id="${f.id}-${k}" data-x="${f.id}" aria-label="${n} ${esc(f.label)}"></label>`).join('');
-  $('rows').innerHTML=Array.from({length:7},(_,i)=>{const k=add(w,i),n=fmt(k,{weekday:'long'});return`<div class="row${k===now?' now':''}${inline?' inline':''}" data-k="${k}"><div class="day">${n}<span>${fmt(k,{month:'short',day:'numeric'})}</span></div>
+  $('rows').innerHTML=Array.from({length:7},(_,i)=>{const k=add(w,i),n=fmt(k,{weekday:'long'});return`<div class="row${k===now?' now':''}${inline?' inline':''}${pair?' pair':''}" data-k="${k}"><div class="day">${n}<span>${fmt(k,{month:'short',day:'numeric'})}</span></div>
 <button class="full" id="full-${k}"></button><label>Start<input type="time" id="start-${k}" data-f="start" aria-label="${n} start"></label><label>End<input type="time" id="end-${k}" data-f="end" aria-label="${n} end"></label>
 <label>Break, min<input type="number" inputmode="numeric" min="0" max="720" step="1" placeholder="0" id="break-${k}" data-f="break" aria-label="${n} break in minutes"></label><div class="extras">${extras(k,n)}</div><div class="hrs"></div></div>`}).join('');
   paint();
@@ -174,7 +179,7 @@ function loadFull(r){
 // extra fields: saved as you change them. Removing one hides it; what was entered stays in storage.
 const fieldMsg=(t,bad)=>{$('fieldmsg').textContent=t;$('fieldmsg').classList.toggle('err',!!bad)};
 function listFields(){
-  $('fieldlist').innerHTML=fields.map((f,i)=>`<div class="field" data-i="${i}"><label>Label<input type="text" data-p="label" maxlength="24" value="${esc(f.label)}"></label><label>Type<select data-p="type"><option value="checkbox">Checkbox</option><option value="text"${f.type==='text'?' selected':''}>Text note</option></select></label><button type="button" aria-label="Remove ${esc(f.label)}">Remove</button></div>`).join('');
+  $('fieldlist').innerHTML=fields.map((f,i)=>`<div class="field" data-i="${i}"><button type="button" class="grip" aria-label="Reorder ${esc(f.label)}. Drag, or use the up and down arrow keys." title="Drag to reorder">⠿</button><label>Label<input type="text" data-p="label" maxlength="24" value="${esc(f.label)}"></label><label>Type<select data-p="type"><option value="checkbox">Checkbox</option><option value="text"${f.type==='text'?' selected':''}>Text note</option></select></label><button type="button" class="remove" aria-label="Remove ${esc(f.label)}">Remove</button></div>`).join('');
   $('addfield').disabled=fields.length>=MAXFIELDS;
 }
 function setFields(next){
@@ -191,8 +196,29 @@ $('fieldlist').onchange=e=>{
   setFields(fields.map((f,j)=>j===i?{...f,[p]:v}:f));
 };
 $('fieldlist').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('.remove');if(!b)return;
   const i=+b.closest('.field').dataset.i;setFields(fields.filter((_,j)=>j!==i));listFields();
+};
+// reorder: drag a handle (mouse or touch), or focus it and press the arrow keys
+const moveField=(from,to)=>{if(to<0||to>=fields.length||to===from)return;const a=[...fields];a.splice(to,0,...a.splice(from,1));setFields(a);listFields();$('fieldlist').children[to].querySelector('.grip').focus()};
+$('fieldlist').onkeydown=e=>{
+  if(!e.target.matches('.grip')||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+  e.preventDefault();const i=+e.target.closest('.field').dataset.i;moveField(i,i+(e.key==='ArrowUp'?-1:1));
+};
+$('fieldlist').onpointerdown=e=>{
+  const grip=e.target.closest('.grip');if(!grip||e.button)return;
+  e.preventDefault();
+  const list=$('fieldlist'),row=grip.closest('.field'),from=+row.dataset.i;row.classList.add('drag');
+  const move=ev=>{                                            // move the other rows around the dragged one
+    let prev,next;
+    while((prev=row.previousElementSibling)&&ev.clientY<prev.getBoundingClientRect().top+prev.offsetHeight/2)list.insertBefore(prev,row.nextElementSibling);
+    while((next=row.nextElementSibling)&&ev.clientY>next.getBoundingClientRect().top+next.offsetHeight/2)list.insertBefore(next,row);
+  };
+  const end=()=>{
+    removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    row.classList.remove('drag');const to=[...list.children].indexOf(row);if(to!==from)moveField(from,to);
+  };
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
 };
 $('addfield').onclick=()=>{setFields([...fields,{id:'x'+Date.now(),label:'Note',type:'text'}]);listFields();$('fieldlist').lastElementChild.querySelector('input').select()};
 for(const t of ['full','fields'])$('tab-'+t).onclick=()=>{
