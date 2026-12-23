@@ -62,6 +62,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .facts dd{margin:0}
 @media (max-width:700px){ .hero{grid-template-columns:1fr} .facts{justify-content:start} }
 
+/* now showing: which acorn leads the home page */
+.now{display:grid;grid-template-columns:96px 1fr;gap:14px 18px;align-items:center;padding-block:24px;border-bottom:1.5px solid var(--line)}
+.now h2{margin:0 0 4px;color:var(--muted);font-weight:400}
+.now .title{display:block;font-family:var(--display);font-weight:800;font-stretch:80%;font-size:1.4rem;line-height:1.05;letter-spacing:-.015em}
+.now p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.now form{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.now label{display:grid;gap:4px;color:var(--muted)}
+.now label.pick{flex:1 1 220px}
+.now select,.now input{font:1rem/1.3 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);background:var(--panel);border:1.5px solid var(--ink);border-radius:8px;padding:8px 10px;width:100%;height:44px}
+.now .btn{height:44px}
+.now [hidden]{display:none}
+
 /* tabs */
 .tabs{display:flex;gap:4px;margin:28px 0 0;border-bottom:1.5px solid var(--line)}
 .tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 14px 12px;font-family:var(--display);font-weight:700;font-stretch:85%;font-size:1.3rem;letter-spacing:-.01em;color:var(--muted);display:flex;align-items:center;gap:8px}
@@ -129,6 +141,20 @@ footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:n
     </dl>
   </div>
 
+  <section class="now" id="now" aria-labelledby="h-now" hidden>
+    <div id="now-thumb"></div>
+    <div>
+      <h2 class="mono" id="h-now">Now showing on the home page</h2>
+      <strong class="title" id="now-title"></strong>
+      <p id="now-why"></p>
+    </div>
+    <form id="now-form">
+      <label class="mono pick">Feature <select id="now-pick"></select></label>
+      <label class="mono" id="until-label">Last day (optional) <input type="date" id="now-until"></label>
+      <button class="btn solid" type="submit">Save…</button>
+    </form>
+  </section>
+
   <div class="tabs" role="tablist" aria-label="Acorns">
     <button class="tab" role="tab" id="tab-drafts" aria-controls="drafts" aria-selected="true">Drafts <span class="n" id="n-drafts"></span></button>
     <button class="tab" role="tab" id="tab-published" aria-controls="published" aria-selected="false" tabindex="-1">Published <span class="n" id="n-published"></span></button>
@@ -138,6 +164,7 @@ footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:n
 
   <footer class="mono">
     <p><b>Publish</b> opens a ready-made GitHub issue. Submitting it marks the acorn published, gives it its own address and hangs it in the gallery; the issue then shows the link and closes itself.</p>
+    <p><b>Save</b> works the same way for the featured acorn. It stays featured through its last day, then the newest acorn takes over by itself. With no last day, it stays until you change it.</p>
     <p>Drafts here share one address, so anything a draft saves in your browser while you preview is shared with the other drafts.</p>
   </footer>
 </div>
@@ -145,6 +172,7 @@ footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:n
 {
 // Filled in by tools/build.py from site/. Don't edit by hand.
 const ACORNS = {{ACORNS}};
+const FEATURED = {{FEATURED}};  // site/featured.json, or null for the newest acorn
 const REPO = '{{REPO}}';
 /* The gallery's poster inks and acorn shapes (gallery/index.html), drawn small as a fallback thumbnail */
 const PAL = [
@@ -200,7 +228,43 @@ $('drafts').innerHTML = drafts.length ? `<ul class="list">${drafts.map(draftCard
 $('published').innerHTML = pub.length ? `<ul class="list">${pub.map(liveCard).join('')}</ul>`
   : empty('Nothing published yet', 'Works you publish from the Drafts tab show up here.');
 
-/* Tabs: click or arrow keys; the choice stays in the address (#published) */
+/* Now showing: the same choice the home page makes (gallery/index.html), and a form to change it.
+   Saving opens a ready-made issue that .github/workflows/feature.yml acts on. */
+if (pub.length) {
+  const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join('-');  // YYYY-MM-DD, in the owner's time zone
+  const chosen = FEATURED && pub.find(a => a.name === FEATURED.name);
+  const active = chosen && (!FEATURED.until || today <= FEATURED.until);
+  const latest = [...pub].sort((x, y) => newest(y, x)).pop();
+  const shown = active ? chosen : latest;
+  $('now-thumb').innerHTML = thumb(shown, live(shown));
+  $('now-title').textContent = shown.title;
+  $('now-why').textContent = active
+    ? (FEATURED.until ? `Featured through ${fmt(FEATURED.until)}, then the newest acorn takes over.` : 'Featured until you change it.')
+    : 'The newest acorn.' + (chosen ? ` ${chosen.title} was featured through ${fmt(FEATURED.until)}.` : '');
+  const sel = $('now-pick'), until = $('now-until');
+  sel.innerHTML = '<option value="">The newest acorn (automatic)</option>'
+    + pub.map(a => `<option value="${esc(a.name)}">${esc(a.title)}</option>`).join('');
+  sel.value = active ? chosen.name : '';
+  until.min = today;
+  until.value = active ? FEATURED.until : '';
+  const sync = () => { $('until-label').hidden = until.disabled = !sel.value; };
+  sel.addEventListener('change', () => { until.value = ''; sync(); });  // a new pick starts with no end date
+  sync();
+  $('now-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const a = pub.find(x => x.name === sel.value), day = a && until.value;
+    open(REPO + '/issues/new?' + new URLSearchParams({
+      title: a ? `Feature ${a.name}${day ? ' until ' + day : ''}` : 'Feature the newest acorn',
+      body: (a ? `Submitting this issue features the **${a.title}** acorn on the gallery's home page${day ? ` through ${fmt(day)}. After that, the newest acorn takes over.` : ' until you change it.'}`
+               : 'Submitting this issue puts the newest acorn back in the "Now showing" spot on the gallery\'s home page.')
+        + "\n\nOnly the repo's owner or collaborators can do this. The issue closes itself when it's done."
+    }), '_blank', 'noopener');
+  });
+  $('now').hidden = false;
+}
+
+/* Tabs: click or arrow keys; the choice stays in the address. The hash isn't
+   the panel's id, or the browser would scroll past the controls above on load. */
 const tabs = [$('tab-drafts'), $('tab-published')];
 function select(tab, focus) {
   for (const t of tabs) {
@@ -210,7 +274,7 @@ function select(tab, focus) {
     $(t.getAttribute('aria-controls')).hidden = !on;
   }
   if (focus) tab.focus();
-  try { history.replaceState(null, '', tab === tabs[1] ? '#published' : location.pathname); } catch (e) {}
+  try { history.replaceState(null, '', tab === tabs[1] ? '#show-published' : location.pathname); } catch (e) {}
 }
 tabs.forEach((t, i) => {
   t.addEventListener('click', () => select(t));
@@ -218,7 +282,7 @@ tabs.forEach((t, i) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i + 1) % 2], true); }
   });
 });
-if (location.hash === '#published' || (!drafts.length && pub.length && location.hash !== '#drafts')) select(tabs[1]);
+if (['#show-published', '#published'].includes(location.hash) || (!drafts.length && pub.length && location.hash !== '#drafts')) select(tabs[1]);
 }
 </script>
 </body>
