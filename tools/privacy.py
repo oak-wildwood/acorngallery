@@ -6,8 +6,11 @@
   python3 tools/privacy.py verify NAME [NAME ...] [--public]
                                                      # exit 1 unless stamped and unchanged
 
-The check has two halves. The pattern scan below catches the obvious things
-(emails, phone numbers, local paths, key-shaped strings). The other half is a
+The check has two halves. The pattern scan below catches the obvious things:
+personal details (emails, phone numbers, local paths, key-shaped strings), and
+code that breaks the browser-only data rule (network calls, cookies, code or
+images from other sites, a chat app's shared storage). What a visitor types
+must stay in that visitor's own browser. The other half is a
 careful read of the whole page for anything personal, done by whoever adds
 the acorn (see step 4 of docs/publishing.md). Only after
 that read, and after fixing what it found, does `stamp` record the check in
@@ -44,6 +47,30 @@ PATTERNS = [
      r"""(?i)(?:api[_-]?key|secret|token|passw(?:or)?d)\w*["']?\s*[:=]\s*["'][^"'\s]{8,}["']"""),
 ]
 
+# The browser-only data rule: an acorn keeps what a visitor enters in that visitor's own
+# browser (localStorage and the like) and sends it nowhere. These catch the usual ways to
+# break it. Deliberately hidden code can get past patterns, so tools/build.py also sends a
+# Content-Security-Policy that makes the browser refuse the connections.
+# Google Fonts is the one outside host allowed: it serves styles and fonts, never code.
+OUTSIDE = r"(?:https?:)?//(?!fonts\.(?:googleapis|gstatic)\.com\b(?![.@:]))[\w.-]+"
+DATA_PATTERNS = [
+    ("network call",
+     r"\bfetch\s*\(|\b(?:window|self|globalThis)\s*\??\.\s*fetch\b|\bXMLHttpRequest\b|\bsendBeacon\b"
+     r"|\bnew\s+(?:WebSocket|WebSocketStream|WebTransport|EventSource)\b|\b(?:webkit)?RTCPeerConnection\b"),
+    ("form that submits to a server", r"(?i)<form\b[^>]*\saction\s*=|\bformaction\s*="),
+    ("cookie", r"\bdocument\s*\.\s*cookie\b|\bcookieStore\b"),
+    ("load from another site",
+     r"(?i)<(?:script|link|img|image|use|iframe|frame|source|video|audio|track|embed|object|input)\b[^>]*?"
+     r"\s(?:src|srcset|href|xlink:href|data|poster)\s*=\s*[\"']?\s*" + OUTSIDE +
+     r"|\burl\(\s*[\"']?" + OUTSIDE + r"|@import\s+[\"']" + OUTSIDE +
+     r"|\.src(?:set)?\s*=\s*[\"'`]" + OUTSIDE +
+     r"|\b(?:from|import)\s*[\"']" + OUTSIDE),
+    ("dynamic code load", r"\bimport\s*\(|\bimportScripts\s*\(|\bserviceWorker\s*\.\s*register\b"),
+    ("message to another page", r"\b(?:parent|opener|top)\s*\??\.\s*postMessage\b"),
+    # Storage and services that chat apps give their pages; some of it is shared between people.
+    ("chat app storage or service call", r"\bwindow\s*\??\.\s*storage\b|\bclaude\s*\??\.\s*(?!(?:hot|ai|com)\b)[A-Za-z]\w*"),
+]
+
 
 def files(name):
     """The files git would commit for site/NAME/ (tracked or new, not ignored), minus acorn.json."""
@@ -78,8 +105,8 @@ def fingerprint(name):
 
 def scan_text(text, where=""):
     flags = []
-    for label, rx in PATTERNS:
-        for m in sorted(set(re.findall(rx, text))):
+    for label, rx in PATTERNS + DATA_PATTERNS:
+        for m in sorted({" ".join(m.split()) for m in re.findall(rx, text)}):
             flags.append(f"{label}: {m}" + (f" ({where})" if where else ""))
     return flags
 

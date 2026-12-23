@@ -41,6 +41,11 @@ names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, 
   studio publishes with one tap and nobody reads the page again. Never stamp a
   page you haven't read, never `--accept` a scan flag the owner hasn't
   confirmed is meant to be public, and never weaken `privacy.py verify`.
+- **Visitor data stays in the visitor's browser.** An acorn has no backend,
+  shared storage, network calls, cookies or analytics (see "The browser-only
+  data rule" in `docs/publishing.md`). `tools/privacy.py` flags violations and
+  `tools/build.py` sends a Content-Security-Policy that blocks them. Never
+  loosen either one to make a page work; fix the page.
 - **No personal names in acorn names.** The name becomes a public subdomain.
 - **Never commit data a page saved** (localStorage exports, filled-in forms) or
   anything from `.wrangler/`.

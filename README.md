@@ -320,8 +320,16 @@ The stamp proves the check ran on these exact files; it can't judge a page on
 its own. To make the pull request check a real gate, require the **check**
 job in a branch protection rule for `main`.
 
-Data a page saves (checkmarks and so on) stays in each visitor's own browser.
-It doesn't carry over from the copy in your chat.
+### 🏠 Visitor data stays in the browser
+
+Data a page saves (checkmarks, hours and so on) stays in each visitor's own
+browser, and it doesn't carry over from the copy in your chat. Acorns have no
+backend, shared storage, network calls, cookies or analytics. The same scan
+flags pages that break this rule, and every acorn is served with a
+Content-Security-Policy that tells the browser to refuse outside connections
+(Google Fonts is the one exception). No AI is involved in either. The rule and
+a checklist you can do by hand are in
+[docs/publishing.md](docs/publishing.md#the-browser-only-data-rule).
 
 ---
 
@@ -373,7 +381,7 @@ AGENTS.md                 rules for any AI coding agent in this repo
 ```mermaid
 flowchart LR
   A["HTML page<br/>(one file)"] --> B["add_acorn.py<br/>wrap + manifest + icon"]
-  B --> C{"Privacy checks<br/>pattern report + AI read"}
+  B --> C{"Privacy checks<br/>pattern scan + full read"}
   C -->|clean| D["privacy.py stamp<br/>+ pull request"]
   D --> E["merge to main<br/>draft in the studio"]
   E --> F["Publish<br/>own Worker + home page"]
