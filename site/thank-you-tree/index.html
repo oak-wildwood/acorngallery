@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Thank-You Tree</title>
-<meta name="claude:search" content="A Christmas gift log for kids. Add each present and who gave it, and it lands under a tree in its own wrapping paper. Writing a thank-you note lights a bulb, with help on what to say, and a reindeer at the window reminds you who is left. Red wallpaper, a big green tree and a snowy window. Also: gift tracker, present list, thank-you note reminder.">
+<meta name="claude:search" content="A Christmas gift log for kids. Add each present and who gave it, and it lands under a tree in its own wrapping paper. Writing a thank-you note lights a bulb, with help on what to say, and a reindeer at the window reminds you who is left. Presents can have a photo, or stay wrapped until they are opened. Red wallpaper, a big green tree and a snowy window. Also: gift tracker, present list, thank-you note reminder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#b01f2e">
@@ -85,6 +85,11 @@ h2{font-size:34px}
 #empty{border:4px dashed #8a4d17;border-radius:20px;padding:30px 20px;text-align:center;font-size:19px}
 footer{margin-top:34px;font-size:15px;max-width:40em}
 
+.pic{position:relative;width:100%;max-width:150px}
+.snap{position:absolute;left:0;bottom:4px;width:62%;aspect-ratio:1;padding:5px 5px 14px;background:#fff;border-radius:4px;box-shadow:0 3px 8px #3b0e1466;transform:rotate(-7deg)}
+.snap img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
+#tip{background:var(--snow);border-radius:14px;padding:14px 18px;margin-top:28px;max-width:44em;font-size:16px}
+
 /* Cards that pop up */
 dialog{border:0;border-radius:22px;padding:0;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--snow);color:var(--ink);overflow:auto}
 dialog::backdrop{background:#3b0e14b8}
@@ -101,6 +106,8 @@ fieldset{border:0;margin:0;padding:0}
 .block{margin-bottom:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .chip{min-height:44px;padding:4px 15px;border:2px solid var(--pine);border-radius:22px;background:#fff;color:var(--pine)}
+input::placeholder{color:#7d6165;opacity:1}
+.chip.other{border-style:dashed;font-weight:700}
 .chip[aria-pressed=true]{background:var(--pine);color:#fff}
 .papers{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:9px}
 .papers label{position:relative;display:block;aspect-ratio:1}
@@ -108,6 +115,14 @@ fieldset{border:0;margin:0;padding:0}
 .papers svg{display:block;width:100%;height:100%;border-radius:12px}
 .papers input:checked+svg{outline:4px solid var(--ink);outline-offset:2px}
 .papers input:focus-visible+svg{outline:4px dashed var(--red);outline-offset:3px}
+.photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.photo label{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:4px 18px;border:3px dashed var(--pine);border-radius:12px;background:#fff;color:var(--pine);cursor:pointer}
+.photo label:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.photo input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+.photo img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:3px solid var(--ink)}
+.photo button{min-height:44px;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:4px}
+#notepic{display:block;max-width:100%;max-height:230px;margin:0 auto 14px;border-radius:12px}
+#whathint{font-size:16px;margin-top:6px}
 .err{color:#a01020;font-weight:700;margin-top:6px}
 .wide{width:100%}
 .links{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;margin-top:14px}
@@ -161,25 +176,32 @@ fieldset{border:0;margin:0;padding:0}
 <section class="floor">
   <div class="rug"></div><div class="pile" id="pile" aria-hidden="true"></div>
   <div class="count"><h2>Under the tree</h2><p id="tally"></p></div>
-  <p id="empty">No presents yet. When you open one, add it here so you remember who gave it to you.</p>
+  <p id="empty">No presents yet. Add one so you remember who gave it to you. It can still be wrapped!</p>
   <ul id="gifts"></ul>
-  <footer id="foot">Your list stays on this device. Nobody online can see it.</footer>
+  <p id="tip" hidden></p>
+  <footer id="foot"></footer>
 </section>
 </main>
 
 <dialog id="giftbox" aria-labelledby="gifttitle"><form id="giftform" novalidate autocomplete="off">
   <div class="top"><h2 id="gifttitle"></h2><button class="x" type="button" data-close aria-label="Close"></button></div>
   <div class="block"><label class="f" for="from">Who gave it to you?</label>
-    <input id="from" maxlength="60" autocapitalize="words" enterkeyhint="next"><div class="chips" id="people"></div></div>
+    <input id="from" maxlength="60" placeholder="Type any name" autocapitalize="words" enterkeyhint="next"><div class="chips" id="people"></div></div>
   <div class="block"><label class="f" for="what">What is it?</label>
-    <input id="what" maxlength="90" autocapitalize="none" enterkeyhint="done"></div>
+    <input id="what" maxlength="90" autocapitalize="none" enterkeyhint="done" aria-describedby="whathint">
+    <p id="whathint">Still wrapped? Leave this blank and fill it in when you open it.</p></div>
+  <div class="block photo"><img id="shot" alt="Your photo of the present" hidden>
+    <label for="photo"><svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true"><path d="M9 4l2-3h6l2 3h5a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="currentColor"/><circle cx="14" cy="13" r="5.500" fill="#fff"/><circle cx="14" cy="13" r="3" fill="currentColor"/></svg><span id="photolabel">Add a photo</span><input type="file" id="photo" accept="image/*"></label>
+    <button type="button" id="unphoto" hidden>Take the photo off</button></div>
   <fieldset class="block"><legend>Pick the wrapping paper</legend><div class="papers" id="swatches"></div></fieldset>
   <p class="err block" id="gifterr" role="alert" hidden></p>
   <button class="go wide" id="giftsave" type="submit"></button>
+  <div class="links" id="giftlinks"><button type="button" id="giftremove">Take it away</button></div>
 </form></dialog>
 
 <dialog id="notebox" aria-labelledby="notetitle"><div class="sheet">
   <div class="top"><h2 id="notetitle"></h2><button class="x" type="button" data-close aria-label="Close"></button></div>
+  <img id="notepic" alt="" hidden>
   <p id="notehelp"></p>
   <div class="paper" id="note"></div>
   <div class="block" id="whybox"><label class="f" for="why">What do you like about it?</label>
@@ -231,7 +253,54 @@ try {
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); saves = true; } catch (e) { saves = false; } };
 const tree = () => data.kids[data.at] || data.kids[data.at = 0];
+const wrapped = g => !g.what; /* no name yet: the present hasn't been opened */
 const todo = () => tree().gifts.filter(g => !g.thanked);
+
+/* ---------- Photos ----------
+   localStorage only fits about 5 MB of text, so photos go in IndexedDB as small JPEG files.
+   A present keeps its photo's id; `pics` maps each id to a link the page can show. */
+const pics = new Map();
+let dbOpen;
+const photoDb = () => dbOpen ||= new Promise((ok, no) => {
+  const q = indexedDB.open(KEY, 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('photos');
+  q.onsuccess = () => ok(q.result);
+  q.onerror = () => { dbOpen = null; no(q.error); };
+});
+const photos = async (mode, run) => {
+  const t = (await photoDb()).transaction('photos', mode), q = run(t.objectStore('photos'));
+  return new Promise((ok, no) => { t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); });
+};
+/* Shrink to 800px on the long side. Redrawing also drops hidden details such as where it was taken. */
+const shrink = async file => {
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = url; await img.decode();
+    const k = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    const small = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .75));
+    if (!small) throw new Error('no picture');
+    return small;
+  } finally { URL.revokeObjectURL(url); }
+};
+const loadPhotos = async () => {
+  const want = data.kids.flatMap(k => k.gifts).map(g => g.photo).filter(p => p && !pics.has(p));
+  let found = false;
+  for (const id of want) try {
+    const b = await photos('readonly', s => s.get(id));
+    if (b && !pics.has(id)) { pics.set(id, URL.createObjectURL(b)); found = true; }
+  } catch (e) {}
+  if (found) draw();
+};
+/* On opening, clear out photos whose present was taken away (an hour's grace covers another open tab) */
+const tidyPhotos = async () => {
+  try {
+    const used = new Set(data.kids.flatMap(k => k.gifts).map(g => g.photo));
+    for (const id of await photos('readonly', s => s.getAllKeys()))
+      if (!used.has(id) && parseInt(id.slice(0, 8), 36) < Date.now() - 36e5) await photos('readwrite', s => s.delete(id));
+  } catch (e) {}
+};
 
 /* ---------- Wrapping paper ---------- */
 const PAPERS = [
@@ -253,7 +322,7 @@ const box = g => {
     <rect x="${m - 8}" y="${y}" width="16" height="${h}" fill="${r}"/>
     <rect x="${x - 5}" y="${y - 4}" width="${w + 10}" height="22" rx="4" fill="url(#p${p})"/><path d="M${x - 3} ${y + 19}h${w + 6}" stroke="#3b0e14" stroke-width="4" opacity=".25"/><rect x="${m - 8}" y="${y - 4}" width="16" height="22" fill="${r}"/>
     <g fill="${r}" stroke="#3b0e14" stroke-opacity=".28" stroke-width="2"><path d="M${m} ${y - 4}c-10-26-38-28-36-12 1 11 20 13 36 12z"/><path d="M${m} ${y - 4}c10-26 38-28 36-12-1 11-20 13-36 12z"/><circle cx="${m}" cy="${y - 6}" r="7"/></g>
-    ${g.thanked ? `<g transform="translate(${x + w - 12} ${y + h - 22})"><circle r="19" fill="#ffc93c" stroke="#fffaf2" stroke-width="4"/><path d="M0 10C-16-1-9-12 0-5 9-12 16-1 0 10z" fill="#b01f2e"/></g>` : ''}</svg>`;
+    ${g.thanked ? `<g transform="translate(${x + w - 12} ${y + h - 22})"><circle r="19" fill="#ffc93c" stroke="#fffaf2" stroke-width="4"/><path d="M0 10C-16-1-9-12 0-5 9-12 16-1 0 10z" fill="#b01f2e"/></g>` : wrapped(g) ? `<g transform="translate(${x + w - 14} ${y + h - 26}) rotate(9)"><rect x="-17" y="-20" width="34" height="40" rx="6" fill="#fffaf2" stroke="#3b0e14" stroke-width="2.500"/><path d="M-6-5c0-9 13-9 13-1 0 5-7 5-7 10" fill="none" stroke="#b01f2e" stroke-width="4.500" stroke-linecap="round"/><circle cx="0" cy="12" r="2.800" fill="#b01f2e"/></g>` : ''}</svg>`;
 };
 
 /* ---------- The tree ---------- */
@@ -320,11 +389,15 @@ const HOORAY = [523, 523, 659, 784, 659, 784, 1047].map((n, i) => [n, i * .16]);
 
 /* ---------- Drawing the page ---------- */
 let fresh = null;
+const phone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const safari = phone || /^((?!Chrome|Chromium|Edg|Firefox).)*Version\/.*Safari/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const dayName = d => d.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'}) + ' at ' + d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
 const bellTime = () => data.bell ? new Date(data.bell) : null;
 const draw = () => {
   const k = tree(), n = k.gifts.length, left = todo(), wrote = n - left.length, all = n > 0 && !left.length;
-  const due = data.bell && bellTime() <= new Date() && left.length > 0;
+  const ready = left.filter(g => !wrapped(g)), shut = left.length - ready.length;
+  const due = data.bell && bellTime() <= new Date() && ready.length > 0;
   $('kids').innerHTML = data.kids.map((c, i) => `<button type="button" data-kid="${i}" aria-pressed="${i === data.at}">${c.name ? esc(c.name) + '’s tree' : 'My tree'}</button>`).join('')
     + `<button type="button" id="addkid">Add a kid</button><button type="button" id="sound">Sound: ${data.sound ? 'on' : 'off'}</button>`;
 
@@ -339,23 +412,29 @@ const draw = () => {
   $('glow').setAttribute('opacity', all ? .45 : 0);
   $('treetitle').textContent = `A Christmas tree with ${lit} of ${SPOTS.length} lights on`;
 
-  const next = left.length && left[left.length - 1].from;
+  const next = ready.length && ready[ready.length - 1].from;
   $('bubble').className = due ? 'due' : '';
-  const say = !n ? 'Psst! What did you get? Add your first present.'
+  const say = !n ? 'Psst! Any presents yet? Add your first one.'
     : all ? 'You thanked everyone! Look at your tree!'
     : due ? `It’s thank-you time! Start with ${next}.`
-    : left.length === 1 ? `Just one thank-you left: ${next}!`
-    : `${left.length} thank-yous to write. ${next} could be next.`;
+    : !ready.length ? (shut === 1 ? 'One present is still wrapped. What could it be?' : `${shut} presents are still wrapped. No peeking!`)
+    : ready.length === 1 ? `Just one thank-you to write: ${next}!`
+    : `${ready.length} thank-yous to write. ${next} could be next.`;
   if ($('bubble').textContent !== say) $('bubble').textContent = say;
   $('bell').textContent = data.bell && bellTime() > new Date() ? `Reminder: ${dayName(bellTime())}` : 'Remind me to write thank-yous';
 
   $('tally').textContent = n ? `${wrote} of ${n} thank-yous written` : '';
   $('empty').hidden = n > 0;
-  $('gifts').innerHTML = [...k.gifts].reverse().map(g => `<li><button type="button" class="gift${g.thanked ? ' done' : ''}${g.id === fresh ? ' new' : ''}" data-gift="${esc(g.id)}">${box(g)}<span class="tag"><b>${esc(g.what)}</b><span>from ${esc(g.from)}</span><i>${g.thanked ? 'Thanked!' : 'Say thank you'}</i></span></button></li>`).join('');
+  $('gifts').innerHTML = [...k.gifts].reverse().map(g => `<li><button type="button" class="gift${g.thanked ? ' done' : ''}${g.id === fresh ? ' new' : ''}" data-gift="${esc(g.id)}"><span class="pic">${box(g)}${pics.has(g.photo) ? `<span class="snap"><img src="${pics.get(g.photo)}" alt=""></span>` : ''}</span><span class="tag"><b>${wrapped(g) ? 'It’s a surprise!' : esc(g.what)}</b><span>from ${esc(g.from)}</span><i>${g.thanked ? 'Thanked!' : wrapped(g) ? 'I opened it!' : 'Say thank you'}</i></span></button></li>`).join('');
   /* The six newest presents also sit on the rug, three each side of the pot */
   $('pile').innerHTML = [2, 4, 1, 5, 0, 6].map((col, i) => { const g = k.gifts[n - 1 - i]; return g ? box(g).replace('<svg', `<svg style="grid-area:1/${col + 1}"`) : ''; }).join('');
   fresh = null;
-  $('foot').textContent = saves ? 'Your list stays on this device. Nobody online can see it.' : 'This browser won’t let the page save, so your list will be gone when you close it.';
+  /* Safari clears a site's saved data after a week without a visit; the Home Screen copy is exempt but starts empty */
+  $('tip').hidden = !safari || standalone;
+  $('tip').innerHTML = '<b>Grown-ups:</b> ' + (data.kids.some(c => c.gifts.length)
+    ? 'Safari can erase this list if nobody opens the page for a week, so visit now and then until the notes are done.'
+    : `Safari can erase this list if nobody opens the page for a week. To keep it longer, ${phone ? 'tap Share, then Add to Home Screen,' : 'choose File, then Add to Dock,'} and open it from there. Do that first, because the new copy starts with an empty tree.`);
+  $('foot').textContent = saves ? 'Your list and photos stay on this device. Nobody online can see them.' : 'This browser won’t let the page save, so your list will be gone when you close it.';
 };
 const change = () => { save(); draw(); };
 
@@ -371,35 +450,73 @@ const toast = (text, undo) => {
 
 /* Add or change a present */
 let editing = null;
+/* The photo in the open card: `id` is one already saved, `blob` is a new one that saves with the present */
+let shot = {}, picking = 0;
+const showShot = () => {
+  if (shot.url && !shot.id) URL.revokeObjectURL(shot.url);
+  if (shot.blob) shot.url = URL.createObjectURL(shot.blob);
+  const url = shot.id ? pics.get(shot.id) : shot.url;
+  $('shot').hidden = !url; if (url) $('shot').src = url; else $('shot').removeAttribute('src');
+  $('unphoto').hidden = !url; $('photolabel').textContent = url ? 'Change the photo' : 'Add a photo';
+};
+const oops = text => { $('gifterr').textContent = text; $('gifterr').hidden = false; };
+$('photo').onchange = async () => {
+  const file = $('photo').files[0], turn = ++picking; $('photo').value = '';
+  if (!file) return;
+  $('gifterr').hidden = true; $('giftsave').disabled = true; $('photolabel').textContent = 'Getting your photo…';
+  let blob; try { blob = await shrink(file); } catch (e) {}
+  if (turn !== picking) return;
+  $('giftsave').disabled = false;
+  if (blob) shot = {blob};
+  showShot();
+  if (!blob) oops('That picture didn’t open. Try a different one.');
+};
+$('unphoto').onclick = () => { shot = {}; showShot(); $('photo').focus(); };
 $('swatches').innerHTML = PAPERS.map(([name], i) => `<label><input type="radio" name="paper" value="${i}" aria-label="${name}"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="url(#p${i})"/></svg></label>`).join('');
 const openGift = g => {
   editing = g;
-  $('gifttitle').textContent = g ? 'Change this present' : 'A new present!';
+  const opening = g && wrapped(g);
+  $('gifttitle').textContent = opening ? 'You opened it!' : g ? 'Change this present' : 'A new present!';
+  $('giftlinks').hidden = !g;
   $('giftsave').textContent = g ? 'Save' : 'Put it under the tree';
   $('from').value = g ? g.from : ''; $('what').value = g ? g.what : ''; $('gifterr').hidden = true;
+  picking++; $('giftsave').disabled = false; shot = g && g.photo ? {id: g.photo} : {}; showShot();
   const p = g ? g.paper : tree().gifts.length % PAPERS.length;
   document.querySelectorAll('[name=paper]').forEach(r => r.checked = +r.value === +p);
   const known = [...tree().gifts].reverse().map(x => x.from);
-  $('people').innerHTML = [...new Set([...known, 'Grandma', 'Grandpa', 'Mom', 'Dad', 'Santa'])].slice(0, 6).map(x => `<button class="chip" type="button">${esc(x)}</button>`).join('');
-  $('giftbox').showModal(); $('from').focus();
+  $('people').innerHTML = [...new Set([...known, 'Grandma', 'Grandpa', 'Mom', 'Dad', 'Santa'])].slice(0, 6).map(x => `<button class="chip" type="button">${esc(x)}</button>`).join('') + '<button class="chip other" type="button">Someone else</button>';
+  $('giftbox').showModal(); $('giftbox').scrollTop = 0; $(opening ? 'what' : 'from').focus();
 };
 $('add').onclick = () => openGift(null);
-$('people').onclick = e => { if (e.target.matches('.chip')) { $('from').value = e.target.textContent; $('what').focus(); } };
+$('people').onclick = e => { 
+  if (e.target.matches('.other')) { $('from').value = ''; $('from').focus(); }
+  else if (e.target.matches('.chip')) { $('from').value = e.target.textContent; $('what').focus(); }
+};
 $('from').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('what').focus(); } };
-$('giftform').onsubmit = e => {
+$('giftform').onsubmit = async e => {
   e.preventDefault();
   const from = $('from').value.trim(), what = $('what').value.trim();
-  if (!from || !what) {
-    $('gifterr').textContent = !from ? 'Who gave it to you? Type a name.' : 'What is the present? Type it in.';
-    $('gifterr').hidden = false; $(!from ? 'from' : 'what').focus(); return;
-  }
+  if (!from) { oops('Who gave it to you? Type a name.'); return $('from').focus(); }
   const paper = +document.querySelector('[name=paper]:checked').value;
-  if (editing) Object.assign(editing, {from, what, paper});
-  else { const g = {id: uid(), from, what, paper, thanked: false, why: ''}; tree().gifts.push(g); fresh = g.id; play(LAND); }
+  let photo = shot.id;
+  if (shot.blob) {
+    const blob = shot.blob, turn = picking, id = uid(); $('giftsave').disabled = true;
+    try { await photos('readwrite', s => s.put(blob, id)); }
+    catch (err) { if (turn === picking) { shot = {}; showShot(); $('giftsave').disabled = false; oops('This browser couldn’t save the photo. You can still save the present without it.'); } return; }
+    if (turn !== picking) return; /* the card was closed while the photo was saving */
+    photo = id; pics.set(id, URL.createObjectURL(blob)); $('giftsave').disabled = false;
+  }
+  if (editing) {
+    if (wrapped(editing) && what) play(LIGHT);
+    Object.assign(editing, {from, what, paper, photo, thanked: editing.thanked && !!what});
+  }
+  else { const g = {id: uid(), from, what, paper, photo, thanked: false, why: ''}; tree().gifts.push(g); fresh = g.id; play(LAND); }
   $('giftbox').close(); change();
   const el = !editing && $('gifts').querySelector('.gift');
   if (el) { el.focus({preventScroll: true}); el.scrollIntoView({block: 'nearest'}); }
 };
+
+$('giftbox').onclose = () => { picking++; };
 
 /* Write a thank-you */
 const WHYS = ['So much fun!', 'Just what I wanted!', 'My favorite color!', 'So cozy!'];
@@ -416,8 +533,10 @@ $('why').oninput = () => { open.why = $('why').value; save(); drawNote(); };
 $('gifts').onclick = e => {
   const b = e.target.closest('[data-gift]'); if (!b) return;
   open = tree().gifts.find(g => g.id === b.dataset.gift);
+  if (wrapped(open)) return openGift(open);
   $('notetitle').textContent = `${open.thanked ? 'You thanked' : 'Thank'} ${open.from}`;
   $('notehelp').textContent = open.thanked ? 'Here is what your note could say.' : 'Copy this onto a card, or use your own words.';
+  $('notepic').hidden = !pics.has(open.photo); if (pics.has(open.photo)) { $('notepic').src = pics.get(open.photo); $('notepic').alt = open.what; }
   $('why').value = open.why || ''; $('whybox').hidden = open.thanked;
   $('wrote').textContent = open.thanked ? 'Oops, not yet' : 'I wrote it!';
   drawNote(); $('notebox').showModal(); $('notebox').scrollTop = 0;
@@ -427,10 +546,12 @@ $('wrote').onclick = () => {
   if (open.thanked) { play(todo().length ? LIGHT : HOORAY); $('scene').scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }
 };
 $('edit').onclick = () => { $('notebox').close(); openGift(open); };
-$('remove').onclick = () => {
-  const list = tree().gifts, i = list.indexOf(open), g = open; list.splice(i, 1); $('notebox').close(); change();
-  toast(`Took away: ${g.what}`, () => list.splice(i, 0, g));
+const takeAway = g => {
+  const list = tree().gifts, i = list.indexOf(g); list.splice(i, 1); $('notebox').close(); $('giftbox').close(); change();
+  toast(`Took away: ${g.what || 'the present from ' + g.from}`, () => list.splice(i, 0, g));
 };
+$('remove').onclick = () => takeAway(open);
+$('giftremove').onclick = () => takeAway(editing);
 
 /* Kids */
 let naming = null;
@@ -497,8 +618,8 @@ $('deer').onclick = () => { const d = $('deer'); d.classList.remove('boop'); voi
 setInterval(() => { if (!document.hidden && data.bell && !document.querySelector('dialog[open]')) draw(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
 /* Another tab changed the list: use the newer copy, so neither tab overwrites the other */
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { document.querySelectorAll('dialog[open]').forEach(d => d.close()); data = JSON.parse(e.newValue); draw(); } catch (x) {} } });
-save(); draw();
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { document.querySelectorAll('dialog[open]').forEach(d => d.close()); data = JSON.parse(e.newValue); draw(); loadPhotos(); } catch (x) {} } });
+save(); draw(); loadPhotos().then(tidyPhotos);
 }
 </script>
 </body>
