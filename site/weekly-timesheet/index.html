@@ -4,7 +4,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
 <title>Weekly timesheet</title>
-<meta name="claude:search" content="A weekly timesheet tracker and work hours log. Enter start time, end time and unpaid break for each day, Sunday to Saturday, and it adds up daily and weekly hours. A Full day button fills in usual hours, which are set in a settings panel, and a checkbox marks each day as reported. Past weeks are kept as a list of totals that open for viewing or editing. Looks like a punch-clock time card. Also: time card, hours tracker, work log.">
+<meta name="claude:search" content="A weekly timesheet tracker and work hours log. Enter start time, end time and unpaid break for each day, Sunday to Saturday, and it adds up daily and weekly hours. A Full day button fills in usual hours, which are set in a settings panel, and extra checkbox or note fields can be added and named in settings. Past weeks are kept as a list of totals that open for viewing or editing. Looks like a punch-clock time card. Also: time card, hours tracker, work log.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -33,10 +33,17 @@ input:disabled{opacity:.5}
 .row input[type=time]::-webkit-calendar-picker-indicator{display:none}
 .row input[type=number]{-moz-appearance:textfield}.row input::-webkit-inner-spin-button{display:none}
 .full{border:0;padding:0;align-self:end;justify-self:start;font-size:14px;font-weight:500;color:var(--punch);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.rep input,.rep{cursor:pointer}.rep input{appearance:auto;-webkit-appearance:auto;accent-color:var(--punch);width:24px;height:24px;margin:10px 0}
+.extras{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+.rep,.rep input{cursor:pointer}.rep input{appearance:auto;-webkit-appearance:auto;accent-color:var(--punch);width:24px;height:24px;margin:0}
+.rep{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px;min-height:44px;font-size:15px;overflow-wrap:anywhere}
 .rep:has(:disabled),.rep input:disabled{cursor:default}
-#panel{padding:18px 20px;margin-bottom:16px}#panel h2{margin:0 0 4px}#panel p{margin:0 0 12px;color:var(--soft)}
-.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.set label{flex:1 1 120px}.set button{background:var(--punch);border-color:var(--punch);color:var(--on)}
+.note{flex:1 1 220px}
+#panel{padding:18px 20px;margin-bottom:16px}#panel p{margin:0 0 12px;color:var(--soft)}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.set label{flex:1 1 120px}.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--card)}
+.field{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}.field label{flex:1 1 150px}
+select{display:block;width:100%;height:44px;font:500 16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:6px;padding:0 8px}
+#fieldmsg{margin-top:8px;min-height:1.5em;color:var(--soft)}#fieldmsg.err{color:var(--bad)}
+.set button{background:var(--punch);border-color:var(--punch);color:var(--on)}
 #setmsg{flex:1 1 100%;min-height:1.5em}#setmsg.err{color:var(--bad)}
 .wk small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 .hrs{font-size:26px;font-weight:700;text-align:right;align-self:center;line-height:1.1}
@@ -48,12 +55,21 @@ input:disabled{opacity:.5}
 .bar{height:16px}.bar i{display:block;height:100%;background:var(--punch)}
 #past p{margin:0;padding:22px 20px;color:var(--soft)}
 /* middle columns form a centred group; day and hours stay at the edges */
-@media(min-width:701px){.row .rep{display:flex;flex-direction:column-reverse;align-items:center;line-height:16px;white-space:nowrap;align-self:center;gap:6px}.row .rep input{margin:0}.row{grid-template-columns:86px minmax(16px,1fr) 56px minmax(10px,40px) 92px minmax(8px,20px) 92px minmax(10px,40px) 60px minmax(10px,40px) 66px minmax(16px,1fr) 52px}.row>:nth-child(2){grid-column:3}.row>:nth-child(3){grid-column:5}.row>:nth-child(4){grid-column:7}.row>:nth-child(5){grid-column:9}.row>:nth-child(6){grid-column:11}.row>:nth-child(7){grid-column:13}}
-@media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr)) 78px;gap:6px 8px;padding:12px 14px}.day{grid-column:1/3;grid-row:1}.full{grid-column:2;grid-row:1;align-self:center;justify-self:end}.day span{display:inline;margin-left:6px}.hrs{grid-column:3;grid-row:1}.rep{grid-column:2/4;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px;font-size:15px;min-height:44px}#panel{padding-inline:14px}.top,.foot{padding-inline:14px}.wk{padding-inline:14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 72px}}
+@media(min-width:701px){.row .rep{display:flex;flex-direction:column-reverse;align-items:center;line-height:16px;white-space:nowrap;align-self:center;gap:6px}.row .rep input{margin:0}.row{grid-template-columns:86px minmax(16px,1fr) 56px minmax(10px,40px) 92px minmax(8px,20px) 92px minmax(10px,40px) 60px minmax(10px,40px) 66px minmax(16px,1fr) 52px}.row>:nth-child(2){grid-column:3}.row>:nth-child(3){grid-column:5}.row>:nth-child(4){grid-column:7}.row>:nth-child(5){grid-column:9}.row>:nth-child(6){grid-column:11}.row>:nth-child(7){grid-column:13}.row>*{grid-row:1}.row .extras{justify-content:center}.row .rep{flex-direction:column-reverse;justify-content:center;align-self:center;gap:6px;min-height:0;font-size:13px;line-height:16px;text-align:center}.row:not(.inline) .extras{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding-top:8px}.row:not(.inline) .rep{flex-direction:row-reverse;font-size:15px;min-height:44px;align-self:end}}
+@media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr)) 78px;gap:6px 8px;padding:12px 14px}.day{grid-column:1/3;grid-row:1}.full{grid-column:2;grid-row:1;align-self:center;justify-self:end}.day span{display:inline;margin-left:6px}.hrs{grid-column:3;grid-row:1}.extras{grid-column:1/-1}.row.inline .extras{grid-column:2/4}#panel{padding-inline:14px}.top,.foot{padding-inline:14px}.wk{padding-inline:14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 72px}}
+@media(min-width:880px){.row.pair{grid-template-columns:86px minmax(12px,1fr) 56px minmax(10px,28px) 92px minmax(8px,16px) 92px minmax(10px,28px) 60px minmax(10px,28px) auto minmax(12px,1fr) 52px}.row.pair:not(.inline) .extras{grid-column:11;grid-row:1;padding-top:0;flex-wrap:nowrap;gap:14px}.row.pair .note{flex:0 0 150px}.row.pair:not(.inline) .rep{flex-direction:column-reverse;min-width:66px;min-height:0;align-self:center;font-size:13px;gap:6px}}
+@media(max-width:700px){.row.pair .extras{flex-wrap:nowrap;align-items:center}.row.pair .note{flex:1 1 0}}
+.grip{flex:none;border:0;padding:0;width:32px;min-width:32px;font-size:22px;color:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.field.drag{background:var(--today);border-radius:8px}.field.drag .grip{cursor:grabbing}
+.field label{flex-basis:110px}@media(max-width:480px){.field .remove{margin-left:44px}}
 </style></head><body><main>
 <header><h1>Weekly timesheet</h1><nav><button id="prev" aria-label="Previous week">←</button><button id="this">This week</button><button id="next" aria-label="Next week">→</button><button id="gear" aria-expanded="false" aria-controls="panel">Settings</button></nav></header>
-<form class="card" id="panel" hidden><h2>Full day hours</h2><p>The Full day button fills these in. Days you already entered don't change.</p>
+<div class="card" id="panel" hidden>
+<div class="tabs" role="tablist" aria-label="Settings"><button type="button" role="tab" id="tab-full" aria-controls="fullform" aria-selected="true">Full day</button><button type="button" role="tab" id="tab-fields" aria-controls="fieldpane" aria-selected="false">Fields</button></div>
+<form id="fullform" role="tabpanel" aria-labelledby="tab-full"><p>The Full day button fills these in. Days you already entered don't change.</p>
 <div class="set"><label>Start<input type="time" id="set-start" required></label><label>End<input type="time" id="set-end" required></label><label>Break, min<input type="number" id="set-break" inputmode="numeric" min="0" max="720" step="1"></label><button id="set-save">Save</button><div id="setmsg" role="status"></div></div></form>
+<div id="fieldpane" role="tabpanel" aria-labelledby="tab-fields" hidden><p>Extra things to record for each day, besides your hours.</p>
+<div id="fieldlist"></div><button type="button" id="addfield">Add field</button><div id="fieldmsg" role="status"></div></div></div>
 <section class="card"><div class="top"><div><div id="range"></div><div id="which"></div></div><div class="big"><span id="total">0</span> <small>hours</small></div></div>
 <div id="rows"></div>
 <div class="foot"><span id="status" role="status">Loading your hours…</span><button id="copy">Copy week</button></div></section>
@@ -73,15 +89,21 @@ const hrs=m=>String(+(m/60).toFixed(2)),clock=t=>{const m=mins(t);return`${(m/60
 const span=w=>{const e=add(w,6),y=e.slice(0,4)!==today().slice(0,4);return fmt(w,{month:'short',day:'numeric'})+' – '+fmt(e,{month:'short',day:'numeric',...(y&&{year:'numeric'})})};
 let full={start:'09:45',end:'16:15',break:30},fullReady=false,saveFull=null,days={},week=sunday(today()),seen=today(),ready=false,save=null;
 const isFull=r=>F.every(f=>f==='break'?(+r[f]||0)===full.break:r[f]===full[f]);
+const MAXFIELDS=4,DEFAULTS=[{id:'reported',label:'Reported',type:'checkbox'}];
+let fields=DEFAULTS;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const valueOf=(r,f)=>f.type==='checkbox'?r?.[f.id]===true:typeof r?.[f.id]==='string'?r[f.id]:'';
 const dirty=new Set(),busy=new Set(),timers={};
 const sum=w=>{let t=0;for(let i=0;i<7;i++)t+=worked(days[add(w,i)])||0;return t};
 const say=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 
 function openWeek(w){
   week=w;const now=today();
-  $('rows').innerHTML=Array.from({length:7},(_,i)=>{const k=add(w,i),n=fmt(k,{weekday:'long'});return`<div class="row${k===now?' now':''}" data-k="${k}"><div class="day">${n}<span>${fmt(k,{month:'short',day:'numeric'})}</span></div>
+  const inline=fields.length===1&&fields[0].type==='checkbox',pair=fields.length===2&&fields.filter(f=>f.type==='text').length<2;
+  const extras=(k,n)=>fields.map(f=>`<label class="${f.type==='checkbox'?'rep':'note'}">${esc(f.label)}<input type="${f.type}"${f.type==='text'?' maxlength="120"':''} id="${f.id}-${k}" data-x="${f.id}" aria-label="${n} ${esc(f.label)}"></label>`).join('');
+  $('rows').innerHTML=Array.from({length:7},(_,i)=>{const k=add(w,i),n=fmt(k,{weekday:'long'});return`<div class="row${k===now?' now':''}${inline?' inline':''}${pair?' pair':''}" data-k="${k}"><div class="day">${n}<span>${fmt(k,{month:'short',day:'numeric'})}</span></div>
 <button class="full" id="full-${k}"></button><label>Start<input type="time" id="start-${k}" data-f="start" aria-label="${n} start"></label><label>End<input type="time" id="end-${k}" data-f="end" aria-label="${n} end"></label>
-<label>Break, min<input type="number" inputmode="numeric" min="0" max="720" step="1" placeholder="0" id="break-${k}" data-f="break" aria-label="${n} break in minutes"></label><label class="rep">Reported<input type="checkbox" id="reported-${k}" data-f="reported" aria-label="${n} Reported"></label><div class="hrs"></div></div>`}).join('');
+<label>Break, min<input type="number" inputmode="numeric" min="0" max="720" step="1" placeholder="0" id="break-${k}" data-f="break" aria-label="${n} break in minutes"></label><div class="extras">${extras(k,n)}</div><div class="hrs"></div></div>`}).join('');
   paint();
 }
 function paint(){
@@ -90,18 +112,24 @@ function paint(){
   $('this').disabled=week===cur;$('total').textContent=hrs(sum(week));$('copy').disabled=!ready;
   for(const row of $('rows').children){
     const r=days[row.dataset.k]||{},m=worked(r),h=row.querySelector('.hrs');
-    for(const e of row.querySelectorAll('input:not([type=checkbox])')){e.disabled=!ready;const v=String(r[e.dataset.f]??'');if(e!==document.activeElement&&e.value!==v)e.value=v}
-    const has=F.some(f=>(r[f]??'')!==''),b=row.querySelector('.full'),c=row.querySelector('.rep input'),same=has&&isFull(r);
+    for(const e of row.querySelectorAll('input[data-f]')){e.disabled=!ready;const v=String(r[e.dataset.f]??'');if(e!==document.activeElement&&e.value!==v)e.value=v}
+    const has=F.some(f=>(r[f]??'')!==''),b=row.querySelector('.full'),same=has&&isFull(r);
     b.textContent=same?'Clear':'Full day';b.disabled=!ready||!fullReady||(has&&!same);b.title=b.disabled&&has?'Clear the times to use Full day':'';   // never overwrites typed times
     b.setAttribute('aria-label',b.textContent+' '+fmt(row.dataset.k,{weekday:'long'}));
-    c.checked=!!r.reported;c.disabled=!ready||(!has&&!r.reported);
+    for(const e of row.querySelectorAll('input[data-x]')){
+      const f=fields.find(f=>f.id===e.dataset.x),v=valueOf(r,f);
+      if(f.type==='checkbox'){e.checked=v;e.disabled=!ready||(!has&&!v)}else{e.disabled=!ready;if(e!==document.activeElement&&e.value!==v)e.value=v}
+    }
     const half=m===null&&(r.start||r.end);
     h.textContent=half?(r.start?'No end yet':'No start yet'):Number.isNaN(m)?'Break is too long':m===null?'–':hrs(m);
     h.classList.toggle('warn',!!half||Number.isNaN(m));
   }
   if(!ready)return;
   const list=[...new Set([add(cur,-7),...Object.keys(days).map(sunday)])].filter(w=>w<cur).sort().reverse(),max=Math.max(2400,...list.map(sum));
-  $('past').innerHTML=list.map(w=>{let n=0;for(let i=0;i<7;i++){const r=days[add(w,i)];if(worked(r)>0&&!r.reported)n++}const note=n?`${n} ${n===1?'day':'days'} not reported`:sum(w)?'All reported':'';return`<button class="wk" data-w="${w}"${w===week?' aria-current="true"':''}><span>${span(w)}<small>${note}</small></span><span class="bar"><i style="width:${sum(w)/max*100}%"></i></span><b>${hrs(sum(w))} h</b></button>`}).join('');
+  $('past').innerHTML=list.map(w=>{
+    const worked_=Array.from({length:7},(_,i)=>days[add(w,i)]).filter(r=>worked(r)>0);
+    const note=worked_.length?fields.filter(f=>f.type==='checkbox').map(f=>`${esc(f.label)}: ${worked_.filter(r=>valueOf(r,f)).length} of ${worked_.length} ${worked_.length===1?'day':'days'}`).join(' · '):'';
+    return`<button class="wk" data-w="${w}"${w===week?' aria-current="true"':''}><span>${span(w)}<small>${note}</small></span><span class="bar"><i style="width:${sum(w)/max*100}%"></i></span><b>${hrs(sum(w))} h</b></button>`}).join('');
 }
 async function flush(k){
   clearTimeout(timers[k]);if(busy.has(k)||!dirty.has(k))return;
@@ -111,15 +139,15 @@ async function flush(k){
   busy.delete(k);
   if(ok){if(dirty.has(k))flush(k);else if(!dirty.size&&!busy.size)say('All changes saved')}
 }
-const blank=k=>({start:'',end:'',break:'',reported:false,...days[k]});
+const blank=k=>({start:'',end:'',break:'',...days[k]});
 function put(k,r){
-  if(r.reported||F.some(f=>r[f]!==''))days[k]=r;else delete days[k];
+  if(Object.entries(r).some(([f,v])=>F.includes(f)?v!=='':!!v))days[k]=r;else delete days[k];
   dirty.add(k);say('Saving…');clearTimeout(timers[k]);timers[k]=setTimeout(flush,600,k);paint();
 }
 $('rows').addEventListener('input',e=>{
   const el=e.target,k=el.closest('.row').dataset.k;if(!ready||el.validity.badInput)return;
   const r=blank(k);
-  if(el.type==='checkbox')r.reported=el.checked;else r[el.dataset.f]=el.dataset.f==='break'?(el.value===''?'':Math.max(0,Math.min(720,Math.round(+el.value)))):el.value;
+  if(el.dataset.x)r[el.dataset.x]=el.type==='checkbox'?el.checked:el.value;else r[el.dataset.f]=el.dataset.f==='break'?(el.value===''?'':Math.max(0,Math.min(720,Math.round(+el.value)))):el.value;
   put(k,r);
 });
 $('rows').addEventListener('click',e=>{
@@ -136,9 +164,9 @@ const formFull=()=>({start:$('set-start').value,end:$('set-end').value,break:Mat
 const setMsg=(t,bad)=>{$('setmsg').textContent=t;$('setmsg').classList.toggle('err',!!bad)};
 const showFull=()=>{const m=worked(formFull());setMsg(m===null?'':Number.isNaN(m)?'The break is longer than the shift.':`A full day is ${hrs(m)} hours.`,Number.isNaN(m))};
 const fillPanel=()=>{for(const f of F)$('set-'+f).value=full[f];$('set-save').disabled=!fullReady;showFull()};
-$('gear').onclick=()=>{const h=$('panel').hidden=!$('panel').hidden;$('gear').setAttribute('aria-expanded',!h);if(!h)fillPanel()};
-$('panel').oninput=showFull;
-$('panel').onsubmit=async e=>{
+$('gear').onclick=()=>{const h=$('panel').hidden=!$('panel').hidden;$('gear').setAttribute('aria-expanded',!h);if(!h){fillPanel();listFields()}};
+$('fullform').oninput=showFull;
+$('fullform').onsubmit=async e=>{
   e.preventDefault();const v=formFull(),m=worked(v);if(!fullReady||m===null||Number.isNaN(m))return showFull();
   $('set-save').disabled=true;setMsg('Saving…');
   try{await saveFull(v);full=v;paint();setMsg(`Saved. A full day is ${hrs(m)} hours.`)}catch{setMsg('Not saved. Try again.',true)}
@@ -148,16 +176,66 @@ function loadFull(r){
   if(r&&mins(r.start)!==null&&mins(r.end)!==null)full={start:r.start,end:r.end,break:+r.break||0};
   const first=!fullReady;fullReady=true;if(first&&!$('panel').hidden)fillPanel();paint();
 }
+// extra fields: saved as you change them. Removing one hides it; what was entered stays in storage.
+const fieldMsg=(t,bad)=>{$('fieldmsg').textContent=t;$('fieldmsg').classList.toggle('err',!!bad)};
+function listFields(){
+  $('fieldlist').innerHTML=fields.map((f,i)=>`<div class="field" data-i="${i}"><button type="button" class="grip" aria-label="Reorder ${esc(f.label)}. Drag, or use the up and down arrow keys." title="Drag to reorder">⠿</button><label>Label<input type="text" data-p="label" maxlength="24" value="${esc(f.label)}"></label><label>Type<select data-p="type"><option value="checkbox">Checkbox</option><option value="text"${f.type==='text'?' selected':''}>Text note</option></select></label><button type="button" class="remove" aria-label="Remove ${esc(f.label)}">Remove</button></div>`).join('');
+  $('addfield').disabled=fields.length>=MAXFIELDS;
+}
+function setFields(next){
+  fields=next;openWeek(week);
+  try{localStorage.timesheetFields=JSON.stringify(fields);fieldMsg('Saved.')}catch{fieldMsg('Not saved. This browser blocked it.',true)}
+}
+function loadFields(){
+  try{const a=JSON.parse(localStorage.timesheetFields);
+    if(Array.isArray(a))fields=a.filter(f=>/^(reported|x\d+)$/.test(f?.id)&&typeof f.label==='string'&&(f.type==='checkbox'||f.type==='text')).slice(0,MAXFIELDS)}catch{}
+}
+$('fieldlist').onchange=e=>{
+  const i=+e.target.closest('.field').dataset.i,p=e.target.dataset.p,v=e.target.value.trim();
+  if(!v){e.target.value=fields[i].label;return fieldMsg('A field needs a label.',true)}
+  setFields(fields.map((f,j)=>j===i?{...f,[p]:v}:f));
+};
+$('fieldlist').onclick=e=>{
+  const b=e.target.closest('.remove');if(!b)return;
+  const i=+b.closest('.field').dataset.i;setFields(fields.filter((_,j)=>j!==i));listFields();
+};
+// reorder: drag a handle (mouse or touch), or focus it and press the arrow keys
+const moveField=(from,to)=>{if(to<0||to>=fields.length||to===from)return;const a=[...fields];a.splice(to,0,...a.splice(from,1));setFields(a);listFields();$('fieldlist').children[to].querySelector('.grip').focus()};
+$('fieldlist').onkeydown=e=>{
+  if(!e.target.matches('.grip')||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+  e.preventDefault();const i=+e.target.closest('.field').dataset.i;moveField(i,i+(e.key==='ArrowUp'?-1:1));
+};
+$('fieldlist').onpointerdown=e=>{
+  const grip=e.target.closest('.grip');if(!grip||e.button)return;
+  e.preventDefault();
+  const list=$('fieldlist'),row=grip.closest('.field'),from=+row.dataset.i;row.classList.add('drag');
+  const move=ev=>{                                            // move the other rows around the dragged one
+    let prev,next;
+    while((prev=row.previousElementSibling)&&ev.clientY<prev.getBoundingClientRect().top+prev.offsetHeight/2)list.insertBefore(prev,row.nextElementSibling);
+    while((next=row.nextElementSibling)&&ev.clientY>next.getBoundingClientRect().top+next.offsetHeight/2)list.insertBefore(next,row);
+  };
+  const end=()=>{
+    removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    row.classList.remove('drag');const to=[...list.children].indexOf(row);if(to!==from)moveField(from,to);
+  };
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+};
+$('addfield').onclick=()=>{setFields([...fields,{id:'x'+Date.now(),label:'Note',type:'text'}]);listFields();$('fieldlist').lastElementChild.querySelector('input').select()};
+for(const t of ['full','fields'])$('tab-'+t).onclick=()=>{
+  for(const [n,pane] of [['full','fullform'],['fields','fieldpane']]){$('tab-'+n).setAttribute('aria-selected',n===t);$(pane).hidden=n!==t}
+  if(t==='fields'){fieldMsg('');listFields()}
+};
 $('past').onclick=e=>{const b=e.target.closest('.wk');if(b){openWeek(b.dataset.w);scrollTo({top:0})}};
 $('copy').onclick=async()=>{
   const L=[`Week of ${span(week)}`];
-  for(let i=0;i<7;i++){const k=add(week,i),r=days[k],m=worked(r);if(m!==null&&!Number.isNaN(m))L.push(`${fmt(k,{weekday:'short',month:'short',day:'numeric'})}: ${clock(r.start)} to ${clock(r.end)}${+r.break?`, ${r.break} min break`:''}, ${hrs(m)} h`)}
+  for(let i=0;i<7;i++){const k=add(week,i),r=days[k],m=worked(r);const x=fields.map(f=>{const v=valueOf(r,f);return v?f.type==='checkbox'?f.label:`${f.label}: ${v}`:''}).filter(Boolean);
+    const t=m!==null&&!Number.isNaN(m);if(t||x.length)L.push(`${fmt(k,{weekday:'short',month:'short',day:'numeric'})}: ${[...(t?[`${clock(r.start)} to ${clock(r.end)}${+r.break?`, ${r.break} min break`:''}, ${hrs(m)} h`]:[]),...x].join(', ')}`)}
   L.push(`Total: ${hrs(sum(week))} hours`);
   try{await navigator.clipboard.writeText(L.join('\n'));$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy"}
   setTimeout(()=>$('copy').textContent='Copy week',1800);
 };
 function load(all){
-  const next={};for(const k in all)if(/^\d{4}-\d\d-\d\d$/.test(k)){const r=all[k];next[k]={start:mins(r.start)===null?'':r.start,end:mins(r.end)===null?'':r.end,break:r.break===''||r.break==null?'':+r.break||0,reported:r.reported===true}}
+  const next={};for(const k in all)if(/^\d{4}-\d\d-\d\d$/.test(k)){const r=all[k];next[k]={start:mins(r.start)===null?'':r.start,end:mins(r.end)===null?'':r.end,break:r.break===''||r.break==null?'':+r.break||0,...Object.fromEntries(Object.entries(r).filter(([f,v])=>/^(reported|x\d+)$/.test(f)&&(v===true||typeof v==='string')))}}
   for(const k of new Set([...dirty,...busy])){if(days[k])next[k]=days[k];else delete next[k]}                 // unsaved edits win over what arrives
   days=next;
 }
@@ -165,5 +243,5 @@ function start(){                                                               
   try{load(JSON.parse(localStorage.timesheet||'{}'));save=async()=>{localStorage.timesheet=JSON.stringify(days)};saveFull=async v=>{localStorage.timesheetFullDay=JSON.stringify(v)};ready=true;loadFull(JSON.parse(localStorage.timesheetFullDay||'null'));say('Saved in this browser only')}catch{say("This browser won't let the page save.",true)}
   paint();
 }
-openWeek(week);start();
+loadFields();openWeek(week);start();
 }</script></body></html>
