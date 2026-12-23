@@ -56,7 +56,10 @@ word appearing in the page's text. An app that really needs a server doesn't
 belong in the gallery.
 
 The browser doesn't stop a page from putting data into a link or redirect to
-another site, and the scan catches only the plain cases, so check that by hand. **Checklist**, for a person with any browser:
+another site, or from opening a WebRTC connection. The scan catches only the
+plain cases of these, so check for them by hand.
+
+**Checklist**, for a person with any browser:
 
 1. Run the scan. It should report no data flags.
 2. Serve the build (step 6), open the page, then open the browser's developer
@@ -67,7 +70,8 @@ another site, and the scan catches only the plain cases, so check that by hand. 
    Local storage, Session storage or IndexedDB, and Cookies should be empty.
 5. Reload: the data is still there. Open the page in a private window: it
    isn't.
-6. Search the source for `location` and `window.open`, and look at links the
+6. Search the source for `RTC`, which shouldn't be there. Then search for
+   `location` and `window.open`, and look at links the
    page builds itself. None should carry what the visitor entered.
 7. Text about saving should be true, such as "Saved in this browser only".
 
