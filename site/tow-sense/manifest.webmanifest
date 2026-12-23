@@ -1,6 +1,6 @@
 {
-  "name": "Tow sense",
-  "short_name": "Tow sense",
+  "name": "Tow Sense",
+  "short_name": "Tow Sense",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
