@@ -67,6 +67,13 @@ Cloudflare's free plan doesn't charge for serving static pages like acorns.
 Check [their pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 for current limits.
 
+## 🗺️ How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+  <img src="docs/architecture.png" alt="How an acorn gets onto the web. An AI-made page is wrapped and privacy-checked on your computer, then opened as a pull request. Merging to main starts a GitHub Actions deploy, which uses a secret Cloudflare API token to put each acorn and the home page on Cloudflare Workers. A password-protected studio holds drafts and publishes them back to main. This copy's blog, hosted on Vercel, links to the gallery." width="900">
+</picture>
+
 ## 🚀 Start your own gallery
 
 ### Give it your own name
@@ -395,15 +402,6 @@ gallery.json              your settings (below)
 docs/publishing.md        the publishing recipe ("publish this as an acorn"), for any agent
 .claude/skills/publish-acorn/  the same recipe as a Claude Code skill
 AGENTS.md                 rules for any AI coding agent in this repo
-```
-
-```mermaid
-flowchart LR
-  A["HTML page<br/>(one file)"] --> B["add_acorn.py<br/>wrap + manifest + icon"]
-  B --> C{"Privacy checks<br/>pattern scan + full read"}
-  C -->|clean| D["privacy.py stamp<br/>+ pull request"]
-  D --> E["merge to main<br/>draft in the studio"]
-  E --> F["Publish<br/>own Worker + home page"]
 ```
 
 ### Settings: `gallery.json`
