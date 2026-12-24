@@ -24,15 +24,15 @@
 :root{
   color-scheme:light;
   --wall:#ECE8DC; --panel:#F6F3EA; --ink:#231A12; --muted:#6A5F52; --line:#CFC8B6;
-  --accent:#8F4A22; --cap:#6B4423; --nut:#D9A441; --draft:#8F4A22; --live:#2C5238;
+  --accent:#8F4A22; --cap:#6B4423; --nut:#D9A441; --draft:#8F4A22; --live:#2C5238; --unlisted:#2F4858;
   --display:"Bricolage Grotesque","Arial Narrow","Helvetica Neue",Arial,sans-serif;
   --body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
   --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --wall:#17120D; --panel:#211A13; --ink:#F0E8D6; --muted:#A89C8A; --line:#3A2F24; --accent:#E3B25A; --cap:#A8703A; --nut:#E3B25A; --draft:#E3B25A; --live:#9DB86A; color-scheme:dark } }
+  --wall:#17120D; --panel:#211A13; --ink:#F0E8D6; --muted:#A89C8A; --line:#3A2F24; --accent:#E3B25A; --cap:#A8703A; --nut:#E3B25A; --draft:#E3B25A; --live:#9DB86A; --unlisted:#9DB9C9; color-scheme:dark } }
 :root[data-theme="dark"]{
-  --wall:#17120D; --panel:#211A13; --ink:#F0E8D6; --muted:#A89C8A; --line:#3A2F24; --accent:#E3B25A; --cap:#A8703A; --nut:#E3B25A; --draft:#E3B25A; --live:#9DB86A; color-scheme:dark }
+  --wall:#17120D; --panel:#211A13; --ink:#F0E8D6; --muted:#A89C8A; --line:#3A2F24; --accent:#E3B25A; --cap:#A8703A; --nut:#E3B25A; --draft:#E3B25A; --live:#9DB86A; --unlisted:#9DB9C9; color-scheme:dark }
 
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip}
@@ -80,6 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .tab:hover{color:var(--ink)}
 .tab .n{font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.04em;border:1.5px solid currentColor;border-radius:999px;padding:1px 8px;line-height:1.4}
+@media (max-width:480px){ .tabs{gap:0} .tab{padding-inline:7px;font-size:1.08rem;gap:5px} .tab .n{padding-inline:6px} }
 .panel{padding-block:8px 48px}
 .panel:focus-visible{outline:none}
 
@@ -94,6 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .meta{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--muted)}
 .meta .tag{color:var(--draft)}
 .meta .tag.live{color:var(--live)}
+.meta .tag.unlisted{color:var(--unlisted)}
 .meta .check{color:var(--live)}.meta .check.no{color:var(--draft)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .btn{display:inline-block;text-decoration:none;border-radius:999px;padding:9px 18px;font-weight:600;font-size:.92rem;white-space:nowrap;border:1.5px solid var(--ink)}
@@ -137,6 +139,7 @@ footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:n
     <dl class="facts mono">
       <dt>Drafts</dt><dd id="f-drafts"></dd>
       <dt>Published</dt><dd id="f-live"></dd>
+      <dt>Unlisted</dt><dd id="f-unlisted"></dd>
       <dt>Open to</dt><dd>Only you</dd>
     </dl>
   </div>
@@ -158,12 +161,15 @@ footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:n
   <div class="tabs" role="tablist" aria-label="Acorns">
     <button class="tab" role="tab" id="tab-drafts" aria-controls="drafts" aria-selected="true">Drafts <span class="n" id="n-drafts"></span></button>
     <button class="tab" role="tab" id="tab-published" aria-controls="published" aria-selected="false" tabindex="-1">Published <span class="n" id="n-published"></span></button>
+    <button class="tab" role="tab" id="tab-unlisted" aria-controls="unlisted" aria-selected="false" tabindex="-1">Unlisted <span class="n" id="n-unlisted"></span></button>
   </div>
   <section class="panel" role="tabpanel" id="drafts" aria-labelledby="tab-drafts" tabindex="0"></section>
   <section class="panel" role="tabpanel" id="published" aria-labelledby="tab-published" tabindex="0" hidden></section>
+  <section class="panel" role="tabpanel" id="unlisted" aria-labelledby="tab-unlisted" tabindex="0" hidden></section>
 
   <footer class="mono">
     <p><b>Publish</b> opens a ready-made GitHub issue. Submitting it marks the acorn published, gives it its own address and hangs it in the gallery; the issue then shows the link and closes itself.</p>
+    <p><b>Unlist</b> takes an acorn off the home page but keeps its address working, and <b>List</b> puts it back. <b>Publish unlisted</b> skips the home page from the start. Anyone with the link can open an unlisted acorn, and a public repo still shows its files, so don't use it for anything private.</p>
     <p><b>Save</b> works the same way for the featured acorn. It stays featured through its last day, then the newest acorn takes over by itself. With no last day, it stays until you change it.</p>
     <p>Drafts here share one address, so anything a draft saves in your browser while you preview is shared with the other drafts.</p>
   </footer>
@@ -195,9 +201,16 @@ function thumb(a, href) {
     : `<svg viewBox="0 0 160 120" aria-hidden="true"><g transform="translate(80 50) rotate(${(hash(a.name) % 50) - 25}) scale(.62)"><path d="${NUT}" fill="${nut}"/><path d="${CAP}" fill="${cap}"/><rect x="-5" y="-60" width="10" height="20" rx="3" fill="${cap}"/></g></svg>`;
   return `<a class="thumb" href="${esc(href)}" target="_blank" rel="noopener" style="--pbg:${bg}" tabindex="-1" aria-hidden="true">${inner}</a>`;
 }
-const publishUrl = a => REPO + '/issues/new?' + new URLSearchParams({
-  title: 'Publish ' + a.name,
-  body: `Submitting this issue publishes the **${a.title}** acorn at ${live(a)} and lists it in the gallery.\n\nOnly the repo's owner or collaborators can publish this way. The issue closes itself when it's done.`
+const publishUrl = (a, unlisted) => REPO + '/issues/new?' + new URLSearchParams({
+  title: 'Publish ' + a.name + (unlisted ? ' unlisted' : ''),
+  body: `Submitting this issue publishes the **${a.title}** acorn at ${live(a)} ${unlisted ? "but keeps it off the gallery's home page. Anyone with the link can open it." : 'and lists it in the gallery.'}\n\nOnly the repo's owner or collaborators can publish this way. The issue closes itself when it's done.`
+});
+// .github/workflows/listing.yml acts on these two titles
+const listingUrl = (a, unlist) => REPO + '/issues/new?' + new URLSearchParams({
+  title: (unlist ? 'Unlist ' : 'List ') + a.name,
+  body: (unlist ? `Submitting this issue takes the **${a.title}** acorn off the gallery's home page. ${live(a)} keeps working for anyone with the link.`
+                : `Submitting this issue lists the **${a.title}** acorn on the gallery's home page.`)
+    + "\n\nOnly the repo's owner or collaborators can do this. The issue closes itself when it's done."
 });
 const row = (a, href, tag, acts) => `<li class="row">
   ${thumb(a, href)}
@@ -209,24 +222,30 @@ const row = (a, href, tag, acts) => `<li class="row">
   <div class="acts">${acts}</div>
 </li>`;
 // Publish only appears once the acorn has a current privacy stamp (tools/privacy.py).
-const draftCard = a => row(a, a.name + '/', '<span class="tag">Draft</span>' + (a.checked
+const draftCard = a => row(a, a.name + '/', `<span class="tag">Draft${a.unlisted ? ', will be unlisted' : ''}</span>` + (a.checked
     ? `<span class="check">Privacy checked ${esc(fmt(a.checked))}</span>`
     : `<span class="check no">Not privacy-checked yet, so it can't be published</span>`),
   `<a class="btn" href="${esc(a.name)}/" target="_blank" rel="noopener">Preview</a>
-   ${a.checked ? `<a class="btn solid publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>` : ''}`);
-const liveCard = a => row(a, live(a), `<span class="tag live">Published</span><span style="text-transform:none;letter-spacing:0">${esc(a.name)}.{{DOMAIN}}</span>`,
-  `<a class="btn" href="${esc(live(a))}" target="_blank" rel="noopener">Open ↗</a>`);
+   ${a.checked ? `<a class="btn${a.unlisted ? ' solid' : ''} publish" href="${esc(publishUrl(a, true))}" target="_blank" rel="noopener">Publish unlisted…</a>` : ''}
+   ${a.checked && !a.unlisted ? `<a class="btn solid publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>` : ''}`);
+const liveCard = a => row(a, live(a), `${a.unlisted ? '<span class="tag unlisted">Unlisted</span>' : '<span class="tag live">Published</span>'}<span style="text-transform:none;letter-spacing:0">${esc(a.name)}.{{DOMAIN}}</span>`,
+  `<a class="btn" href="${esc(live(a))}" target="_blank" rel="noopener">Open ↗</a>
+   <a class="btn" href="${esc(listingUrl(a, !a.unlisted))}" target="_blank" rel="noopener">${a.unlisted ? 'List' : 'Unlist'}…</a>`);
 const empty = (title, text) => `<div class="empty"><svg fill="currentColor" aria-hidden="true"><use href="#mark"/></svg><strong>${title}</strong><span>${text}</span></div>`;
 
 const newest = (x, y) => (y.gathered || '').localeCompare(x.gathered || '');
 const drafts = ACORNS.filter(a => !a.published).sort(newest);
-const pub = ACORNS.filter(a => a.published).sort(newest);
+const pub = ACORNS.filter(a => a.published && !a.unlisted).sort(newest);  // what the home page lists
+const unlisted = ACORNS.filter(a => a.published && a.unlisted).sort(newest);
 $('f-drafts').textContent = $('n-drafts').textContent = drafts.length;
 $('f-live').textContent = $('n-published').textContent = pub.length;
+$('f-unlisted').textContent = $('n-unlisted').textContent = unlisted.length;
 $('drafts').innerHTML = drafts.length ? `<ul class="list">${drafts.map(draftCard).join('')}</ul>`
   : empty('No drafts right now', 'New acorns land here first, out of sight until you publish them.');
 $('published').innerHTML = pub.length ? `<ul class="list">${pub.map(liveCard).join('')}</ul>`
   : empty('Nothing published yet', 'Works you publish from the Drafts tab show up here.');
+$('unlisted').innerHTML = unlisted.length ? `<ul class="list">${unlisted.map(liveCard).join('')}</ul>`
+  : empty('Nothing unlisted', 'Unlist a published acorn to take it off the home page and keep its link working.');
 
 /* Now showing: the same choice the home page makes (gallery/index.html), and a form to change it.
    Saving opens a ready-made issue that .github/workflows/feature.yml acts on. */
@@ -265,7 +284,7 @@ if (pub.length) {
 
 /* Tabs: click or arrow keys; the choice stays in the address. The hash isn't
    the panel's id, or the browser would scroll past the controls above on load. */
-const tabs = [$('tab-drafts'), $('tab-published')];
+const tabs = [$('tab-drafts'), $('tab-published'), $('tab-unlisted')];
 function select(tab, focus) {
   for (const t of tabs) {
     const on = t === tab;
@@ -274,15 +293,16 @@ function select(tab, focus) {
     $(t.getAttribute('aria-controls')).hidden = !on;
   }
   if (focus) tab.focus();
-  try { history.replaceState(null, '', tab === tabs[1] ? '#show-published' : location.pathname); } catch (e) {}
+  try { history.replaceState(null, '', tab === tabs[0] ? location.pathname : '#show-' + tab.getAttribute('aria-controls')); } catch (e) {}
 }
 tabs.forEach((t, i) => {
   t.addEventListener('click', () => select(t));
   t.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i + 1) % 2], true); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true); }
   });
 });
-if (['#show-published', '#published'].includes(location.hash) || (!drafts.length && pub.length && location.hash !== '#drafts')) select(tabs[1]);
+if (location.hash === '#show-unlisted') select(tabs[2]);
+else if (['#show-published', '#published'].includes(location.hash) || (!drafts.length && pub.length && location.hash !== '#drafts')) select(tabs[1]);
 }
 </script>
 </body>

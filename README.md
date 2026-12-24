@@ -264,6 +264,29 @@ Some details:
   `python3 -m http.server --directory dist/studio`.
 - Set `"studio"` in `gallery.json` to `""` to turn the studio off.
 
+### Unlisted acorns
+
+An **unlisted** acorn is live at its own address, but the gallery's home page
+doesn't show it. Use it for a page you want to hand out by link without
+hanging it on the wall. In the studio, press **Publish unlisted** on a draft, or
+**Unlist** on a published acorn. The **Unlisted** tab holds them, and **List**
+puts one back on the home page. Like Publish, each button opens a filled-in
+GitHub issue ("Unlist tip-calc"), and submitting it runs
+[`.github/workflows/listing.yml`](.github/workflows/listing.yml), which saves the
+choice and deploys.
+
+Unlisted isn't private. Anyone with the link can open the page, and if your
+repo is public, its folder and the issue are there for anyone to read. For
+something private, see [Before you publish](#-before-you-publish).
+
+The setting is `"unlisted": true` in `site/<name>/acorn.json`. From a terminal,
+use `python3 tools/listing.py unlist tip-calc` or
+`python3 tools/listing.py list tip-calc`, then commit;
+`add_acorn.py --unlisted` sets it on a new acorn. Unlisted acorns go through the
+same privacy check as any other, and changing the setting doesn't clear the
+stamp. An unlisted acorn can't be the featured one. If you unlist the featured
+acorn, the newest listed one takes its place.
+
 ### Choose the featured acorn
 
 The home page's **Now showing** spot holds the newest acorn unless you pick
@@ -284,7 +307,8 @@ sooner, save **The newest acorn (automatic)**. From a terminal, use
 > [!IMPORTANT]
 > **Anyone with the link can open an acorn.** Search engines are asked not to
 > list them, but that isn't a lock. If your copy of this repo is public, its
-> `site/` folder lists every acorn, and your gallery's home page links them all.
+> `site/` folder lists every acorn, and your gallery's home page links all but
+> the [unlisted](#unlisted-acorns) ones.
 > Anything private needs
 > [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/)
 > in front of it, or shouldn't be published.
@@ -377,7 +401,7 @@ site/<name>/              CONTENT: one folder per acorn
   index.html              the page
   manifest.webmanifest    install info; its "name" is the title in the gallery
   icon.svg                generated letter icon
-  acorn.json              {"blurb", "gathered", "published", "checked"}; false = draft, studio only
+  acorn.json              {"blurb", "gathered", "published", "unlisted", "checked"}; "published" false = draft, studio only
   preview.jpg             screenshot of its first screen, the gallery's thumbnail
 site/featured.json        the home page's featured acorn and its last day (optional)
 gallery/                  PLATFORM: the home page template, the acorn bar and the studio
@@ -385,7 +409,7 @@ gallery/                  PLATFORM: the home page template, the acorn bar and th
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
   external-links.html     script added to every acorn so links to other sites open in a new tab
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
-  studio.html             the private studio: drafts, previews, Publish buttons, the featured acorn
+  studio.html             the private studio: drafts, previews, Publish and Unlist buttons, the featured acorn
   studio-locked.html      the studio's placeholder until its password is set
   studio-worker.js        the studio's password check, in front of every file
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
@@ -394,6 +418,8 @@ tools/
   privacy.py              the privacy stamp: scan, stamp and verify
   test_privacy.py         tests for the scan and the header that blocks outside connections
   feature.py              picks the home page's featured acorn
+  listing.py              lists or unlists a published acorn
+  test_listing.py         tests for unlisted acorns
   preview.py              screenshots an acorn's first screen with headless Chrome
   build.py                builds an acorn, the home page or the studio into dist/
   deploy.sh               publishes acorns, then refreshes the home page and the studio

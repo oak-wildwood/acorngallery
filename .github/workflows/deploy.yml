@@ -34,6 +34,8 @@ jobs:
         run: ./tools/deploy.sh --all --build-only
       - name: Test the privacy scan
         run: python3 tools/test_privacy.py
+      - name: Test unlisted acorns
+        run: python3 tools/test_listing.py
       - name: Privacy check
         env:
           EVENT: ${{ github.event_name }}

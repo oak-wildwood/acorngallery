@@ -12,7 +12,7 @@ published, and stays published in git history and forks after you delete it.
 
 Content and platform are separate. **Content** is the acorns in `site/<name>/`
 (one folder each; `acorn.json` holds the home page blurb, date and
-`published` flag). **Platform**
+`published` and `unlisted` flags). **Platform**
 is everything that serves them: `gallery/` (the home page template and the acorn
 bar), `shared/` (headers, robots, 404), `tools/` and `gallery.json` (gallery name,
 subdomain, home page Worker name, repo link, wrangler version). Publishing an acorn never edits
@@ -66,9 +66,10 @@ names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, 
 
 Merging to `main` deploys (`.github/workflows/deploy.yml`, when the repo has the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). So work on a branch
-and open a pull request; never push to `main` directly. The two exceptions are
+and open a pull request; never push to `main` directly. The three exceptions are
 workflows the owner triggers from the studio, which commit to `main` and start a
-deploy: `.github/workflows/publish.yml` flips an acorn's `published` flag, and
+deploy: `.github/workflows/publish.yml` flips an acorn's `published` flag,
+`.github/workflows/listing.yml` flips its `unlisted` flag, and
 `.github/workflows/feature.yml` saves the featured acorn in `site/featured.json`. Pull requests only
 build, print the privacy report and require a current privacy stamp for each
 changed acorn. `./tools/deploy.sh` still works locally for
@@ -90,6 +91,10 @@ repos without the secrets, and the same ask-first rule applies to both paths.
   hand-edit a list into `gallery/index.html`; change `acorn.json` or the manifest.
 - The "Now showing" acorn is the owner's pick in `site/featured.json`, or the newest
   acorn. Change it only when the owner asks, with `python3 tools/feature.py`.
+- An unlisted acorn (`"unlisted": true`) is public at its own address, but nothing
+  on the home page may mention it: no name, blurb or screenshot. It isn't
+  private, so every privacy rule applies. List or unlist one only when the owner
+  asks, with `python3 tools/listing.py`.
 - Each acorn's content can be owned by whoever built it; change the publishing
   setup around a page without rewriting the page itself unless asked.
 

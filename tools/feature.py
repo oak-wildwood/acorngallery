@@ -31,6 +31,8 @@ def save(name, until=None):
     acorn = next((a for a in build.published() if a["name"] == name), None)
     if not acorn:
         sys.exit(f'"{name}" isn\'t a published acorn, so nothing changed.')
+    if acorn["unlisted"]:
+        sys.exit(f'"{name}" is unlisted, so the home page can\'t feature it. List it first. Nothing changed.')
     choice = {"name": name}
     if until:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", until):
