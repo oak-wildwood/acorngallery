@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="An interactive care guide for new diesel owners.">
+<title>Diesel Basics</title>
+<style>
+/* ---------- Palette ---------- */
+:root{
+  color-scheme:light dark;
+  --bg:#f3e9d4;--card:#fcf7ea;--ink:#2a2925;--soft:#5c564a;--line:#d6c7a8;
+  --rust:#9c3f1b;--green:#23503d;--on-accent:#fff8e8;--gold:#e0a63a;
+  --tint:#ead9b8;--warnbg:#f6d9c6;--okbg:#d5e3cf;
+  --paint:#b5512a;--trim:#f3e2bd;--glass:#bcd0c4;--tire:#24231f;--fuel:#d58f2c;
+  --display:Superclarendon,"Rockwell Nova",Rockwell,"Roboto Slab","Bookman Old Style",Georgia,serif;
+  --body:"Avenir Next","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+}
+.green{--bg:#1f4636;--card:#285643;--ink:#f6ecd6;--soft:#d3dcc6;--line:#4a7562;--rust:#f6b48c;--green:#bfe0c4;--on-accent:#1c2a22;--tint:#28533f;--warnbg:#5d3a28;--okbg:#386a54}
+.char{--bg:#2b2a27;--card:#383631;--ink:#f6ecd6;--soft:#d2c8b3;--line:#5b564b;--rust:#f2a274;--green:#a9d3b1;--on-accent:#22211e;--tint:#46433c;--warnbg:#5b3625;--okbg:#30503f}
+.rust{--bg:#8a3716;--card:#9a4320;--ink:#fff4e0;--soft:#fbdcc4;--line:#c17850;--rust:#ffd9b0;--green:#d9efcf;--on-accent:#3a1a0b;--tint:#7a2e10}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1d1f1b;--card:#292c26;--ink:#f1e7d1;--soft:#c5bca7;--line:#474a40;--rust:#ee9767;--green:#9bcca6;--on-accent:#1b1d19;--tint:#363a32;--warnbg:#52301f;--okbg:#2a4838;--paint:#c0592f}
+  .green{--bg:#17352a;--card:#214537;--line:#3b6453;--tint:#2b5443}
+  .char{--bg:#131411;--card:#24251f;--line:#46463b;--tint:#33342c}
+  .rust{--bg:#692a11;--card:#7b3518;--line:#a45f3a;--tint:#8a4122}
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body)}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance;font-weight:700}
+p{margin:0}
+svg{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--rust);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--card);padding:10px 16px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1040px,100% - 40px);margin-inline:auto}
+section{background:var(--bg);color:var(--ink);padding:clamp(56px,9vw,104px) 0}
+.head{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin-bottom:30px}
+.num{grid-row:1;display:grid;place-items:center;width:58px;height:58px;border-radius:12px;background:var(--rust);color:var(--on-accent);
+  font:700 1.8rem/1 var(--display);box-shadow:inset 0 0 0 3px var(--rust),inset 0 0 0 5px var(--on-accent)}
+.head h2{font-size:clamp(1.55rem,4.6vw,2.5rem)}
+.head p{grid-column:1/-1;max-width:62ch;margin-top:10px;font-size:1.125rem}
+.two{display:grid;gap:28px}
+@media (min-width:820px){.two{grid-template-columns:1.08fr 1fr;gap:48px;align-items:center}.two.top{align-items:start}}
+.stack>*+*{margin-top:18px}
+.rule{background:var(--tint);border-radius:12px;padding:16px 18px}
+.rule b,.kick{color:var(--rust)}
+.fine{font-size:.9375rem;color:var(--soft)}
+
+/* Text that swaps on screen, and prints in full */
+.pick>*:not(.on){display:none}
+
+/* Expand / collapse */
+.more{border-top:1px solid var(--line)}
+.more:last-child{border-bottom:1px solid var(--line)}
+.more>button{display:flex;width:100%;align-items:center;gap:12px;justify-content:space-between;min-height:52px;padding:12px 2px;background:none;border:0;text-align:left;font-weight:650}
+.sign{flex:none;width:20px;height:20px;position:relative;color:var(--rust)}
+.sign::before,.sign::after{content:"";position:absolute;left:3px;right:3px;top:9px;height:2.5px;border-radius:2px;background:currentColor;transition:transform .25s}
+.sign::after{transform:rotate(90deg)}
+[aria-expanded=true] .sign::after{transform:rotate(0)}
+.panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s .3s}
+.panel>div{overflow:hidden;min-height:0}
+.panel>div>p{padding:0 2px 16px;max-width:60ch}
+.open>.panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease}
+
+/* Two-way switch */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--tint);border:0;margin:0;min-width:0}
+.seg label{position:relative;display:block;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:46px;padding:6px 10px;border-radius:9px;text-align:center;font-weight:650;line-height:1.25;transition:background .2s,color .2s}
+.seg input:checked+span{background:var(--green);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:3px solid var(--rust);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border-radius:10px;border:2px solid var(--rust);background:var(--rust);color:var(--on-accent);font-weight:700}
+.btn.alt{background:transparent;color:var(--rust)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* ---------- Hero ---------- */
+.hero{background:#1f4636;color:#f6ecd6;overflow:hidden}
+.hero .wrap{padding:clamp(44px,8vw,84px) 0 28px}
+.hero h1{font-size:clamp(2.6rem,11vw,5.4rem);line-height:1;letter-spacing:-.02em}
+.hero .lede{font:700 clamp(1.15rem,3.2vw,1.6rem)/1.35 var(--display);color:#f2c069;margin:16px 0 18px;text-wrap:balance}
+.hero .intro{max-width:56ch;font-size:1.125rem}
+.scene{width:100%;height:clamp(210px,34vw,400px)}
+.scene .wheel{animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}
+.scene .bob{animation:bob 1.4s ease-in-out infinite}
+.scene .dash{animation:dash 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-1.5px)}}
+@keyframes dash{to{stroke-dashoffset:-60}}
+
+/* ---------- Road nav ---------- */
+.nav{position:sticky;top:0;z-index:10;background:#2b2a27;color:#f6ecd6;padding-top:20px;box-shadow:0 3px 0 #e0a63a}
+.nav .lane{position:relative;width:min(1040px,100% - 12px);margin-inline:auto}
+.nav .lane::before{content:"";position:absolute;left:0;right:0;top:-3px;height:2px;background:repeating-linear-gradient(90deg,#e0a63a 0 12px,transparent 12px 22px)}
+.nav .mini{position:absolute;top:-19px;left:0;width:34px;height:17px;margin-left:-17px;will-change:transform}
+.nav ol{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);margin:0;padding:0}
+.nav a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;color:inherit;text-decoration:none;font-weight:600;font-size:.9375rem}
+.nav a i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:7px;font:700 1rem/1 var(--display);background:#46433c;transition:background .2s,color .2s}
+.nav a i svg{width:16px;height:16px}
+.nav a:hover i{background:#5f5b50}
+.nav a[aria-current] i{background:#e0a63a;color:#22211e}
+.nav a span{display:none}
+.nav :focus-visible{outline-color:#f2c069;outline-offset:-3px}
+@media (min-width:860px){.nav a span{display:inline}}
+
+/* ---------- Winter plan ---------- */
+.sub{font-size:clamp(1.3rem,3.4vw,1.7rem);margin-bottom:18px;scroll-margin-top:12px}
+.subp{margin:-8px 0 24px;max-width:62ch}
+.plan{margin-bottom:56px}
+.plan ol,.plan ul{list-style:none;margin:0;padding:0}
+.plan ol{display:grid;gap:26px;margin-bottom:28px}
+.plan h4{font:700 1.15rem/1.2 var(--display);margin:0;padding-bottom:10px;border-bottom:3px solid var(--gold)}
+.plan a{display:block;padding:11px 0;color:inherit;border-bottom:1px solid var(--line);text-decoration:underline;text-decoration-color:var(--rust);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.plan a:hover{color:var(--rust)}
+@media (min-width:820px){.plan ol{grid-template-columns:repeat(3,1fr);gap:36px}}
+@media print{.plan ol{grid-template-columns:repeat(3,1fr);gap:18px}.plan a{padding:3px 0;border:0;text-decoration:none}}
+
+/* ---------- 1 Gauge ---------- */
+.dash-card{background:#2b2a27;color:#f6ecd6;border-radius:22px;padding:22px 20px 26px;box-shadow:inset 0 0 0 5px #46433c}
+.needle{transform:rotate(var(--a,0deg));transform-origin:160px 160px;transition:transform .45s cubic-bezier(.3,1.25,.5,1)}
+.drops{transition:opacity .4s}
+.minutes{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0 4px;font-weight:650}
+.minutes output{font:700 1.5rem/1 var(--display);color:#f2c069;font-variant-numeric:tabular-nums;white-space:nowrap}
+.range{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;display:block}
+.range::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#c65f33 0 33.3%,#d9a13b 33.3% 66.6%,#6fae80 66.6%)}
+.range::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#c65f33 0 33.3%,#d9a13b 33.3% 66.6%,#6fae80 66.6%)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:#f6ecd6;border:5px solid #2b2a27;box-shadow:0 0 0 2px #f6ecd6}
+.range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#f6ecd6;border:5px solid #2b2a27;box-shadow:0 0 0 2px #f6ecd6}
+.range:focus-visible{outline-color:#f2c069}
+.ticks{display:grid;grid-template-columns:repeat(3,1fr);font-size:.875rem;line-height:1.3;color:#d2c8b3;text-align:center;gap:6px}
+.stage{min-height:9.6em;border-radius:14px;padding:18px 20px;background:var(--card);transition:background .3s}
+.stage[data-s="1"]{background:var(--warnbg)}
+.stage[data-s="2"],.stage[data-s="3"]{background:var(--okbg)}
+.stage h3{font-size:1.25rem;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.stage h3 svg{width:24px;height:24px;flex:none}
+
+/* ---------- 2 Battery ---------- */
+.wire{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.flow{stroke:var(--gold);stroke-width:2;stroke-dasharray:3 11;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.part{cursor:pointer;outline:none}
+.part .face{fill:var(--card);stroke:var(--line);stroke-width:2;transition:fill .2s,stroke .2s}
+.part:hover .face{stroke:var(--rust)}
+.part[aria-pressed=true] .face{fill:var(--tint);stroke:var(--rust);stroke-width:4}
+.part:focus-visible .face{stroke:var(--ink);stroke-width:5}
+.part text{font:700 14px var(--body);fill:var(--ink);text-anchor:middle}
+.ink{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.explain{background:var(--card);border-radius:14px;padding:18px 20px;min-height:9.4em}
+.explain h3{font-size:1.2rem;margin-bottom:6px}
+.chart{margin-top:44px;padding-top:36px;border-top:2px dashed var(--line)}
+.chart h3{font-size:1.35rem;margin-bottom:14px}
+.plot text{font:600 13px var(--body);fill:var(--soft)}
+.plot path.s{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;opacity:.22;transition:opacity .25s}
+.plot path.s.on{opacity:1;stroke-dasharray:1;animation:draw 1.3s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+.chart .seg{background:var(--card)}
+
+/* ---------- 3 Road ---------- */
+.road{position:relative;list-style:none;margin:0;padding:0 0 0 78px}
+.road::before{content:"";position:absolute;left:0;top:0;bottom:0;width:54px;border-radius:14px;background:
+  repeating-linear-gradient(#e0a63a 0 18px,transparent 18px 36px) 50% 0/4px 100% no-repeat,#23221f}
+.road li.rig{position:absolute;left:12px;top:0;width:30px;height:52px;transform:translateY(var(--y,8px));transition:transform .55s cubic-bezier(.45,.05,.3,1)}
+.road li{position:relative;border-bottom:1px solid var(--line)}
+.road li:last-child{border:0}
+.road button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 0;background:none;border:0;text-align:left;font:700 1.125rem/1.3 var(--display)}
+.road button>svg:first-child{width:34px;height:34px;flex:none;color:var(--rust)}
+.road button>span:first-of-type{flex:1}
+.road .panel p{padding-left:48px}
+.road .seen{display:none;color:var(--green)}
+.road li.been .seen{display:inline}
+@media (max-width:480px){.road{padding-left:64px}.road::before{width:46px}.road li.rig{left:8px}.road .panel p{padding-left:0}}
+
+/* ---------- 4 Fuel ---------- */
+.tank{background:var(--card);border-radius:18px;padding:20px}
+.tank .level{transition:transform 1s cubic-bezier(.4,0,.2,1)}
+.tank .air{transition:opacity .6s}
+.breath{animation:breath 5s ease-in-out infinite}
+.drip{animation:drip 2.6s ease-in infinite}
+.day{animation:day 5s ease-in-out infinite}.night{animation:day 5s ease-in-out -2.5s infinite}
+@keyframes breath{0%,100%{transform:translateY(-9px)}50%{transform:translateY(9px)}}
+@keyframes drip{0%{transform:translateY(0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(38px);opacity:0}}
+@keyframes day{0%,100%{opacity:1}50%{opacity:0}}
+.tank.full .many{opacity:0}
+.many{transition:opacity .6s}
+.cards{display:grid;gap:16px;margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+@media (min-width:1000px){.cards{grid-template-columns:repeat(6,1fr)}.cards>*{grid-column:span 2}.cards>:nth-child(n+4){grid-column:span 3}}
+.flip{display:block;padding:0;border:0;background:none;text-align:left;perspective:1100px;border-radius:16px}
+.flip .in{display:grid;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+.flip .face2{grid-area:1/1;display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:var(--card);border:2px solid var(--line);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .bk{transform:rotateY(180deg);background:var(--tint);border-color:var(--tint)}
+.flip[aria-pressed=true] .in{transform:rotateY(180deg)}
+.flip:hover .face2{border-color:var(--rust)}
+.flip .ic{width:58px;height:58px;color:var(--rust)}
+.flip .t{font:700 1.25rem/1.2 var(--display)}
+.flip .tag{align-self:flex-start;border-radius:6px;padding:3px 10px;font-size:.875rem;font-weight:700;background:var(--green);color:var(--on-accent)}
+.flip .tag.pump{background:var(--gold);color:#2a2925}
+.flip .turn{margin-top:auto;padding-top:8px;font-size:.9375rem;font-weight:650;color:var(--rust)}
+.pumpnote{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:22px;padding:20px;border-radius:16px;background:var(--gold);color:#2a2925}
+.pumpnote svg{width:54px;height:66px}
+.pumpnote b{display:block;font:700 1.15rem/1.3 var(--display)}
+
+/* Search links beside the first mention of each item */
+.buy{color:inherit;font-weight:650;text-decoration:underline;text-decoration-color:var(--rust);text-decoration-thickness:2px;text-underline-offset:3px}
+.buy:hover,.find:hover{color:var(--rust)}
+.withlink{position:relative;display:grid}
+.find{position:absolute;right:22px;bottom:9px;display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ink);font-size:.9375rem;font-weight:650;text-decoration:underline;text-decoration-color:var(--rust);text-decoration-thickness:2px;text-underline-offset:3px;opacity:0;visibility:hidden}
+.flip[aria-pressed=true]+.find{opacity:1;visibility:visible;transition:opacity .2s .4s}
+
+/* Shopping list */
+.shop{margin-top:44px}
+.shop h3{scroll-margin-top:12px;font-size:1.35rem;margin-bottom:6px}
+.shop ul{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.shop a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 2px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.shop b,.shop b+span{display:block}
+.shop b{text-decoration:underline;text-decoration-color:var(--rust);text-underline-offset:4px}
+.shop b+span{color:var(--soft);font-size:.9375rem}
+.shop a:hover b{color:var(--rust)}
+.shop svg{width:24px;height:24px;flex:none;color:var(--rust)}
+@media (min-width:820px){.shop ul{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}}
+@media print{.shop svg,.shop>p,.shop .sr{display:none}.shop a{padding:4px 0}}
+
+/* ---------- 5 Stepper ---------- */
+.bench{background:var(--card);border-radius:20px;padding:20px}
+.bar{height:12px;border-radius:6px;background:var(--tint);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(var(--p,.14));transition:transform .4s ease}
+.count{display:flex;justify-content:space-between;font-weight:650;margin-bottom:8px}
+.steps{list-style:none;margin:0;padding:0;min-height:11.5em}
+.steps h3{font-size:1.4rem;margin-bottom:8px}
+.steps .tip{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--okbg);font-weight:600}
+.ctl{display:flex;gap:12px;margin-top:18px}
+.ctl .btn{flex:1}
+.fx *{transition:transform .6s ease,opacity .45s ease}
+.fx .lab{font:650 13px var(--body);fill:var(--soft);text-anchor:middle}
+.valve{transform-box:fill-box;transform-origin:center}
+.fx.shut .valve{transform:rotate(90deg)}
+.fx .tray,.fx .newf,.fx .oil,.fx .run,.fx .ring{opacity:0}
+.fx .tray{transform:translateY(24px)}
+.fx.tray-on .tray{opacity:1;transform:none}
+.oldf{transform-box:fill-box;transform-origin:center}
+.fx.off .oldf{opacity:0;transform:translate(-64px,52px) rotate(-24deg)}
+.fx.s3 .oldf{opacity:1;transform:translate(-58px,40px) rotate(-18deg)}
+.fx.new .newf{opacity:1;transform:translateY(34px)}
+.fx.new.on .newf{transform:none}
+.fx.s4 .oil,.fx.s6 .ring,.fx.s7 .run{opacity:1}
+.fx.s7 .run{animation:bob .5s ease-in-out infinite}
+.bub{opacity:0}
+.bulb{transform-box:fill-box;transform-origin:center;transition:transform .16s ease!important}
+.bulb.squeeze{transform:scaleY(var(--sq,.55))}
+.pump{margin-top:14px;display:grid;gap:10px}
+.pump[hidden]{display:none}
+.firm{height:10px;border-radius:5px;background:var(--tint);overflow:hidden}
+.firm i{display:block;height:100%;background:var(--green);transform-origin:left;transform:scaleX(var(--f,0));transition:transform .25s}
+
+/* ---------- 6 Checklist ---------- */
+.lot{background:#1b2f35;border-radius:20px;overflow:hidden}
+.lot svg{width:100%}
+@media (min-width:820px){.lot{position:sticky;top:96px}}
+.lot .win{fill:#5b6d66;transition:fill .5s}
+.lot.done .win{fill:#f7c65b}
+.pin circle{fill:#f6ecd6;stroke:#9c3f1b;stroke-width:2;transition:fill .3s,stroke .3s}
+.pin text{font:700 11px var(--body);fill:#2a2925;text-anchor:middle}
+.pin path{fill:none;stroke:#fff8e8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pin.ok circle{fill:#23503d;stroke:#bfe0c4}.pin.ok text{opacity:0}.pin.ok path{opacity:1}
+.snow{animation:snow 9s linear infinite}
+@keyframes snow{from{transform:translateY(-130px)}to{transform:translateY(0)}}
+.todo{list-style:none;margin:0;padding:0}
+.todo>li{border-top:1px solid var(--line);padding:6px 0}
+.todo>li:last-child{border-bottom:1px solid var(--line)}
+.todo label{display:grid;grid-template-columns:32px 1fr;gap:2px 14px;padding:10px 0 4px;cursor:pointer;align-items:center}
+.todo input{appearance:none;-webkit-appearance:none;width:32px;height:32px;margin:0;border:2.5px solid var(--rust);border-radius:8px;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.todo input::before{content:"";width:16px;height:9px;border:solid var(--on-accent);border-width:0 0 4px 4px;transform:translateY(-2px) rotate(-45deg) scale(0);transition:transform .2s}
+.todo input:checked{background:var(--green);border-color:var(--green)}
+.todo input:checked::before{transform:translateY(-2px) rotate(-45deg) scale(1)}
+.todo b{font:700 1.2rem/1.2 var(--display)}
+.todo label span{grid-column:2}
+.todo .more{border:0;margin-left:46px}
+.todo .more>button{min-height:44px;padding:4px 0;justify-content:flex-start;color:var(--rust)}
+.tally{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;min-height:52px}
+.tally p{font-weight:650;flex:1 1 200px}
+
+/* ---------- Mechanic ---------- */
+.mech{display:grid;gap:34px}
+@media (min-width:820px){.mech{grid-template-columns:1fr 1fr;gap:56px}}
+.mech h3{font-size:1.4rem;margin-bottom:12px}
+.mech ul{list-style:none;margin:16px 0 0;padding:0}
+.mech li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.mech li svg{width:26px;height:26px;color:var(--rust)}
+.diy{margin-top:36px}
+footer{background:#2b2a27;color:#f6ecd6;padding:52px 0 110px;text-align:center}
+footer p{font:700 1.3rem/1.45 var(--display);max-width:32ch;margin-inline:auto;text-wrap:balance}
+footer .rider{width:110px;height:55px;margin:0 auto 18px}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Print: everything open, ink-friendly ---------- */
+@media print{
+  :root,.green,.char,.rust{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#444;--line:#bbb;--rust:#8a3716;--green:#23503d;--on-accent:#fff;--tint:#f4f1ea;--warnbg:#f4f1ea;--okbg:#f4f1ea}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  body{font-size:10.5pt;line-height:1.45}
+  acorn-bar,.nav,.skip,.scene,.seg,.range,.minutes,.ticks,.ctl,.count,.bar,.pump,.turn,.sign,.rig,.road::before,.tally,.screen{display:none!important}
+  .hero,footer{background:#fff;color:#111}
+  .hero .lede{color:#8a3716}
+  .hero .wrap{padding:0 0 8px}
+  .hero h1{font-size:30pt}
+  section{padding:16px 0}
+  .head{margin-bottom:12px;break-after:avoid}
+  .num{width:38px;height:38px;font-size:1.2rem;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .two{display:block}
+  .two>*+*{margin-top:12px}
+  .pick>*:not(.on){display:block}
+  .pick>*{margin-bottom:10px;break-inside:avoid}
+  .stage,.explain,.steps{min-height:0;padding:0;background:none!important}
+  .panel{grid-template-rows:1fr!important;visibility:visible!important}
+  .more>button,.road button{min-height:0;padding:6px 0}
+  .more,.road li,.todo>li,.flip,.mech li{break-inside:avoid}
+  .road{padding-left:0}
+  .cards{grid-template-columns:1fr 1fr;margin-top:16px}.cards>*{grid-column:auto!important}.find{display:none}
+  .flip .in{display:block;transform:none!important}
+  .flip .face2{position:static;transform:none!important;border:0;padding:4px 0;background:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+  .flip .bk .t{display:none}
+  .flip .ic{width:30px;height:30px}
+  .dash-card,.lot,.tank svg,.bench svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .dash-card svg,.lot svg,.tank svg,.bench svg,.diagram,.plot{max-width:300px;margin-inline:auto}
+  .plot path.s{opacity:1}
+  .pumpnote{background:#fff;border:2px solid #111;break-inside:avoid}
+  .mech{grid-template-columns:1fr 1fr;gap:24px}
+  footer{padding:16px 0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#s1">Skip to the guide</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="schoolie" viewBox="0 0 220 110">
+    <path d="M24 16V3h110v13M24 9.5h110M46 3v13M68 3v13M90 3v13M112 3v13" fill="none" stroke="#c9b48a" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M34 20v5M79 20v5M124 20v5" stroke="#5b4426" stroke-width="4"/><path d="M18 15h122v6H18z" fill="#a87a45"/>
+    <path d="M8 86V36q0-12 12-12h130q10 0 13 8l9 25h26q14 0 14 14v15z" fill="var(--paint)"/>
+    <path d="M8 36q0-12 12-12h130q10 0 13 8l1 3H8z" fill="var(--trim)"/>
+    <path d="M8 61h117M8 70h117" stroke="#2a2925" stroke-width="2.6"/>
+    <g fill="var(--glass)"><rect x="16" y="39" width="17" height="17" rx="3"/><rect x="38" y="39" width="17" height="17" rx="3"/><rect x="60" y="39" width="17" height="17" rx="3"/><rect x="82" y="39" width="17" height="17" rx="3"/><rect x="104" y="39" width="17" height="17" rx="3"/><path d="M149 39h11l6 17h-17z"/><rect x="129" y="39" width="15" height="42" rx="3"/></g><path d="M136.5 39v42" stroke="#2a2925" stroke-width="1.8"/>
+    <path d="M2 15v47M9 15v47M2 24h7M2 34h7M2 44h7M2 54h7M2 15q0-6 6-6h16" fill="none" stroke="#c9b48a" stroke-width="2"/>
+    <circle cx="204" cy="68" r="4" fill="#f7d57e"/><path d="M4 84h212v5H4z" fill="#3a3832"/>
+  </symbol>
+  <symbol id="wheel" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="var(--tire)"/><circle cx="16" cy="16" r="7" fill="#d9cba9"/><path d="M16 10v12M10 16h12" stroke="#5b564b" stroke-width="2"/></symbol>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Diesel Basics</h1>
+    <p class="lede">A friendly care guide for new diesel owners.</p>
+    <p class="intro">New to owning a diesel truck, van, or RV? A few easy habits cover most of it: let the engine get properly hot, keep the battery charged, and look after the fuel. Storing it for the winter has its own section at the end.</p>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 330" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A converted school bus with a rooftop deck driving past rolling hills at sunset">
+    <circle cx="700" cy="150" r="88" fill="#e0a63a"/>
+    <path d="M0 190Q160 90 330 170T680 150T1010 130T1200 170V330H0z" fill="#2f6350"/>
+    <path d="M0 230Q220 150 430 215T860 200T1200 220V330H0z" fill="#3f7a5f"/>
+    <path d="M0 268H1200V330H0z" fill="#2b2a27"/>
+    <path class="dash" d="M0 301H1260" stroke="#e0a63a" stroke-width="5" stroke-dasharray="34 26"/>
+    <g fill="#183629"><path d="M330 268l20-62 20 62zM362 268l15-46 15 46zM890 268l22-70 22 70zM842 268l14-42 14 42z"/></g>
+    <g class="bob"><use href="#schoolie" x="470" y="142" width="280" height="140"/></g>
+    <g class="wheel"><use href="#wheel" x="508" y="234" width="42" height="42"/></g>
+    <g class="wheel"><use href="#wheel" x="676" y="234" width="42" height="42"/></g>
+  </svg>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <div class="lane">
+    <svg class="mini" viewBox="0 0 220 110" aria-hidden="true"><use href="#schoolie"/><use href="#wheel" x="30" y="72" width="34" height="34"/><use href="#wheel" x="162" y="72" width="34" height="34"/></svg>
+    <ol>
+      <li><a href="#s1" aria-label="1, Don't idle it cold"><i>1</i><span>Warm-up</span></a></li>
+      <li><a href="#s2" aria-label="2, Give it a real drive"><i>2</i><span>Drive</span></a></li>
+      <li><a href="#s3" aria-label="3, Keep the battery charged"><i>3</i><span>Battery</span></a></li>
+      <li><a href="#s4" aria-label="4, Take care of the fuel"><i>4</i><span>Fuel</span></a></li>
+      <li><a href="#s5" aria-label="5, Change and prime a fuel filter"><i>5</i><span>Filter</span></a></li>
+      <li><a href="#s6" aria-label="6, When to call a mechanic"><i>6</i><span>Mechanic</span></a></li>
+      <li><a href="#s7" aria-label="7, Winter storage"><i>7</i><span>Winter</span></a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<!-- 1 -->
+<section id="s1" aria-labelledby="h1"><div class="wrap">
+  <div class="head"><span class="num" aria-hidden="true">1</span><h2 id="h1">Don't idle it cold</h2>
+    <p>Give a diesel a proper hot run, or let it rest. Slide the minutes and watch what a short start leaves behind.</p></div>
+  <div class="two">
+    <div class="dash-card">
+      <svg viewBox="0 0 320 196" role="img" aria-label="Engine temperature gauge running from cold on the left to fully warm on the right">
+        <g fill="none" stroke-width="20"><path id="arcCold" stroke="#c65f33"/><path id="arcWarm" stroke="#6fae80"/></g>
+        <g id="gticks" stroke="#2b2a27" stroke-width="3"></g>
+        <g style="font:700 14px var(--body)" fill="#f6ecd6"><text x="26" y="184">Cold</text><text x="246" y="184">Fully warm</text></g>
+        <g class="drops" id="drops" fill="#8fb7c4"><path d="M118 98q9 12 0 18q-9-6 0-18zM146 72q9 12 0 18q-9-6 0-18zM178 84q9 12 0 18q-9-6 0-18zM202 106q9 12 0 18q-9-6 0-18z"/></g>
+        <g class="needle" id="needle"><path d="M160 154L58 160l102 6z" fill="#f2c069"/></g>
+        <circle cx="160" cy="160" r="13" fill="#f6ecd6"/><circle cx="160" cy="160" r="5" fill="#2b2a27"/>
+      </svg>
+      <div class="minutes"><label for="mins">Minutes of running</label><output id="minOut" for="mins">0 min</output></div>
+      <input class="range" id="mins" type="range" min="0" max="60" value="0" autocomplete="off" aria-describedby="gaugeNote">
+      <div class="ticks" aria-hidden="true"><span>Warming up</span><span>Gauge is up, keep going</span><span>Proper hot run</span></div>
+    </div>
+    <div class="stack">
+      <div class="stage pick" id="stage" data-s="0" aria-live="polite">
+        <div class="on"><h3>Engine off</h3><p>Resting is fine. Leaving a diesel alone for months is easier on it than a string of short cold starts.</p></div>
+        <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 21h20zM12 10v5M12 18v.1"/></svg>Wet stacking warning</h3><p>Stop here and unburned fuel and moisture stay inside. Mechanics call that kind of leftover fuel "wet stacking." The cure is simple: keep driving.</p></div>
+        <div><h3>Fully warm</h3><p>The gauge is all the way up. Keep driving and let it hold here for 20 minutes or more, so the moisture can boil off.</p></div>
+        <div><h3>That's a proper run</h3><p>The engine got hot and stayed hot. Moisture and unburned fuel have had time to cook out, so this start did some good.</p></div>
+      </div>
+      <p class="rule"><b>Rule of thumb:</b> drive it under load until the temperature gauge is fully up and holds there for 20+ minutes, or don't start it at all. "Under load" means the engine is working to move the vehicle.</p>
+      <div>
+        <div class="more"><button type="button"><span>Why do short starts cause wear?</span><span class="sign"></span></button><div class="panel"><div><p>In a cold engine, some fuel doesn't burn. It washes down the cylinder walls (the metal tubes the pistons slide in) and into the oil. Water droplets inside never get hot enough to boil off, either.</p></div></div></div>
+      </div>
+      <p class="fine" id="gaugeNote">The gauge is a sketch. Every engine warms at its own pace, so trust your own dash over the clock.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2 -->
+<section id="s2" class="green" aria-labelledby="h2"><div class="wrap">
+  <div class="head"><span class="num" aria-hidden="true">2</span><h2 id="h2">Give it a real drive</h2>
+    <p>One good drive, long enough to get the engine fully hot and hold it there, does things that idling never can. Tap each stop to see what it does for you.</p></div>
+  <div class="two top">
+    <ol class="road" id="road">
+      <li><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q6 7 6 11a6 6 0 0 1-12 0q0-4 6-11zM9 15a3 3 0 0 0 3 3"/></svg><span>Circulates the treated fuel <span class="seen" aria-hidden="true">✓</span></span><span class="sign"></span></button><div class="panel"><div><p>The drive pulls fresh, treated fuel through the tank, lines, filter, injection pump, and injectors (the nozzles that spray fuel into the engine). Otherwise the good stuff just sits in the tank.</p></div></div></li>
+      <li><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h9l7-4v3l-4 9H5zM8 10V7h4M21 13v2"/></svg><span>Sets up a hot oil change <span class="seen" aria-hidden="true">✓</span></span><span class="sign"></span></button><div class="panel"><div><p>Heat cooks moisture and unburned fuel out of the oil, so change it hot, right after the drive. Used diesel oil is acidic and sooty, and it can pit bearings and cams (moving metal parts) if it sits for months. Fresh oil can sit without harm.</p></div></div></li>
+      <li><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Exercises brakes and seals <span class="seen" aria-hidden="true">✓</span></span><span class="sign"></span></button><div class="panel"><div><p>Brakes, rubber seals, tires, and the driveline all get a workout. The driveline is the set of parts that carries engine power to the wheels.</p></div></div></li>
+      <li><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M10 7v3.5M10 13v.1"/></svg><span>Surfaces problems early <span class="seen" aria-hidden="true">✓</span></span><span class="sign"></span></button><div class="panel"><div><p>If something is about to fail, you'll find out while there's still time to fix it. That beats discovering it on the day you're trying to leave.</p></div></div></li>
+      <li><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM6 7V4h3v3M15 7V4h3v3M13 9l-3 4h4l-3 4"/></svg><span>Charges the batteries <span class="seen" aria-hidden="true">✓</span></span><span class="sign"></span></button><div class="panel"><div><p>A real drive gives the batteries a real charge from the alternator, the part of the engine that makes electricity.</p></div></div></li>
+      <li class="rig" aria-hidden="true" style="border:0"><svg viewBox="0 0 30 52"><path d="M7 40h16v8q0 3-3 3H10q-3 0-3-3z" fill="#9c4322"/><rect x="2" y="1" width="26" height="41" rx="5" fill="#b5512a"/><rect x="5" y="36" width="20" height="4" rx="1.5" fill="#bcd0c4"/><rect x="5" y="4" width="20" height="28" rx="1.5" fill="#a87a45" stroke="#e6d3a8" stroke-width="1.5"/><path d="M5 11h20M5 18h20M5 25h20" stroke="#6d4f31"/></svg></li>
+    </ol>
+    <div class="stack">
+      <p class="rule screen" id="roadTally" aria-live="polite"><b>0 of 5</b> stops explored.</p>
+      <div class="rule"><b>How long is long enough?</b> Until the temperature gauge is fully up and has held there for 20+ minutes. A trip around the block won't get it there.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section id="s3" aria-labelledby="h3" style="background:var(--tint)"><div class="wrap">
+  <div class="head"><span class="num" aria-hidden="true">3</span><h2 id="h3">Keep the battery charged</h2>
+    <p>If your diesel sits between drives, a small plug-in charger keeps the battery full with the engine off. Tap any part to see what it does. Only RVs and campers have a house bank, so skip that side if yours doesn't.</p></div>
+  <div class="two">
+    <svg class="diagram" viewBox="0 0 340 290" role="group" aria-label="Wiring diagram. Choose a part to learn about it.">
+      <path class="wire" stroke="var(--soft)" d="M250 58H142"/><path class="wire" stroke="#a8451f" d="M56 98V168"/><path class="wire" stroke="var(--soft)" d="M88 98V168"/>
+      <path class="wire" stroke="#a8451f" d="M126 214H214"/><path class="wire" stroke="#a8451f" d="M270 168V122"/>
+      <path class="wire flow" d="M250 58H142"/><path class="wire flow" d="M56 98V168"/>
+      <g class="ink" style="stroke:var(--ink)"><path d="M254 38v40h14q18 0 18-20t-18-20zM286 58h20M306 48v20" fill="var(--card)"/></g>
+      <text x="282" y="26" text-anchor="middle" style="font:650 13px var(--body);fill:var(--soft)">Wall power</text>
+      <text x="278" y="112" text-anchor="middle" style="font:650 13px var(--body);fill:var(--soft)">Lights, fridge</text>
+      <g class="part" role="button" tabindex="0" aria-pressed="true" aria-label="Smart maintainer"><rect class="face" x="4" y="18" width="138" height="82" rx="12"/><path class="ink" d="M76 30l-14 18h20l-14 18"/><text x="73" y="88">Maintainer</text></g>
+      <g class="part" role="button" tabindex="0" aria-pressed="false" aria-label="Starting battery"><rect class="face" x="4" y="168" width="122" height="100" rx="12"/><path class="ink" d="M36 194h58v34H36zM46 194v-7h10v7M74 194v-7h10v7M46 211h10M74 211h10M79 206v10"/><text x="65" y="254">Starting</text></g>
+      <g class="part" role="button" tabindex="0" aria-pressed="false" aria-label="Separator between the batteries"><rect class="face" x="143" y="184" width="56" height="62" rx="12"/><path class="ink" d="M152 208h10l16-10M180 208h10"/><text x="171" y="236" style="font-size:12px">Isolator</text></g>
+      <g class="part" role="button" tabindex="0" aria-pressed="false" aria-label="House battery bank"><rect class="face" x="214" y="168" width="122" height="100" rx="12"/><path class="ink" d="M226 196h44v30h-44zM280 196h44v30h-44zM234 196v-6h7v6M255 196v-6h7v6M288 196v-6h7v6M309 196v-6h7v6"/><text x="275" y="254">House bank</text></g>
+    </svg>
+    <div class="explain pick" id="parts" aria-live="polite">
+      <div class="on"><h3>Smart maintainer</h3><p>A charger that finishes the job, then holds the battery at full (called "float") for as long as you like without overcharging. Leave it plugged in through an extension cord, or through shore power (a campsite-style hookup). Look for a <a class="buy" href="https://www.google.com/search?q=smart+battery+maintainer" target="_blank" rel="noopener noreferrer">"maintainer" or "tender"<span class="sr"> (web search, opens in a new tab)</span></a>; a trickle charger is a different thing.</p></div>
+      <div><h3>Starting battery</h3><p>The battery that cranks the engine. A short idle barely replaces the energy it took to start, so a weekly start isn't much of a charge.</p></div>
+      <div><h3>Isolator, switch, or DC-DC charger</h3><p><b>RVs and campers.</b> Any one of these keeps the two battery systems apart, so lights and appliances can't pull the starting battery down. If yours share one circuit with nothing between them, it's worth fixing.</p></div>
+      <div><h3>House battery bank</h3><p><b>RVs and campers.</b> These batteries run the living space. Until the two systems are separated, use as little house power as you can. Check both batteries now and then with a multimeter, a small tool that reads voltage.</p></div>
+    </div>
+  </div>
+  <div class="chart two">
+    <div>
+      <h3 id="ch">How the charge holds up</h3>
+      <fieldset class="seg"><legend class="sr">Choose a charging routine</legend>
+        <label><input type="radio" name="chg" value="0" checked autocomplete="off"><span>Weekly idle start</span></label>
+        <label><input type="radio" name="chg" value="1" autocomplete="off"><span>Smart maintainer</span></label></fieldset>
+      <div class="pick" id="chgText" aria-live="polite" style="margin-top:16px">
+        <p class="on"><b>Weekly idle start.</b> Each start takes a bite out of the battery, and the short idle barely puts it back.</p>
+        <p><b>Smart maintainer.</b> The battery fills up, then stays there. The engine never has to run.</p>
+      </div>
+      <p class="fine" style="margin-top:12px">An illustration of the pattern, with no measured values.</p>
+    </div>
+    <svg class="plot" viewBox="0 0 400 220" role="img" aria-label="Sketch of battery charge over the weeks parked. With weekly idle starts the level drops in steps. With a smart maintainer it rises to full and stays level.">
+      <path d="M52 20V180H390" fill="none" stroke="var(--soft)" stroke-width="2"/><path d="M52 40H390" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="4 6"/>
+      <text x="44" y="45" text-anchor="end">Full</text><text x="44" y="176" text-anchor="end">Low</text><text x="221" y="206" text-anchor="middle">Weeks parked</text>
+      <path class="s on" pathLength="1" stroke="var(--rust)" id="lineIdle"/><path class="s" pathLength="1" stroke="var(--green)" d="M54 78C84 50 100 42 130 41H388"/>
+    </svg>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section id="s4" aria-labelledby="h4"><div class="wrap">
+  <div class="head"><span class="num" aria-hidden="true">4</span><h2 id="h4">Take care of the fuel</h2>
+    <p>Water, time, and cold are hard on diesel fuel. Five small jobs handle all three, and they matter most before your diesel sits for a while.</p></div>
+  <div class="tank two" id="tank">
+    <svg viewBox="0 0 340 250" role="img" aria-label="A fuel tank breathing air in and out as days and nights pass. A low tank collects many water drops; a full tank collects very few.">
+      <defs><clipPath id="tc"><rect x="30" y="82" width="280" height="146" rx="24"/></clipPath></defs>
+      <g class="day" fill="#e0a63a"><circle cx="290" cy="32" r="15"/></g><path class="night" transform="translate(-52 0)" d="M296 14a18 18 0 1 0 12 26a15 15 0 0 1-12-26z" fill="#7c94a0"/>
+      <rect x="30" y="82" width="280" height="146" rx="24" fill="var(--bg)"/>
+      <g clip-path="url(#tc)">
+        <g class="level" id="level" style="transform:translateY(112px)"><path d="M20 94q36-9 72 0t72 0t72 0t84 0V270H20z" fill="var(--fuel)"/></g>
+        <g class="many" fill="#4f8795"><path class="drip" d="M76 106q9 12 0 18q-9-6 0-18z"/><path class="drip" style="animation-delay:-.8s" d="M126 112q9 12 0 18q-9-6 0-18z"/><path class="drip" style="animation-delay:-1.6s" d="M216 108q9 12 0 18q-9-6 0-18z"/><path class="drip" style="animation-delay:-2.1s" d="M264 112q9 12 0 18q-9-6 0-18z"/></g>
+      </g>
+      <rect x="30" y="82" width="280" height="146" rx="24" fill="none" stroke="var(--ink)" stroke-width="5"/>
+      <path d="M152 80V58h36v22" fill="var(--card)" stroke="var(--ink)" stroke-width="5"/>
+      <g class="breath" fill="none" stroke="#4f8795" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M160 46V24M153 31l7-8 7 8M180 24v22M173 39l7 8 7-8"/></g>
+      <text x="92" y="38" text-anchor="middle" style="font:650 13px var(--body);fill:var(--soft)">Air in and out</text>
+    </svg>
+    <div>
+      <h3 style="font-size:1.35rem;margin-bottom:14px">Why a full tank stays drier</h3>
+      <fieldset class="seg"><legend class="sr">Choose a tank level</legend>
+        <label><input type="radio" name="tank" value="0" checked autocomplete="off"><span>Low tank</span></label>
+        <label><input type="radio" name="tank" value="1" autocomplete="off"><span>Full tank</span></label></fieldset>
+      <div class="pick" id="tankText" aria-live="polite" style="margin-top:16px">
+        <p class="on"><b>Low tank.</b> There's a lot of empty air space. As days warm and nights cool, that air moves in and out, bringing moisture with it each time.</p>
+        <p><b>Full tank.</b> There's hardly any air left to breathe. Less moisture gets in, so less water ends up in your fuel.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cards" id="cards">
+    <button type="button" class="flip" aria-pressed="false"><span class="in"><span class="face2 fr"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 42V9q0-3 3-3h15q3 0 3 3v33M4 42h27M12 12h11v9H12zM28 24h4q3 0 3 3v8a3.5 3.5 0 0 0 7 0V18l-7-7"/></svg><span class="tag">At the pump</span><span class="t">Fill up</span><span>Leave less room for damp air.</span><span class="turn">Flip for the details</span></span><span class="face2 bk"><span class="t">Fill up</span><span>Top off the tank before parking. Less empty space means less moisture, and less water in your fuel.</span><span class="turn">Flip back</span></span></span></button>
+    <div class="withlink"><button type="button" class="flip" aria-pressed="false"><span class="in"><span class="face2 fr"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5h12v8l5 7v20q0 3-3 3H16q-3 0-3-3V20l5-7z"/><path d="M20 27l8 8M28 27l-8 8"/></svg><span class="tag">Pour it in</span><span class="t">Add a biocide</span><span>Stops slime from growing in the fuel.</span><span class="turn">Flip for the details</span></span><span class="face2 bk"><span class="t">Add a biocide</span><span>Water in the tank lets a filter-clogging slime grow, and a biocide kills it. Biobor JF is the standard brand. If the tank has sat a while, start with the stronger "shock" dose on the bottle, then use the smaller maintenance dose.</span><span class="turn">Flip back</span></span></span></button><a class="find" href="https://www.google.com/search?q=diesel+fuel+biocide" target="_blank" rel="noopener noreferrer" aria-label="Find it: search the web for diesel fuel biocide (opens in a new tab)">Find it</a></div>
+    <div class="withlink"><button type="button" class="flip" aria-pressed="false"><span class="in"><span class="face2 fr"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5h24M12 43h24M15 5q0 12 9 19q9-7 9-19M15 43q0-12 9-19q9 7 9 19M20 37h8"/></svg><span class="tag">Pour it in</span><span class="t">Add a stabilizer</span><span>Slows fuel from going stale.</span><span class="turn">Flip for the details</span></span><span class="face2 bk"><span class="t">Add a stabilizer</span><span>Fuel slowly breaks down over months, and a stabilizer slows that. Stanadyne Performance Formula and Power Service are common ones. It does a different job from biocide, so use both.</span><span class="turn">Flip back</span></span></span></button><a class="find" href="https://www.google.com/search?q=diesel+fuel+stabilizer" target="_blank" rel="noopener noreferrer" aria-label="Find it: search the web for diesel fuel stabilizer (opens in a new tab)">Find it</a></div>
+    <button type="button" class="flip" aria-pressed="false"><span class="in"><span class="face2 fr"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 5v38M7.5 14.5l33 19M40.5 14.5l-33 19M18 8l6 5 6-5M18 40l6-5 6 5"/></svg><span class="tag pump">Ask at the pump</span><span class="t">Buy winter blend</span><span>A different fuel that handles the cold.</span><span class="turn">Flip for the details</span></span><span class="face2 bk"><span class="t">Buy winter blend</span><span>Regular "summer" diesel can turn to a waxy gel in the cold and clog the fuel lines. Winter blend, sometimes called #1 or a #1/#2 mix, resists that. Many stations switch on their own, but it doesn't hurt to ask.</span><span class="turn">Flip back</span></span></span></button>
+    <button type="button" class="flip" aria-pressed="false"><span class="in"><span class="face2 fr"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h28v8H10zM13 14v14q0 7 11 7t11-7V14M13 25h22M24 35v4M24 43v.1"/></svg><span class="tag">Drain it</span><span class="t">Drain the water separator</span><span>Empty the little bowl that catches water.</span><span class="turn">Flip for the details</span></span><span class="face2 bk"><span class="t">Drain the water separator</span><span>This small clear bowl catches water before it reaches the engine. Open its drain valve and let any water out before parking. Check it again the first time you start up.</span><span class="turn">Flip back</span></span></span></button>
+  </div>
+  <div class="pumpnote"><svg viewBox="0 0 48 58" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 54V8q0-4 4-4h16q4 0 4 4v46M2 54h32M12 11h12v10H12zM30 30h4q3 0 3 3v10a4 4 0 0 0 8 0V22l-8-8"/></svg><p><b>Winter blend is a fuel, so there's no bottle to buy.</b> You ask for it at the pump and fill up with it in place of regular diesel once temperatures start dropping.</p></div>
+  <div class="shop">
+    <h3 id="supplies">Things to pick up</h3>
+    <p>Each link opens a web search in a new tab, so you can compare and choose your own.</p>
+    <ul>
+      <li><a href="https://www.google.com/search?q=diesel+fuel+biocide" target="_blank" rel="noopener noreferrer"><span><b>Diesel fuel biocide</b><span>Stops slime in the tank</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span class="sr">Search the web, opens in a new tab</span></a></li>
+      <li><a href="https://www.google.com/search?q=diesel+fuel+stabilizer" target="_blank" rel="noopener noreferrer"><span><b>Diesel fuel stabilizer</b><span>Slows fuel from going stale</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span class="sr">Search the web, opens in a new tab</span></a></li>
+      <li><a href="https://www.google.com/search?q=smart+battery+maintainer" target="_blank" rel="noopener noreferrer"><span><b>Smart battery maintainer</b><span>Holds the battery at full (section 3)</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span class="sr">Search the web, opens in a new tab</span></a></li>
+      <li><a href="https://www.google.com/search?q=coolant+refractometer" target="_blank" rel="noopener noreferrer"><span><b>Coolant refractometer</b><span>Reads the freeze point (section 7)</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span class="sr">Search the web, opens in a new tab</span></a></li>
+      <li><a href="https://www.google.com/search?q=rv+antifreeze" target="_blank" rel="noopener noreferrer"><span><b>RV antifreeze</b><span>Protects plumbing, for RVs and campers (section 7)</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span class="sr">Search the web, opens in a new tab</span></a></li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section id="s5" class="char" aria-labelledby="h5"><div class="wrap">
+  <div class="head"><span class="num" aria-hidden="true">5</span><h2 id="h5">Know how to change and prime a fuel filter</h2>
+    <p>This is a simple fix once you know the steps. Practice it once while everything is working, and it won't feel new when you need it.</p></div>
+  <div class="two top">
+    <div class="bench">
+      <svg class="fx" id="fx" viewBox="0 0 340 240" role="img" aria-label="Illustration of a fuel line with a shutoff valve, a fuel filter, a hand pump, and the engine">
+        <path d="M0 50H300V130" fill="none" stroke="#8a8372" stroke-width="16" stroke-linejoin="round"/><path d="M0 50H300V130" fill="none" stroke="#d58f2c" stroke-width="8" stroke-linejoin="round"/>
+        <g id="bubs" fill="#f6ecd6"><circle class="bub" cx="220" cy="50" r="4"/><circle class="bub" cx="232" cy="48" r="3"/><circle class="bub" cx="277" cy="51" r="4"/><circle class="bub" cx="299" cy="66" r="3.5"/><circle class="bub" cx="301" cy="88" r="4"/><circle class="bub" cx="299" cy="108" r="3"/></g>
+        <circle cx="52" cy="50" r="17" fill="#5b564b"/><rect class="valve" x="30" y="45" width="44" height="10" rx="5" fill="#ee7f4b"/><text class="lab" x="52" y="92">Valve</text>
+        <g class="tray"><path d="M88 206h124l-10 26H98z" fill="#7d8f86"/></g>
+        <g class="oldf"><rect x="112" y="64" width="76" height="92" rx="9" fill="#8d6a45"/><path d="M112 88h76M112 132h76" stroke="#6d4f31" stroke-width="4"/><text x="150" y="115" text-anchor="middle" style="font:700 14px var(--body);fill:#fff8e8">Old</text></g>
+        <g class="newf"><rect x="112" y="64" width="76" height="92" rx="9" fill="#4f8a69"/><path d="M112 88h76M112 132h76" stroke="#356048" stroke-width="4"/><text x="150" y="115" text-anchor="middle" style="font:700 14px var(--body);fill:#fff">New</text><rect x="116" y="60" width="68" height="7" rx="3.5" fill="#161512"/><g class="oil"><rect x="116" y="60" width="68" height="7" rx="3.5" fill="none" stroke="#f2c069" stroke-width="3"/></g></g>
+        <path d="M104 34h92v24h-92z" fill="#a9a18d"/><text x="150" y="51" text-anchor="middle" style="font:700 13px var(--body);fill:#22211e">Filter</text>
+        <ellipse class="ring" cx="252" cy="50" rx="33" ry="25" fill="none" stroke="#f2c069" stroke-width="3" stroke-dasharray="6 6"/>
+        <g class="bulb" id="bulb"><ellipse cx="252" cy="50" rx="24" ry="16" fill="#22211e" stroke="#8a8372" stroke-width="2"/></g><text class="lab" x="252" y="92">Pump</text>
+        <g class="eng"><path d="M262 140h20v-10h36v10h14v58h-70z" fill="#6c675a"/><path d="M270 156h54M270 170h54M270 184h54" stroke="#46433c" stroke-width="4"/><text class="lab" x="297" y="218">Engine</text></g>
+        <g class="run" fill="none" stroke="#f2c069" stroke-width="4" stroke-linecap="round"><path d="M250 150q-6 8 0 16M240 146q-9 12 0 24M250 180q-6 8 0 16"/></g>
+      </svg>
+    </div>
+    <div>
+      <div class="count"><span id="stepNo" aria-live="polite">Step 1 of 7</span></div>
+      <div class="bar" id="bar" role="progressbar" aria-label="Filter change progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1"><i></i></div>
+      <ol class="steps pick" id="steps" aria-live="polite" style="margin-top:20px">
+        <li class="on"><h3>Shut off the fuel</h3><p>If your vehicle has a fuel shutoff valve, close it. Some don't have one, and that's fine.</p></li>
+        <li><h3>Set a container underneath</h3><p>It will drip a little. A container under the filter keeps things tidy.</p></li>
+        <li><h3>Unscrew the old filter</h3><p>It usually comes off by hand or with a filter wrench, a strap-like tool that grips the can. Note which way it came off so the new one goes on the same way.</p></li>
+        <li><h3>Oil the new gasket</h3><p>The gasket is the rubber ring on the new filter. Wipe on a light coat of clean diesel or oil, which helps it seal and makes it easier to remove next time.</p></li>
+        <li><h3>Snug it on by hand</h3><p>Screw the new filter on until it's snug, then stop. Hand-tight is right, and overtightening makes trouble later.</p></li>
+        <li><h3>Prime it: get the air out</h3><p>Diesels won't run with air in the fuel lines, so this step always counts. Reopen the fuel valve if you closed one, then work the small hand pump (a rubber bulb or lever) near the filter.</p><p class="tip">Pump until it feels firm, not spongy. Firm means the lines are full of fuel again.</p></li>
+        <li><h3>Start the engine</h3><p>It may take a few extra seconds of cranking the first time. That's normal, and you just changed your own fuel filter.</p></li>
+      </ol>
+      <div class="pump" id="pump" hidden>
+        <button type="button" class="btn alt" id="squeeze">Squeeze the pump</button>
+        <div class="firm" id="firm"><i></i></div>
+        <p class="fine" id="firmText" aria-live="polite">Try it: the pump feels spongy, so there's air in the line.</p>
+      </div>
+      <div class="ctl"><button type="button" class="btn alt" id="back" disabled>Back</button><button type="button" class="btn" id="next">Next</button></div>
+    </div>
+  </div>
+  <div style="margin-top:36px">
+    <div class="more"><button type="button"><span>Why would a filter clog after I treat the fuel?</span><span class="sign"></span></button><div class="panel"><div><p>Biocide can knock loose old buildup from the inside of the tank, and the filter catches it. That's normal and expected. It means the filter is doing its job.</p></div></div></div>
+    <div class="more"><button type="button"><span>How many spare filters should I carry?</span><span class="sign"></span></button><div class="panel"><div><p>Two. They're small and inexpensive, and a spare can turn a roadside problem into a 20-minute fix instead of a tow.</p></div></div></div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section id="s6" class="rust" aria-labelledby="h6"><div class="wrap">
+  <div class="head"><span class="num" aria-hidden="true">6</span><h2 id="h6">When to call a mechanic</h2>
+    <p>Everything in this guide is reasonable to do yourself with basic tools. A mechanic is your second set of eyes for the rest.</p></div>
+  <div class="mech">
+    <div><h3>Once a year</h3><p>Right before winter is ideal. Small problems are easier to miss in a vehicle that mostly sits. Ask a diesel mechanic to check:</p>
+      <ul id="yearly"><li>Injectors, which spray fuel into the engine</li><li>Glow plugs, small heaters that help a cold engine start</li><li>Belts</li><li>Any fuel or exhaust leaks</li><li>Compression or fuel pressure, if something has felt off</li></ul></div>
+    <div><h3>Sooner, if you notice</h3><p>After a cold start or a long sit, these are worth a visit without waiting for the yearly check:</p>
+      <ul id="sooner"><li>A rough idle that doesn't smooth out</li><li>White or black smoke that lingers</li><li>A fuel smell inside the cab</li></ul></div>
+  </div>
+  <p class="rule diy"><b>Yours to handle, no shop needed:</b> fuel filters, oil changes, coolant checks, tire pressure, and biocide or stabilizer dosing.</p>
+</div></section>
+<!-- 7 -->
+<section id="s7" aria-labelledby="h7"><div class="wrap">
+  <div class="head"><span class="num" aria-hidden="true">7</span><h2 id="h7">Winter storage</h2>
+    <p>Parking it until spring? Sitting still does very little harm. A bit of prep before you park takes care of the rest.</p></div>
+  <div class="plan">
+    <h3 class="sub">The season at a glance</h3>
+    <ol>
+      <li><h4>Before you park</h4><ul><li><a href="#supplies">Pick up your supplies</a></li><li><a href="#s4">Fill up with winter blend and treat the fuel</a></li><li><a href="#s2">Take one real drive, then change the oil hot</a></li><li><a href="#s4">Drain the water separator</a></li><li><a href="#quiet">Check coolant, plumbing, rodents, and tires</a></li></ul></li>
+      <li><h4>While it's parked</h4><ul><li><a href="#s1">Leave the engine off</a></li><li><a href="#s3">Keep a smart maintainer on the battery</a></li><li><a href="#s3">Check battery voltage now and then</a></li></ul></li>
+      <li><h4>First start in spring</h4><ul><li><a href="#quiet">Take the plug out of the exhaust</a></li><li><a href="#s4">Check the water separator again</a></li><li><a href="#s1">Drive until it's fully warm</a></li></ul></li>
+    </ol>
+    <div class="rule"><b>Can't get out for a drive mid-winter?</b> That's fine. Leave the engine untouched and save the next real start for spring. If you have a block heater (a plug-in engine warmer) and power, run it overnight first.</div>
+  </div>
+  <h3 class="sub" id="quiet">Four things that freeze or fail quietly</h3>
+  <p class="subp">These won't warn you first. Check them off and get your diesel ready for snow.</p>
+  <div class="two top">
+    <div class="lot" id="lot">
+      <svg viewBox="0 0 320 240" role="img" aria-label="A parked school bus conversion with a rooftop deck in the snow with four numbered spots: coolant at the front, plumbing in the middle, rodents at the tail, tires at the wheel">
+        <g class="snow" fill="#e9efe9" opacity=".75"><circle cx="24" cy="20" r="2"/><circle cx="70" cy="60" r="2.5"/><circle cx="120" cy="26" r="2"/><circle cx="170" cy="70" r="2"/><circle cx="214" cy="18" r="2.5"/><circle cx="262" cy="54" r="2"/><circle cx="300" cy="94" r="2.5"/><circle cx="40" cy="110" r="2"/><circle cx="24" cy="150" r="2"/><circle cx="70" cy="190" r="2.5"/><circle cx="120" cy="156" r="2"/><circle cx="170" cy="200" r="2"/><circle cx="214" cy="148" r="2.5"/><circle cx="262" cy="184" r="2"/><circle cx="300" cy="224" r="2.5"/></g>
+        <path d="M0 206q80-14 160 0t160-4V240H0z" fill="#e9e6da"/>
+        <use href="#schoolie" x="28" y="76" width="264" height="132"/>
+        <g class="win" transform="translate(28 76) scale(1.2)"><rect x="16" y="39" width="17" height="17" rx="3"/><rect x="38" y="39" width="17" height="17" rx="3"/><rect x="60" y="39" width="17" height="17" rx="3"/><rect x="82" y="39" width="17" height="17" rx="3"/><rect x="104" y="39" width="17" height="17" rx="3"/><path d="M149 39h11l6 17h-17z"/></g>
+        <use href="#wheel" x="62" y="164" width="38" height="38"/><use href="#wheel" x="224" y="164" width="38" height="38"/>
+        <path d="M54 203h54M216 203h54" stroke="#8f6a3d" stroke-width="7"/>
+        <g class="pin" transform="translate(256 156)"><circle r="12"/><text y="4">1</text><path d="M-5 0l4 4 7-8"/></g>
+        <g class="pin" transform="translate(140 155)"><circle r="12"/><text y="4">2</text><path d="M-5 0l4 4 7-8"/></g>
+        <g class="pin" transform="translate(30 172)"><circle r="12"/><text y="4">3</text><path d="M-5 0l4 4 7-8"/></g>
+        <g class="pin" transform="translate(81 183)"><circle r="12"/><text y="4">4</text><path d="M-5 0l4 4 7-8"/></g>
+      </svg>
+    </div>
+    <div>
+      <ul class="todo" id="todo">
+        <li><label><input type="checkbox" autocomplete="off"><b>1. Coolant</b><span>Check that it won't freeze on your coldest night.</span></label><div class="more"><button type="button"><span>How to do it<span class="sr">: coolant</span></span><span class="sign"></span></button><div class="panel"><div><p>Test it with a <a class="buy" href="https://www.google.com/search?q=coolant+refractometer" target="_blank" rel="noopener noreferrer">refractometer<span class="sr"> (web search, opens in a new tab)</span></a>, a small tool that reads the freeze point from a drop of coolant. Skip the floating-ball testers. Aim for well below the coldest night you expect, because a hard freeze with weak coolant can end an engine.</p></div></div></div></li>
+        <li><label><input type="checkbox" autocomplete="off"><b>2. Plumbing</b><span>For RVs and campers that won't be heated all winter.</span></label><div class="more"><button type="button"><span>How to do it<span class="sr">: plumbing</span></span><span class="sign"></span></button><div class="panel"><div><p>Drain the fresh tank, the water heater, and the lines. Put <a class="buy" href="https://www.google.com/search?q=rv+antifreeze" target="_blank" rel="noopener noreferrer">RV antifreeze<span class="sr"> (web search, opens in a new tab)</span></a> in the low points and the traps, the curved pipes under your drains. A pipe that splits on a cold night can go unnoticed until spring.</p></div></div></div></li>
+        <li><label><input type="checkbox" autocomplete="off"><b>3. Rodents</b><span>Close the cozy spots before they move in.</span></label><div class="more"><button type="button"><span>How to do it<span class="sr">: rodents</span></span><span class="sign"></span></button><div class="panel"><div><p>Put steel wool or a plug in the exhaust opening, and remember to take it out before you start the engine. Look over the air intake, and set traps or bait inside. Chewed wiring is one of the most common spring repairs.</p></div></div></div></li>
+        <li><label><input type="checkbox" autocomplete="off"><b>4. Tires</b><span>Air them up and park on boards.</span></label><div class="more"><button type="button"><span>How to do it<span class="sr">: tires</span></span><span class="sign"></span></button><div class="panel"><div><p>Before a long sit, inflate to the maximum pressure printed on the tire's sidewall. Park on boards rather than bare ground if you can.</p></div></div></div></li>
+      </ul>
+      <div class="tally"><p id="tally" aria-live="polite">0 of 4 done</p><button type="button" class="btn alt" id="reset">Start over</button></div>
+      <p class="fine screen">Your checks aren't saved, so they clear when you close or reload the page.</p>
+    </div>
+  </div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <svg class="rider" viewBox="0 0 220 110" aria-hidden="true"><use href="#schoolie"/><use href="#wheel" x="30" y="72" width="34" height="34"/><use href="#wheel" x="162" y="72" width="34" height="34"/></svg>
+  <p>Diesels are simple, forgiving machines. A little of the right routine goes a long way.</p>
+</div></footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  /* Show one child of a .pick group. Print styles show them all. */
+  const pick = (box, i) => [...box.children].forEach((c, n) => c.classList.toggle('on', n === i));
+
+  /* Expand / collapse */
+  $$('.more>button,.road button').forEach((b, i) => {
+    const p = b.nextElementSibling;
+    p.id = 'panel' + i;
+    b.setAttribute('aria-controls', p.id);
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => {
+      const open = b.parentElement.classList.toggle('open');
+      b.setAttribute('aria-expanded', open);
+      if (b.closest('.road') && open) visit(b.parentElement);
+    });
+  });
+
+  /* 1: gauge. The needle angle runs 0 (cold) to 180 degrees. */
+  const pt = (f, r) => [160 - r * Math.cos(f * Math.PI), 160 - r * Math.sin(f * Math.PI)];
+  const arc = (a, b) => `M${pt(a, 128)}A128 128 0 0 1 ${pt(b, 128)}`;
+  const WARM = .77;
+  $('#arcCold').setAttribute('d', arc(0, WARM - .01));
+  $('#arcWarm').setAttribute('d', arc(WARM, 1));
+  $('#gticks').innerHTML = [.125, .25, .375, .5, .625].map(f => `<path d="M${pt(f, 118)}L${pt(f, 138)}"/>`).join('');
+  const mins = $('#mins'), stage = $('#stage');
+  const setMins = () => {
+    const m = +mins.value;
+    const f = m < 20 ? .04 + .72 * m / 20 : Math.min(.88, .8 + (m - 20) * .016);
+    $('#needle').style.setProperty('--a', f * 180 + 'deg');
+    $('#drops').style.opacity = m === 0 ? 0 : m < 20 ? 1 : Math.max(0, 1 - (m - 20) / 20);
+    $('#minOut').textContent = m + ' min';
+    const s = m === 0 ? 0 : m < 20 ? 1 : m < 40 ? 2 : 3;
+    mins.setAttribute('aria-valuetext', `${m} minutes, ${['engine off', 'cold zone, wet stacking warning', 'fully warm, keep going', 'proper hot run'][s]}`);
+    if (stage.dataset.s !== String(s)) { stage.dataset.s = s; pick(stage, s); }
+  };
+  mins.addEventListener('input', setMins); setMins();
+
+  /* 3: wiring diagram and charge sketch */
+  const parts = $$('.part');
+  parts.forEach((g, i) => {
+    const go = () => { parts.forEach(x => x.setAttribute('aria-pressed', x === g)); pick($('#parts'), i); };
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  let d = 'M54 78', y = 78;
+  for (let w = 0; w < 8; w++) { const x = 54 + w * 42; d += `L${x + 32} ${y + 7}L${x + 35} ${y + 23}L${x + 42} ${y + 11}`; y += 11; }
+  $('#lineIdle').setAttribute('d', d);
+  const swap = (name, fn) => $$(`input[name=${name}]`).forEach(r => r.addEventListener('change', () => fn(+r.value)));
+  swap('chg', v => { pick($('#chgText'), v); $$('.plot path.s').forEach((p, i) => p.classList.toggle('on', i === v)); });
+
+  /* 2: road */
+  const road = $('#road'), rig = $('.rig'), stops = $$('#road>li:not(.rig)');
+  let at = stops[0];
+  const park = () => rig.style.setProperty('--y', at.offsetTop + 8 + 'px');
+  function visit(li) {
+    li.classList.add('been'); at = li; park();
+    const n = stops.filter(s => s.classList.contains('been')).length;
+    $('#roadTally').innerHTML = n === 5 ? '<b>5 of 5</b> stops explored. That\'s a lot from one drive.' : `<b>${n} of 5</b> stops explored.`;
+  }
+  if (window.ResizeObserver) new ResizeObserver(park).observe(road);
+  park();
+
+  /* 4: tank and flip cards */
+  swap('tank', v => { pick($('#tankText'), v); $('#tank').classList.toggle('full', !!v); $('#level').style.transform = `translateY(${v ? 4 : 112}px)`; });
+  $$('.flip').forEach(c => {
+    const faces = c.querySelectorAll('.face2');
+    const set = on => { c.setAttribute('aria-pressed', on); faces[0].setAttribute('aria-hidden', on); faces[1].setAttribute('aria-hidden', !on); };
+    set(false);
+    c.addEventListener('click', () => set(c.getAttribute('aria-pressed') !== 'true'));
+  });
+
+  /* 5: stepper and practice pump */
+  const N = 7, FULL = 6;
+  let step = 1, pumps = 0;
+  const bubs = $$('.bub');
+  const drawAir = () => bubs.forEach((b, i) => b.style.opacity = step >= 3 && step < 7 && i >= pumps ? 1 : 0);
+  function setStep(n) {
+    step = n;
+    pick($('#steps'), n - 1);
+    $('#stepNo').textContent = `Step ${n} of ${N}`;
+    $('#bar').setAttribute('aria-valuenow', n);
+    $('#bar').style.setProperty('--p', n / N);
+    $('#back').disabled = n === 1;
+    $('#next').textContent = n === N ? 'Start again' : 'Next';
+    $('#pump').hidden = n !== 6;
+    const on = {shut: n < 6, 'tray-on': n > 1, off: n > 2, new: n > 3, on: n > 4};
+    $('#fx').setAttribute('class', 'fx s' + n + Object.keys(on).filter(k => on[k]).map(k => ' ' + k).join(''));
+    if (n === 1) { pumps = 0; feel(); }
+    drawAir();
+  }
+  function feel() {
+    $('#firm').style.setProperty('--f', pumps / FULL);
+    $('#bulb').style.setProperty('--sq', .5 + .45 * pumps / FULL);
+    $('#firmText').textContent = pumps === 0 ? "Try it: the pump feels spongy, so there's air in the line."
+      : pumps < 3 ? 'Still spongy. Keep going.'
+      : pumps < FULL ? 'Getting firmer. Almost there.'
+      : 'Firm! The air is out and the lines are full. Your own pump may take more or fewer squeezes.';
+    drawAir();
+  }
+  $('#next').addEventListener('click', () => setStep(step === N ? 1 : step + 1));
+  $('#back').addEventListener('click', () => { setStep(step - 1); if (step === 1) $('#next').focus(); });
+  $('#squeeze').addEventListener('click', () => {
+    const b = $('#bulb');
+    b.classList.add('squeeze'); setTimeout(() => b.classList.remove('squeeze'), 170);
+    if (pumps < FULL) { pumps++; feel(); }
+  });
+  setStep(1);
+
+  /* 7: checklist, kept in memory only */
+  const boxes = $$('#todo input'), pins = $$('.pin');
+  const count = () => {
+    const n = boxes.filter(b => b.checked).length;
+    boxes.forEach((b, i) => pins[i].classList.toggle('ok', b.checked));
+    $('#lot').classList.toggle('done', n === 4);
+    $('#tally').textContent = n === 4 ? "All 4 done. Your diesel is tucked in for winter." : `${n} of 4 done`;
+  };
+  boxes.forEach(b => b.addEventListener('change', count));
+  $('#reset').addEventListener('click', () => { boxes.forEach(b => b.checked = false); count(); });
+
+  /* Mechanic list icons */
+  const icon = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+  $$('#yearly li').forEach(l => l.innerHTML = icon('M4 13l5 5L20 6') + `<span>${l.innerHTML}</span>`);
+  $$('#sooner li').forEach(l => l.innerHTML = icon('M12 3L2 21h20zM12 10v5M12 18v.1') + `<span>${l.innerHTML}</span>`);
+
+  /* Nav: the little schoolie drives along the road as you scroll */
+  const secs = $$('main>section'), links = $$('.nav a'), mini = $('.mini');
+  let queued = false;
+  const drive = () => {
+    queued = false;
+    const top = scrollY + 90, xs = links.map(a => a.offsetLeft + a.offsetWidth / 2), ys = secs.map(s => s.offsetTop);
+    let i = ys.findLastIndex ? ys.findLastIndex(v => v <= top) : ys.filter(v => v <= top).length - 1;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = 6;
+    const f = i < 0 || i > 5 ? 0 : Math.min(1, (top - ys[i]) / (ys[i + 1] - ys[i]));
+    const x = i < 0 ? xs[0] : i > 5 ? xs[6] : xs[i] + (xs[i + 1] - xs[i]) * f;
+    mini.style.transform = `translateX(${x}px)`;
+    links.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(drive); } };
+  addEventListener('scroll', ask, {passive: true}); addEventListener('resize', ask); drive();
+})();
+</script>
+</body>
+</html>
