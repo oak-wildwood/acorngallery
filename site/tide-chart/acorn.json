@@ -4,7 +4,7 @@
   "published": false,
   "checked": {
     "date": "2026-12-24",
-    "sha256": "334b00b3f459ce89027d332e51212c0e8b2722a9987237e3559fdf8e26bf76d5",
+    "sha256": "251ab902609b340c5418e36036c54ab252681c9208192c90a13d74e83805e929",
     "accepted": [
       "network call: fetch("
     ]
