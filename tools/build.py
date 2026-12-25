@@ -49,6 +49,28 @@ ACORN_CSP = "; ".join([
 # This policy covers that one file; the page itself keeps the strict one above.
 SW_CSP = "default-src 'none'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com"
 
+# Exceptions to the rule above, each approved by the owner. They live here, not in
+# acorn.json, so adding or changing an acorn can never grant one. "connect" is the only
+# address or addresses that page may call; "geolocation" lets it ask for the visitor's location (the
+# browser still shows its own prompt). tools/test_privacy.py lists them too, on purpose.
+EXCEPTIONS = {
+    "tide-chart": {"connect": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter https://api.weather.gov/alerts/active",
+                   "geolocation": True},
+}
+
+
+def acorn_csp(name):
+    to = EXCEPTIONS.get(name, {}).get("connect")
+    return ACORN_CSP.replace("connect-src 'none'", f"connect-src {to}") if to else ACORN_CSP
+
+
+def permissions(headers, name):
+    """The shared Permissions-Policy line, with location allowed if the acorn has that exception."""
+    line = next((x for x in headers.splitlines() if x.strip().startswith("Permissions-Policy:")), "")
+    if "geolocation=()" not in line:
+        sys.exit("shared/_headers must turn geolocation off in its Permissions-Policy")
+    return line, line.replace("geolocation=()", "geolocation=(self)") if EXCEPTIONS.get(name, {}).get("geolocation") else line
+
 
 def config():
     c = json.loads((ROOT / "gallery.json").read_text())
@@ -225,8 +247,9 @@ def build_acorn(name, out, c):
     headers = (out / "_headers").read_text()
     if not headers.startswith("/*\n"):
         sys.exit("shared/_headers must start with the /* rule, which gets each acorn's Content-Security-Policy")
+    headers = headers.replace(*permissions(headers, name))
     app = next(a["pwa"] for a in acorns() if a["name"] == name)
-    csp = ACORN_CSP + ("; worker-src 'self'" if app else "")
+    csp = acorn_csp(name) + ("; worker-src 'self'" if app else "")
     headers = headers.replace("/*\n", f"/*\n  Content-Security-Policy: {csp}\n", 1)
     if app:
         add_app(src, out)
@@ -276,6 +299,10 @@ def build_studio(out, c, locked=False):
             shutil.copytree(SITE / a["name"], out / a["name"], ignore=shutil.ignore_patterns("acorn.json"))
             draft = out / a["name"] / "index.html"
             draft.write_text(add_before_body_end(draft.read_text(), external_links()))
+            headers = (out / "_headers").read_text()
+            shared, own = permissions(headers, a["name"])
+            if own != shared:  # "!" drops the shared line for this draft's folder, so its preview can ask for location too
+                (out / "_headers").write_text(headers.rstrip("\n") + f'\n\n/{a["name"]}/*\n  ! Permissions-Policy\n{own}\n')
         if "preview" in a:  # every acorn's screenshot, drafts too; the studio is behind its password
             (out / "previews").mkdir(exist_ok=True)
             shutil.copyfile(SITE / a["name"] / "preview.jpg", out / "previews" / f'{a["name"]}.jpg')

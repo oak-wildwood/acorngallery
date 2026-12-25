@@ -1,0 +1,17 @@
+{
+  "name": "Tide Chart",
+  "short_name": "Tide Chart",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c2233",
+  "theme_color": "#0c2233",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

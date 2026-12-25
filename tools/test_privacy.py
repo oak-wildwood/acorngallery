@@ -26,6 +26,10 @@ FINE = [
     "Made with claude.ai", "prefetch(x)", "if (location.href == 'https://a.com/') x()", "location.hash = 'a'",
 ]
 
+# The owner approved these acorns' exceptions to the rule: what each may connect to, and its
+# location setting. Adding one here and in tools/build.py is the owner's decision.
+ALLOWED = {"tide-chart": ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter https://api.weather.gov/alerts/active", "(self)")}
+
 
 class DataRule(unittest.TestCase):
     def test_flags_code_that_breaks_the_rule(self):
@@ -52,9 +56,15 @@ class DataRule(unittest.TestCase):
                 out = pathlib.Path(tmp) / "out"
                 build.build_acorn(name, out, build.config())
                 lines = (out / "_headers").read_text().splitlines()
-                self.assertEqual(lines[:2], ["/*", "  Content-Security-Policy: " + build.ACORN_CSP
+                connect, geolocation = ALLOWED.get(name, ("'none'", "()"))
+                self.assertEqual(lines[:2], ["/*", "  Content-Security-Policy: " +
+                                             build.ACORN_CSP.replace("connect-src 'none'", f"connect-src {connect}")
                                              + ("; worker-src 'self'" if app else "")])  # an app's offline worker
-                self.assertIn("connect-src 'none'", lines[1])
+                self.assertIn(f"  Permissions-Policy: camera=(), microphone=(), geolocation={geolocation}", lines)
+
+    def test_only_the_approved_acorns_have_exceptions(self):
+        self.assertIn("connect-src 'none'", build.ACORN_CSP)
+        self.assertEqual(set(build.EXCEPTIONS), set(ALLOWED))
 
 
 if __name__ == "__main__":
