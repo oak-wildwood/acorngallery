@@ -138,7 +138,7 @@ dialog::backdrop{background:rgba(6,18,28,.6)}
   <div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Highs and lows</th><th scope="col">Sun</th><th scope="col">Moon</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="about">
     <p id="how"></p>
-    <p>Heights are measured from mean lower low water, the average of each day's lowest tide. Wind, rain and air pressure can push the real water a foot or more away from the prediction, so check conditions before you go out on rocks or sand. Hatched areas on the chart show shore uncovered when the tide drops below zero.</p>
+    <p>Heights are measured from mean lower low water, the average of each day's lowest tide. Wind, rain and air pressure can push the real water a foot or more away from the prediction, so check conditions before you go out on rocks or sand. Rocks and tidepools appear on the chart when the tide drops below zero. They're an illustration: whether your shore has any depends on the place.</p>
     <p>Your location stays in this browser. The page finds the closest station itself and only asks NOAA for that station's tides. <a id="src" href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener noreferrer">See this station at NOAA</a></p>
   </div>
 </section>
@@ -393,6 +393,35 @@ function drawMoon(x, y, r, p, south) {
   g.ellipse(0, 0, Math.abs(k)*r, r, 0, Math.PI/2, -Math.PI/2, wax ? k > 0 : k < 0); g.fill();
   g.restore();
 }
+/* Rocks and pools whose tops sit at 0 ft, so a tide below zero uncovers them and a higher one hides them */
+function tidepool(e, at, sky, alt) {
+  const day = Math.min(1, Math.max(0, (alt + 9)/18)), tone = (d, n) => css(mix(hex(n), hex(d), day));
+  const x0 = X(e.t), zero = Y(0), seed = rnd(Math.round(e.t/6e5) % 997)*20, z = small ? 1 : 1.200;
+  let a = x0, b = x0; while (a > x0 - 320 && height(e.t + (a - x0)/pph*HOUR) < 0) a -= 4; while (b < x0 + 320 && height(e.t + (b - x0)/pph*HOUR) < 0) b += 4;
+  const top = x => { const u = (x - x0)/z + seed*9; return zero + z*(2 + 23*Math.max(0, Math.min(1, .45 + .5*Math.sin(u/13) + .13*Math.sin(u/5.3 + seed)))); };
+  const pool = zero + 11*z;
+  g.save(); g.beginPath(); g.moveTo(a, zero - 4); for (let x = a; x <= b; x += 4) g.lineTo(x, Math.max(zero - 4, at(x) + 3)); g.lineTo(b, zero - 4); g.clip();
+  g.fillStyle = css(mix(sky, hex(day > .5 ? '#3f8a94' : '#1d4a58'), .5)); g.fillRect(a, pool, b - a, 200);          /* still water in the pools */
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.200; g.beginPath(); g.moveTo(a, pool); g.lineTo(b, pool); g.stroke();
+  const ridge = d => { g.beginPath(); g.moveTo(a, H); for (let x = a; x <= b; x += 2) g.lineTo(x, top(x) + d); g.lineTo(b, H); };
+  ridge(0); g.fillStyle = tone('#a39277', '#75787a'); g.fill(); ridge(3*z); g.fillStyle = tone('#75684f', '#4a5257'); g.fill(); ridge(13*z); g.fillStyle = tone('#594f3f', '#353e45'); g.fill();
+  let n = 0;
+  for (let x = a + 14*z; x < b - 10*z; x += 17*z) {
+    const q = Math.round((x - a)/(17*z)), r = rnd(q + Math.floor(seed*50)), y = top(x);
+    if (y > pool + 3) {                                              /* anemone, open under water */
+      g.strokeStyle = tone('#a9cfa0', '#86b5a2'); g.lineWidth = 1.500*z; g.lineCap = 'round'; g.beginPath();
+      for (let i = 0; i < 9; i++) { const t = Math.PI*(1.080 + i*.105); g.moveTo(x, y + 1); g.lineTo(x + Math.cos(t)*7*z, y + 1 + Math.sin(t)*7*z); } g.stroke();
+      g.fillStyle = tone('#6f9a76', '#568574'); g.beginPath(); g.ellipse(x, y + 3*z, 4.500*z, 3.500*z, 0, 0, 7); g.fill();
+    } else if (n++ % 2 === 0) {                                       /* sea star */
+      const cx = x, cy = y + 10*z, R = (6.500 + r*1.500)*z; g.fillStyle = g.strokeStyle = r > .45 ? tone('#d0713a', '#b8693f') : tone('#8d5d86', '#8a6796'); g.lineWidth = 2*z; g.lineJoin = 'round'; g.beginPath();
+      for (let i = 0; i < 10; i++) { const t = r*2 + i*Math.PI/5, l = i%2 ? R*.36 : R; g.lineTo(cx + l*Math.cos(t), cy + l*Math.sin(t)*.86); } g.closePath(); g.fill(); g.stroke();
+    } else {                                                         /* mussels */
+      for (let i = 0; i < 3; i++) { const mx = x + (i - 1)*4.500*z, my = top(mx) + (3.500 + rnd(q*7 + i)*3)*z; g.fillStyle = tone('#2a3a54', '#18222f'); g.beginPath(); g.ellipse(mx, my, 2.300*z, 4.300*z, (rnd(q + i*3) - .5)*1.400, 0, 7); g.fill();
+        g.fillStyle = tone('#6d84a3', '#5f748d'); g.fillRect(mx - .4, my - 2*z, .8, 2.500*z); }
+    }
+  }
+  g.restore();
+}
 function sign(x, y, text) {
   g.font = `600 ${small ? 21 : 25}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const w = g.measureText(text).width + 26, h = small ? 36 : 42;
@@ -433,11 +462,8 @@ function paint(now) {
   for (let i = 0; i < ys.length; i++) ys[i] = Y(height(focus + (i*6 - W/2)/pph*HOUR));
   const at = x => ys[Math.min(ys.length-1, Math.max(0, Math.round(x/6)))];
   water(x => at(x) - 5 + Math.sin(x/60 + focus/HOUR*.8 + move/1500)*2.500, css(back));
-  if (D.lo < 0 && D.hi > 0) {   /* shore that only a minus tide uncovers */
-    const zero = Y(0); g.save(); g.beginPath(); g.moveTo(0, zero); for (let i = 0; i < ys.length; i++) g.lineTo(i*6, Math.max(zero, ys[i])); g.lineTo(W + 6, zero); g.clip();
-    g.fillStyle = '#b9a987'; g.fillRect(0, zero, W, H); g.strokeStyle = '#7d6e50'; g.lineWidth = 1; g.beginPath();
-    for (let x = -H - mod(focus/HOUR*pph, 9); x < W; x += 9) { g.moveTo(x, zero + 200); g.lineTo(x + 200, zero); } g.stroke(); g.restore();
-  }
+  const lows = D.lo < 0 && D.hi > 0 ? D.ev.filter(e => !e.hi && e.v < -.1 && X(e.t) > -320 && X(e.t) < W + 320) : [];
+  for (const e of lows) tidepool(e, at, low, sp.alt);
   water(at, css(mid));
   const bed = floorY, band = (k, a) => x => bed - (bed - at(x))*k + Math.sin(x/80 + a + move/2600)*2;
   water(band(.62, 1), css(deep)); water(band(.32, 3), css(deepest));
@@ -487,10 +513,11 @@ function paint(now) {
   g.fillStyle = RED; g.beginPath(); g.moveTo(px + pw + 3, hy); g.lineTo(px + pw + 12, hy - 6); g.lineTo(px + pw + 12, hy + 6); g.fill();
 
   /* the marker shows the time you're looking at */
-  g.fillStyle = inkAt(hy - 40); g.fillRect(W/2 - .75, hy - 44, 1.500, 44);
+  const tag = D.lo < 0 && D.hi > 0 ? Math.min(hy - 40, Y(0) - 16) : hy - 40;   /* lifts clear of the tidepools */
+  g.fillStyle = inkAt(tag); g.fillRect(W/2 - .75, tag - 4, 1.500, hy - tag + 4);
   g.fillStyle = CREAM; g.globalAlpha = .4; g.fillRect(W/2 - .5, hy, 1, floorY - hy); g.globalAlpha = 1;
   g.fillStyle = CREAM; dot(W/2, hy, 9.500); g.fillStyle = RED; dot(W/2, hy, 6.500);
-  sign(W/2, hy - 40, ht(height(focus)));
+  sign(W/2, tag, ht(height(focus)));
 }
 function sandFloor() { g.fillStyle = '#edf2f3'; g.fillRect(0, floorY, W, H); }
 
