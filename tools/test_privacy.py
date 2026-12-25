@@ -42,15 +42,18 @@ class DataRule(unittest.TestCase):
         start = time.monotonic()
         for tag in ("<img ", "<form ", "<meta "):
             privacy.scan_text(tag * 20000)
+        # an embedded picture is one huge word; the email check must stay quick and still see past it
+        self.assertEqual(len(privacy.scan_text("aB3" * 200000 + " me@example.com")), 1)
         self.assertLess(time.monotonic() - start, 10)
 
     def test_every_acorn_is_served_with_the_policy(self):
-        for name in [a["name"] for a in build.acorns()]:
+        for name, app in [(a["name"], a["pwa"]) for a in build.acorns()]:
             with self.subTest(name), tempfile.TemporaryDirectory(dir=build.ROOT) as tmp:
                 out = pathlib.Path(tmp) / "out"
                 build.build_acorn(name, out, build.config())
                 lines = (out / "_headers").read_text().splitlines()
-                self.assertEqual(lines[:2], ["/*", f"  Content-Security-Policy: {build.ACORN_CSP}"])
+                self.assertEqual(lines[:2], ["/*", "  Content-Security-Policy: " + build.ACORN_CSP
+                                             + ("; worker-src 'self'" if app else "")])  # an app's offline worker
                 self.assertIn("connect-src 'none'", lines[1])
 
 
