@@ -46,7 +46,7 @@ button{cursor:pointer}
 .say h1{font:600 clamp(40px,min(6vw,9svh),76px)/1.05 var(--show);font-stretch:112%;letter-spacing:-.025em;margin:0}
 .say p{margin:.55em auto 0;font-size:clamp(16px,1.5vw,19px);font-weight:500;line-height:1.3;text-wrap:balance;max-width:74ch}
 
-.back{position:absolute;left:50%;transform:translateX(-50%);bottom:204px;transition:opacity .2s,visibility .2s}
+.back{background:var(--cream);color:var(--navy);position:absolute;left:50%;transform:translateX(-50%);bottom:204px;transition:opacity .2s,visibility .2s}.back:hover{background:#d5e2e7}
 .back[data-off]{opacity:0;visibility:hidden}
 
 .rail{position:absolute;left:0;right:0;bottom:64px;display:flex;gap:6px;padding:4px clamp(14px,3vw,36px);overflow-x:auto;scrollbar-width:none;justify-content:safe center}
@@ -99,17 +99,25 @@ dialog::backdrop{background:rgba(6,18,28,.6)}
 #list b{font-weight:600}#list span{white-space:nowrap;font-size:15px}
 
 @media (max-width:640px){
-  .top{padding:12px;gap:8px;flex-wrap:wrap}
-  .place{flex:1 1 100%;justify-content:flex-start}
+  .top{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;gap:8px}
+  .place{flex:1 1 0;justify-content:flex-start}
   .top .gap{display:none}
-  .top .btn:not(.place){flex:1 1 auto;justify-content:center;padding:0 12px}
-  .say{top:130px}.say p{min-height:3.9em;max-width:32ch}
+  .top .btn:not(.place){padding:0;width:46px;justify-content:center;flex:none}
+  #locate span,#dlabel{display:none}
+  .fresh .top{flex-wrap:wrap}
+  .fresh #locate{order:9;flex:1 1 100%!important;width:auto}.fresh #locate span{display:inline}
+  .say{top:calc(76px + env(safe-area-inset-top))}.fresh .say{top:calc(130px + env(safe-area-inset-top))}
+  .say p{min-height:2.6em;max-width:32ch}
+  .back,.back[data-off]{left:12px;bottom:10px;transform:none;min-height:46px}
+  .back:not([data-off])~.fine{visibility:hidden}
   .rail{justify-content:flex-start}
+  .back,.back:hover{background:var(--navy);color:var(--cream)}
   .fine{font-size:13px;right:214px;bottom:12px}
   th,td{padding-right:12px}
   thead{display:none}tbody tr{display:block;border-top:1px solid var(--sand2);padding:14px 0}tbody th,td{display:block;border:0;padding:2px 0}
 }
-@media (max-height:720px){.say h1{font-size:clamp(38px,6vw,56px)}.back{bottom:204px}}
+@media (max-height:720px){.say h1{font-size:clamp(38px,6vw,56px)}}
+@media (max-height:720px) and (min-width:641px){.back{bottom:204px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 </style>
@@ -122,12 +130,12 @@ dialog::backdrop{background:rgba(6,18,28,.6)}
   <div class="say"><h1 id="word">Tide chart</h1><p id="line">Asking NOAA for the tides…</p></div>
   <div class="top">
     <button class="btn place" id="place"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span id="pname">Choose a place</span></button>
-    <button class="btn hot" id="locate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2"/></svg><span>Use my location</span></button>
+    <button class="btn hot" id="locate" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2"/></svg><span>Use my location</span></button>
     <span class="gap"></span>
-    <label class="btn datebtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/></svg><span id="dlabel">Date</span><input type="date" id="date" aria-label="Show the week starting"></label>
+    <label class="btn datebtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/></svg><span id="dlabel">Date</span><input type="date" id="date" aria-label="Show the week starting on a date"></label>
     <button class="btn" id="unit" aria-label="Switch to meters">ft</button>
   </div>
-  <button class="btn hot back" id="now" data-off>Back to now</button>
+  <button class="btn back" id="now" data-off>Back to now</button>
   <div class="rail" id="rail" role="group" aria-label="Days"></div>
   <p class="fine">NOAA predictions. Not for navigation.</p>
   <div class="note" id="note" role="alert" hidden><p id="ntext"></p><button class="btn hot" id="retry">Try again</button></div>
@@ -207,7 +215,9 @@ async function ask(s, from, to, extra, signal) {
 }
 let D = null, station = null, focus = Date.now(), ctl = null, rise = 1, riseAt = 0;
 
-async function load(s, base) {
+async function load(s, base, how) {   /* how: 'near' or 'picked' when the visitor chose the station */
+  if (how) { prefs.station = s.id; prefs.near = how === 'near'; save(); }
+  document.body.classList.toggle('fresh', !prefs.station); if (W) size();
   station = s; $('pname').textContent = where(s); $('note').hidden = true; document.title = 'Tide Chart';
   if (ctl) ctl.abort();
   const me = ctl = new AbortController(), sig = me.signal;
@@ -241,7 +251,6 @@ async function load(s, base) {
     vel = 0; glide = null;
     focus = n >= D.t0 && n <= D.t1 ? n : D.t0 + 12*HOUR;
     following = focus === n;
-    prefs.station = s.id; save();
     riseAt = performance.now(); rise = still.matches ? 1 : 0;
     build(); words(); wake();
   } catch (e) {
@@ -363,7 +372,7 @@ function size() {
   small = W < 641; pph = Math.max(27, W/30);
   floorY = H - 174;                                   /* where the sand starts */
   const say = document.querySelector('.say').getBoundingClientRect();
-  topY = Math.min(floorY - 190, Math.max(H*.4, say.bottom - r.top + (small ? 104 : 112)));  /* highest tide */
+  topY = Math.min(floorY - 190, Math.max(small ? 0 : H*.4, say.bottom - r.top + (small ? 104 : 112)));  /* highest tide */
   wake();
 }
 const X = t => W/2 + (t - focus)/HOUR*pph;
@@ -585,7 +594,7 @@ function locate(quiet) {
   navigator.geolocation.getCurrentPosition(p => {
     done(); here = {lat:p.coords.latitude, lng:p.coords.longitude};
     const n = nearest(1)[0];
-    if (n.d > 100) openPicker(`The closest NOAA station is ${far(n.d)} away. These are the nearest ones.`); else load(n.s);
+    if (n.d > 100) openPicker(`The closest NOAA station is ${far(n.d)} away. These are the nearest ones.`); else load(n.s, undefined, 'near');
   }, e => { done(); if (!quiet) openPicker(e.code === 1 ? framed ? 'Location only works when this page is open in its own tab. Search for a place, or pop the page out.' : 'Location is turned off for this page. Search for a place instead.' : "Couldn't find your location. Search for a place instead."); }, {maximumAge:6e5, timeout:12000});
 }
 const framed = (() => { try { return self !== top; } catch (e) { return true; } })();
@@ -606,7 +615,7 @@ function fillList(msg) {
   } else { rows = here ? nearest(25) : POPULAR.map(i => byId.get(i)).filter(Boolean).map(s => ({s, d:null})); $('dmsg').textContent = typeof msg === 'string' ? msg : here ? 'Closest to you' : 'A few to start with'; }
   $('list').replaceChildren(...rows.map(({s, d}) => {
     const b = el('button', {type:'button'}, el('b', {textContent:where(s)}), el('span', {textContent:d == null ? '' : far(d)}));
-    b.onclick = () => { $('picker').close(); load(s); scrollTo(0, 0); }; return el('li', {}, b); }));
+    b.onclick = () => { $('picker').close(); load(s, undefined, 'picked'); scrollTo(0, 0); }; return el('li', {}, b); }));
   $('list').scrollTop = 0;
 }
 $('q').oninput = () => fillList();
@@ -616,8 +625,8 @@ $('q').onkeydown = e => { if (e.key === 'Enter') { const b = $('list').querySele
 new ResizeObserver(size).observe(cv); size();
 if (document.fonts) document.fonts.ready.then(size);
 load(byId.get(prefs.station) || byId.get('9414290') || ST[0]);
-/* Already allowed on an earlier visit? Then follow the visitor without asking again. */
-if (!prefs.station && navigator.permissions) navigator.permissions.query({name:'geolocation'}).then(p => { if (p.state === 'granted') locate(true); }).catch(() => {});
+/* Used their location last time and it's still allowed? Then find the nearest station again. */
+if ((prefs.near || !prefs.station) && navigator.permissions) navigator.permissions.query({name:'geolocation'}).then(p => { if (p.state === 'granted') locate(true); }).catch(() => {});
 })();
 </script>
 </body>
