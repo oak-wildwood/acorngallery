@@ -155,7 +155,7 @@ footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:n
     <form id="now-form">
       <label class="mono pick">Feature <select id="now-pick"></select></label>
       <label class="mono" id="until-label">Last day (optional) <input type="date" id="now-until"></label>
-      <button class="btn solid" type="submit">Save…</button>
+      <button class="btn solid" type="submit">Save</button>
     </form>
   </section>
 
@@ -171,7 +171,7 @@ footer p{margin:0 0 8px;max-width:44rem;font-family:var(--body);text-transform:n
   <footer class="mono">
     <p><b>Publish</b> opens a ready-made GitHub issue. Submitting it marks the acorn published, gives it its own address and hangs it in the gallery; the issue then shows the link and closes itself.</p>
     <p><b>Unlist</b> takes an acorn off the home page but keeps its address working, and <b>List</b> puts it back. <b>Publish unlisted</b> skips the home page from the start. Anyone with the link can open an unlisted acorn, and a public repo still shows its files, so don't use it for anything private.</p>
-    <p><b>Make it an app</b> lets people install a published acorn on a phone or computer and open it offline. <b>Turn off app</b> makes it a plain page again; offline copies disappear the next time each visitor opens it online.</p>
+    <p><b>Make app</b> lets people install a published acorn on a phone or computer and open it offline. <b>Remove app</b> makes it a plain page again; offline copies disappear the next time each visitor opens it online.</p>
     <p><b>Save</b> works the same way for the featured acorn. It stays featured through its last day, then the newest acorn takes over by itself. With no last day, it stays until you change it.</p>
     <p>Drafts here share one address, so anything a draft saves in your browser while you preview is shared with the other drafts.</p>
   </footer>
@@ -236,12 +236,12 @@ const draftCard = a => row(a, a.name + '/', `<span class="tag">Draft${a.unlisted
     ? `<span class="check">Privacy checked ${esc(fmt(a.checked))}</span>`
     : `<span class="check no">Not privacy-checked yet, so it can't be published</span>`),
   `<a class="btn" href="${esc(a.name)}/" target="_blank" rel="noopener">Preview</a>
-   ${a.checked ? `<a class="btn${a.unlisted ? ' solid' : ''} publish" href="${esc(publishUrl(a, true))}" target="_blank" rel="noopener">Publish unlisted…</a>` : ''}
-   ${a.checked && !a.unlisted ? `<a class="btn solid publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish…</a>` : ''}`);
+   ${a.checked ? `<a class="btn${a.unlisted ? ' solid' : ''} publish" href="${esc(publishUrl(a, true))}" target="_blank" rel="noopener">Publish unlisted</a>` : ''}
+   ${a.checked && !a.unlisted ? `<a class="btn solid publish" href="${esc(publishUrl(a))}" target="_blank" rel="noopener">Publish</a>` : ''}`);
 const liveCard = a => row(a, live(a), `${a.unlisted ? '<span class="tag unlisted">Unlisted</span>' : '<span class="tag live">Published</span>'}${appTag(a)}<span style="text-transform:none;letter-spacing:0">${esc(a.name)}.{{DOMAIN}}</span>`,
   `<a class="btn" href="${esc(live(a))}" target="_blank" rel="noopener">Open ↗</a>
-   <a class="btn" href="${esc(listingUrl(a, !a.unlisted))}" target="_blank" rel="noopener">${a.unlisted ? 'List' : 'Unlist'}…</a>
-   <a class="btn" href="${esc(appUrl(a, !a.pwa))}" target="_blank" rel="noopener">${a.pwa ? 'Turn off app' : 'Make it an app'}…</a>`);
+   <a class="btn" href="${esc(listingUrl(a, !a.unlisted))}" target="_blank" rel="noopener">${a.unlisted ? 'List' : 'Unlist'}</a>
+   <a class="btn" href="${esc(appUrl(a, !a.pwa))}" target="_blank" rel="noopener">${a.pwa ? 'Remove app' : 'Make app'}</a>`);
 const empty = (title, text) => `<div class="empty"><svg fill="currentColor" aria-hidden="true"><use href="#mark"/></svg><strong>${title}</strong><span>${text}</span></div>`;
 
 const newest = (x, y) => (y.gathered || '').localeCompare(x.gathered || '');

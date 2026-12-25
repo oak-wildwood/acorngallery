@@ -38,7 +38,7 @@ still shows its folder. For an acorn that is already published, use the studio's
 pull request. The privacy read and stamp are the same as for any other acorn.
 
 If the owner wants people to install an acorn or use it offline, make it an
-**app**: have them press **Make it an app** in the studio, or run
+**app**: have them press **Make app** in the studio, or run
 `python3 tools/pwa.py on <name>` in a pull request. The page doesn't change and
 the stamp stays valid. Don't write a service worker into the page.
 

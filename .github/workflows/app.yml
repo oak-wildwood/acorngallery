@@ -1,6 +1,6 @@
 # Make a published acorn an app people can install and open offline, or a plain page again.
-# Runs when the owner submits the ready-made issue that the studio's "Make it an app" and
-# "Turn off app" buttons open ("Turn on app for NAME" or "Turn off app for NAME"), or from
+# Runs when the owner submits the ready-made issue that the studio's "Make app" and
+# "Remove app" buttons open ("Turn on app for NAME" or "Turn off app for NAME"), or from
 # Actions > Turn an acorn's app on or off > Run workflow. It saves the choice in the
 # acorn's acorn.json on main and starts a deploy.
 name: Turn an acorn's app on or off

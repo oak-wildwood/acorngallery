@@ -290,7 +290,7 @@ acorn, the newest listed one takes its place.
 ### Acorns as apps
 
 Any acorn can be an **app** (a PWA) that people install and open offline. In the
-studio, press **Make it an app** on a published acorn; **Turn off app** makes it
+studio, press **Make app** on a published acorn; **Remove app** makes it
 a plain page again. Each opens a filled-in GitHub issue ("Turn on app for
 tip-calc"), and submitting it runs
 [`.github/workflows/app.yml`](.github/workflows/app.yml), which saves the choice
