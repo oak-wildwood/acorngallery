@@ -11,7 +11,8 @@ with a note if Chrome isn't installed), and prints a privacy and portability
 report. It never deploys, and it clears any earlier privacy stamp (see
 tools/privacy.py), since the page changed.
 A new acorn starts as a draft ("published": false in acorn.json), which only
-the private studio shows; pass --publish to make it public right away.
+the private studio shows; pass --publish to make it public right away. With
+--unlisted, the home page leaves it out once it is published.
 """
 import argparse, datetime, html, json, pathlib, re, sys
 
@@ -105,6 +106,8 @@ def main():
     ap.add_argument("--update", action="store_true", help="replace an existing acorn")
     ap.add_argument("--publish", action="store_true",
                     help="mark it published (new acorns start as drafts that only the studio shows)")
+    ap.add_argument("--unlisted", action="store_true",
+                    help="keep it off the home page once it's published; anyone with its link can still open it")
     ap.add_argument("--report-only", action="store_true",
                     help="only print the report for SOURCE; for hand-built pages copied into site/<name>/ with their own manifest and icon")
     a = ap.parse_args()
@@ -159,12 +162,18 @@ def main():
     meta.setdefault("gathered", datetime.date.today().isoformat())
     if a.publish:
         meta["published"] = True
+    if a.unlisted:
+        meta["unlisted"] = True
     meta.setdefault("published", meta_path.exists())  # existing acorns without the flag are published
     meta.pop("checked", None)  # new files: the privacy check has to run again
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {out.relative_to(ROOT)}/ (index.html, manifest.webmanifest, icon.svg, acorn.json)")
-    print("  Published: it goes in the gallery and gets its own address on the next deploy." if meta["published"]
-          else "  Draft: only the studio shows it until you publish it.")
+    if not meta["published"]:
+        print("  Draft: only the studio shows it until you publish it." + (" It will be unlisted." if meta.get("unlisted") else ""))
+    elif meta.get("unlisted"):
+        print("  Published, unlisted: it gets its own address on the next deploy, but the home page won't show it.")
+    else:
+        print("  Published: it goes in the gallery and gets its own address on the next deploy.")
     if not meta["blurb"]:
         print("  No --blurb yet: the home page will show the title only.")
     try:

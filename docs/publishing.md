@@ -29,6 +29,14 @@ asks for it to go public now. If `gallery.json` has no `"studio"`, there is no
 studio: use `--publish`. The privacy read (step 4) applies to drafts too,
 because the repo itself may be public.
 
+If the owner wants a page live but not shown in the gallery, make it
+**unlisted**: add `--unlisted` in step 3, or have them press **Publish unlisted**
+in the studio. It gets its own address, and the home page leaves it out. Tell
+the owner that anyone with the link can still open it, and that a public repo
+still shows its folder. For an acorn that is already published, use the studio's
+**Unlist** and **List** buttons, or `python3 tools/listing.py unlist <name>` in a
+pull request. The privacy read and stamp are the same as for any other acorn.
+
 ## The browser-only data rule
 
 Whatever a visitor types, checks or saves in an acorn stays in that visitor's

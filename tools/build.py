@@ -2,10 +2,10 @@
 """Build what goes live, into a folder. Used by tools/deploy.sh.
 
   python3 tools/build.py acorn NAME OUT     # site/NAME + shared/ + the acorn bar and the external-links script
-  python3 tools/build.py home OUT           # gallery/ + shared/, listing the published acorns
+  python3 tools/build.py home OUT           # gallery/ + shared/, listing the published acorns that aren't unlisted
   python3 tools/build.py studio OUT         # the private studio: every acorn, drafts included
   python3 tools/build.py studio OUT --locked  # a placeholder studio with no drafts in it
-  python3 tools/build.py published | drafts # acorn names, one per line
+  python3 tools/build.py published | unlisted | drafts  # acorn names, one per line (published includes unlisted)
 
 Settings come from gallery.json at the repo root. The home page lists every folder
 in site/ whose acorn.json doesn't say "published": false, using the "name" in
@@ -14,7 +14,9 @@ and its preview.jpg screenshot when it has one (made by tools/preview.py). Only
 the screenshots of listed acorns are copied to the home page, as
 previews/NAME.jpg. site/featured.json (tools/feature.py) picks the "Now showing"
 acorn, with an optional end date. Drafts ("published": false) only go to the studio, which
-gallery/studio-worker.js puts behind a password (see tools/deploy.sh).
+gallery/studio-worker.js puts behind a password (see tools/deploy.sh). An unlisted acorn
+("unlisted": true, set with tools/listing.py) is published at its own address like any
+other, but the home page leaves it out completely: name, blurb and screenshot.
 """
 import datetime, hashlib, html, json, pathlib, shutil, sys
 
@@ -93,11 +95,14 @@ def acorns():
         meta = {}
         if (d / "acorn.json").exists():
             meta = json.loads((d / "acorn.json").read_text())
+        if not isinstance(meta.get("unlisted", False), bool):  # "yes" or 1 must not quietly list it
+            sys.exit(f'"unlisted" in site/{d.name}/acorn.json must be true or false')
         title = d.name
         if (d / "manifest.webmanifest").exists():
             title = json.loads((d / "manifest.webmanifest").read_text()).get("name", d.name)
         a = {"name": d.name, "title": title, "blurb": meta.get("blurb", ""),
              "gathered": meta.get("gathered", ""), "published": meta.get("published", True) is not False,
+             "unlisted": meta.get("unlisted", False),
              "checked": privacy.checked_on(d.name)}
         shot = d / "preview.jpg"
         if shot.exists():  # the ?v= changes with the picture, so browsers don't keep an old one
@@ -107,7 +112,13 @@ def acorns():
 
 
 def published():
+    """Every acorn with its own public address, unlisted ones included."""
     return [a for a in acorns() if a["published"]]
+
+
+def listed():
+    """The published acorns the home page shows."""
+    return [a for a in published() if not a["unlisted"]]
 
 
 def featured():
@@ -124,8 +135,8 @@ def featured():
                 raise ValueError
         except (TypeError, ValueError):
             sys.exit('"until" in site/featured.json must be a date like 2026-12-31')
-    if name not in [a["name"] for a in published()]:
-        print(f'site/featured.json names "{name}", which isn\'t published, so the newest acorn shows instead', file=sys.stderr)
+    if name not in [a["name"] for a in listed()]:
+        print(f'site/featured.json names "{name}", which isn\'t listed in the gallery, so the newest acorn shows instead', file=sys.stderr)
         return None
     return {"name": name, "until": until}
 
@@ -167,18 +178,18 @@ def build_home(out, c):
     out = fresh(out)
     shutil.copytree(JAR, out, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("acorn-bar.html", "external-links.html", "studio*"))
-    listed = published()  # never drafts: their screenshots and names stay out of the public home
-    for a in listed:  # only listed acorns' screenshots go public
+    shown = listed()  # never drafts or unlisted acorns: their screenshots and names stay out of the public home
+    for a in shown:  # only listed acorns' screenshots go public
         if "preview" in a:
             (out / "previews").mkdir(exist_ok=True)
             shutil.copyfile(SITE / a["name"] / "preview.jpg", out / "previews" / f'{a["name"]}.jpg')
-    items = [{k: v for k, v in a.items() if k != "published"} for a in listed]
+    items = [{k: v for k, v in a.items() if k not in ("published", "unlisted")} for a in shown]
     (out / "index.html").write_text(fill((out / "index.html").read_text(), c, ACORNS=listing(items), FEATURED=listing(featured()),
                                          WORDMARK=wordmark(c["name"])))
     (out / "manifest.webmanifest").write_text(fill((out / "manifest.webmanifest").read_text(), c,
         NAME=json.dumps(c["name"], ensure_ascii=False),
         SHORT_NAME=json.dumps(c.get("short_name") or c["name"], ensure_ascii=False)))
-    print(f'Built home ({len(items)} published) -> {out.relative_to(ROOT)}')
+    print(f'Built home ({len(items)} listed) -> {out.relative_to(ROOT)}')
 
 
 def build_studio(out, c, locked=False):
@@ -207,7 +218,8 @@ def build_studio(out, c, locked=False):
     (out / "index.html").write_text(fill((JAR / "studio.html").read_text(), c, ACORNS=listing(items),
                                          FEATURED=listing(featured())))
     drafts = sum(not a["published"] for a in items)
-    print(f"Built studio ({drafts} drafts, {len(items) - drafts} published) -> {out.relative_to(ROOT)}")
+    unlisted = sum(a["published"] and a["unlisted"] for a in items)
+    print(f"Built studio ({drafts} drafts, {len(items) - drafts} published, {unlisted} of them unlisted) -> {out.relative_to(ROOT)}")
 
 
 def main():
@@ -220,6 +232,8 @@ def main():
         build_studio(ROOT / a[1], c, locked=a[2:] == ["--locked"])
     elif a == ["published"]:
         print("\n".join(x["name"] for x in published()))
+    elif a == ["unlisted"]:
+        print("\n".join(x["name"] for x in published() if x["unlisted"]))
     elif a == ["drafts"]:
         print("\n".join(x["name"] for x in acorns() if not x["published"]))
     elif a == ["config"]:  # for deploy.sh

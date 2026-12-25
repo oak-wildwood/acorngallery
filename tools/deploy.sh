@@ -5,7 +5,8 @@
 #   ./tools/deploy.sh --home                 deploy only the home page and the studio
 #   add --build-only to any of these         build into dist/ without deploying
 # Drafts (acorn.json "published": false) never get their own Worker and never
-# show on the home page. They go only to the studio Worker named in gallery.json,
+# show on the home page. Unlisted acorns ("unlisted": true) deploy like any published
+# acorn, but the home page leaves them out. Drafts go only to the studio Worker named in gallery.json,
 # which asks for a password (the STUDIO_PASSWORD secret) before serving anything,
 # and only once that secret is set; until then the studio is a locked placeholder. --build-only always builds the full
 # studio into dist/ for previewing on your own computer.
