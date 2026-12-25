@@ -1,0 +1,93 @@
+# Make a published acorn an app people can install and open offline, or a plain page again.
+# Runs when the owner submits the ready-made issue that the studio's "Make app" and
+# "Remove app" buttons open ("Turn on app for NAME" or "Turn off app for NAME"), or from
+# Actions > Turn an acorn's app on or off > Run workflow. It saves the choice in the
+# acorn's acorn.json on main and starts a deploy.
+name: Turn an acorn's app on or off
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Acorn name (the folder in site/)
+        required: true
+        type: string
+      action:
+        description: On adds app icons and an offline copy; Off makes it a plain page again
+        required: true
+        type: choice
+        options: ['On', 'Off']
+
+permissions:
+  contents: write   # commit the choice to main
+  actions: write    # start the Deploy workflow
+  issues: write     # report back on the issue and close it
+
+concurrency:
+  group: app-acorn
+  cancel-in-progress: false
+
+jobs:
+  app:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      ((startsWith(github.event.issue.title, 'Turn on app for ') || startsWith(github.event.issue.title, 'Turn off app for ')) &&
+       contains(fromJSON('["OWNER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      TITLE: ${{ github.event.issue.title }}
+      INPUT_NAME: ${{ inputs.name }}
+      INPUT_ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Save the choice
+        id: save
+        env:
+          ACTOR: ${{ github.event.issue.user.login || github.actor }}
+        run: |
+          # Only people who can write to the repo may change an acorn (a read-only collaborator can't).
+          perm="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission 2>/dev/null || echo none)"
+          if [[ "$perm" != "admin" && "$perm" != "maintain" && "$perm" != "write" ]]; then
+            echo "msg=Only people who can write to this repo can turn an acorn's app on or off, so nothing changed." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          title="$TITLE"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then title="Turn $(echo "$INPUT_ACTION" | tr '[:upper:]' '[:lower:]') app for $INPUT_NAME"; fi
+          ok=true
+          out="$(python3 tools/pwa.py title "$title" 2>&1)" || ok=false
+          echo "$out"
+          echo "msg=$(echo "$out" | tail -n 1)" >> "$GITHUB_OUTPUT"
+          [ "$ok" = true ]
+      - name: Commit it to main
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to change; redeploying anyway."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git commit -am "feat: change which acorns are apps"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Deploy
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+      - name: Report on the issue
+        if: always() && github.event_name == 'issues'
+        env:
+          OK: ${{ job.status == 'success' }}
+          MSG: ${{ (job.status == 'success' || steps.save.outcome == 'failure') && steps.save.outputs.msg || '' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEPLOYS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy.yml
+        run: |
+          if [ "$OK" = "true" ]; then
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "$MSG It changes when [the deploy]($DEPLOYS) finishes, usually within a couple of minutes."
+            gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+          else
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "${MSG:-Something went wrong.} See [the run]($RUN)."
+          fi
