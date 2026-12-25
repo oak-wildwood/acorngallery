@@ -107,10 +107,19 @@ def fingerprint(name):
     return h.hexdigest()
 
 
+def near_at(text):
+    """The text with every word that doesn't touch an "@" blanked out. An email address can't be in
+    those, and the email pattern takes minutes on a page with big embedded pictures without this."""
+    def keep(m):
+        return m[0] if text[m.end():m.end() + 1] == "@" or text[max(m.start() - 1, 0):m.start()] == "@" else " "
+    return re.sub(r"[\w.+-]+", keep, text)
+
+
 def scan_text(text, where=""):
     flags = []
     for label, rx in PATTERNS + DATA_PATTERNS:
-        for m in sorted({" ".join(m.split()) for m in re.findall(rx, text)}):
+        searched = near_at(text) if label == "email address" else text
+        for m in sorted({" ".join(m.split()) for m in re.findall(rx, searched)}):
             flags.append(f"{label}: {m}" + (f" ({where})" if where else ""))
     return flags
 
