@@ -46,10 +46,11 @@ ACORN_CSP = "; ".join([
 
 # Exceptions to the rule above, each approved by the owner. They live here, not in
 # acorn.json, so adding or changing an acorn can never grant one. "connect" is the only
-# address that page may call; "geolocation" lets it ask for the visitor's location (the
+# address or addresses that page may call; "geolocation" lets it ask for the visitor's location (the
 # browser still shows its own prompt). tools/test_privacy.py lists them too, on purpose.
 EXCEPTIONS = {
-    "tide-chart": {"connect": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter", "geolocation": True},
+    "tide-chart": {"connect": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter https://api.weather.gov/alerts/active",
+                   "geolocation": True},
 }
 
 

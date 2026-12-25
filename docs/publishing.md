@@ -66,9 +66,10 @@ An app that really needs its own server doesn't belong in the gallery.
 **Exceptions** are the owner's call, one acorn at a time. They are listed in
 `EXCEPTIONS` in `tools/build.py` and again in `tools/test_privacy.py`, never in the
 acorn's own files. Today there is one: `tide-chart` may ask for the visitor's
-location and call NOAA's tide predictions address. It works out the nearest
-station in the browser and sends NOAA only the station number and dates, never
-the location. In the checklist below, that address is the only extra request it
+location and call two addresses: NOAA's tide predictions and the National Weather
+Service's active alerts. It works out the nearest station in the browser, then
+sends only the station number and dates, and points around the station, never the
+visitor's location. In the checklist below, those are the only extra requests it
 should make.
 
 The browser doesn't stop a page from putting data into a link or redirect to

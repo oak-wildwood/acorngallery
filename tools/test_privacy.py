@@ -28,7 +28,7 @@ FINE = [
 
 # The owner approved these acorns' exceptions to the rule: what each may connect to, and its
 # location setting. Adding one here and in tools/build.py is the owner's decision.
-ALLOWED = {"tide-chart": ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter", "(self)")}
+ALLOWED = {"tide-chart": ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter https://api.weather.gov/alerts/active", "(self)")}
 
 
 class DataRule(unittest.TestCase):

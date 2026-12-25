@@ -47,6 +47,14 @@ button{cursor:pointer}
 .say h1{font:600 clamp(40px,min(6vw,9svh),76px)/1.05 var(--show);font-stretch:112%;letter-spacing:-.025em;margin:0}
 .say p{margin:0 auto;font-size:clamp(16px,1.5vw,19px);font-weight:500;line-height:1.3;text-wrap:balance;max-width:74ch}
 
+.warn{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;margin-top:10px;padding:0 12px;border:0;border-radius:8px;background:#ffd166;color:#0c2233;font-size:15px;font-weight:600;pointer-events:auto}
+.warn.bad{background:#b3261e;color:#fff}.warn.off{background:#dbe5e8}
+.warn:hover{filter:brightness(1.080)}
+.warn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.warn i{font-style:normal;font-weight:400;white-space:nowrap}.warn i:empty{display:none}
+.warn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+a.btn{text-decoration:none}
+#hlist{overflow-y:auto;flex:1;padding:0 20px 24px;scrollbar-color:var(--navy) transparent}
+#hlist section{padding:16px 0;border-top:1px solid var(--sand2)}#hlist h3{margin:0;font-size:19px;font-weight:600}#hlist p{margin:.6em 0 0}#hlist .when{margin-top:2px;font-weight:500}
 .back{background:var(--cream);color:var(--navy);position:absolute;left:50%;transform:translateX(-50%);bottom:204px;transition:opacity .2s,visibility .2s}.back:hover{background:#d5e2e7}
 .back[data-off]{opacity:0;visibility:hidden}
 
@@ -101,8 +109,8 @@ dialog::backdrop{background:rgba(6,18,28,.6)}
 
 @media (max-width:640px){
   .top{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;gap:8px}
-  #dlabel{display:none}
-  .datebtn,#unit{padding:0;width:46px;justify-content:center;flex:none}
+  #dlabel,.wx span{display:none}
+  .wx,.datebtn,#unit{padding:0;width:46px;justify-content:center;flex:none}
   .say{top:calc(72px + env(safe-area-inset-top))}
   .say p{min-height:2.6em;max-width:32ch}
   .back,.back[data-off]{left:12px;bottom:10px;transform:none;min-height:46px}
@@ -124,10 +132,11 @@ dialog::backdrop{background:rgba(6,18,28,.6)}
 <main>
 <section class="scene" aria-label="Tide scene">
   <canvas id="sea" tabindex="0" role="slider" aria-label="Time. Left and right arrows move 15 minutes, Page Up and Page Down move a day, Home returns to now." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-  <div class="say"><h1 id="word">Tide chart</h1><button class="place" id="place" type="button" aria-describedby="phint"><span id="pname">Choose a place</span></button><span class="sr" id="phint">Search for another place</span><p id="line">Asking NOAA for the tides…</p></div>
+  <div class="say"><h1 id="word">Tide chart</h1><button class="place" id="place" type="button" aria-describedby="phint"><span id="pname">Choose a place</span></button><span class="sr" id="phint">Search for another place</span><p id="line">Asking NOAA for the tides…</p><button class="warn" id="warn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 22 20.500H2ZM12 10v4.500M12 17.300v.2"/></svg><span id="wtext"></span><i id="wmore"></i></button></div>
   <div class="top">
     <button class="btn hot" id="locate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2"/></svg><span>Locate me</span></button>
     <span class="gap"></span>
+    <a class="btn wx" id="wx" target="_blank" rel="noopener noreferrer" aria-label="Weather forecast from the National Weather Service, opens in a new tab" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 19.500h9.500a4 4 0 0 0 .6-7.950A6 6 0 0 0 6.200 12.200a3.700 3.700 0 0 0 1.300 7.300ZM8.200 5.200 7.500 3.500M4.600 8.200 3 7.500M13 5l.8-1.600M5.700 9.800a4.200 4.200 0 0 1 5.800-3.500"/></svg><span>Weather</span></a>
     <label class="btn datebtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/></svg><span id="dlabel">Date</span><input type="date" id="date" aria-label="Show the week starting on a date"></label>
     <button class="btn" id="unit" aria-label="Switch to meters">ft</button>
   </div>
@@ -139,15 +148,21 @@ dialog::backdrop{background:rgba(6,18,28,.6)}
 <section class="week">
   <h2 id="wtitle">The week in tides</h2>
   <p class="lead" id="lead"></p>
+  <p class="lead" id="wstate"></p>
   <div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Highs and lows</th><th scope="col">Sun</th><th scope="col">Moon</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="about">
     <p id="how"></p>
     <p>Heights are measured from mean lower low water, the average of each day's lowest tide. Wind, rain and air pressure can push the real water a foot or more away from the prediction, so check conditions before you go out on rocks or sand. Rocks and tidepools appear on the chart when the tide drops below zero. They're an illustration: whether your shore has any depends on the place.</p>
-    <p>Your location stays in this browser. The page finds the closest station itself and only asks NOAA for that station's tides. <a id="src" href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener noreferrer">See this station at NOAA</a></p>
+    <p>Your location stays in this browser. The page finds the closest station itself and only asks NOAA for that station's tides and the National Weather Service for warnings around it. <a id="src" href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener noreferrer">See this station at NOAA</a></p>
   </div>
 </section>
 </main>
 <p class="sr" id="live" aria-live="polite"></p>
+
+<dialog id="hazards" aria-labelledby="htitle">
+  <div class="dhead"><div><h2 id="htitle">Active warnings</h2><button class="x" id="hclose" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button></div></div>
+  <div id="hlist" tabindex="0"></div>
+</dialog>
 
 <dialog id="picker" aria-labelledby="ptitle">
   <div class="dhead"><div><h2 id="ptitle">Find a tide station</h2><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button></div>
@@ -215,6 +230,7 @@ async function load(s, base, how) {   /* how: 'near' or 'picked' when the visito
   if (how) { prefs.station = s.id; prefs.near = how === 'near'; save(); }
   station = s; $('pname').textContent = where(s); $('note').hidden = true; document.title = 'Tide Chart';
   if (ctl) ctl.abort();
+  if (!alerts || alerts.s !== s) { tried = Date.now(); loadAlerts(s); }
   const me = ctl = new AbortController(), sig = me.signal;
   $('line').textContent = 'Asking NOAA for the tides…';
   $('word').textContent = 'Loading';
@@ -247,7 +263,7 @@ async function load(s, base, how) {   /* how: 'near' or 'picked' when the visito
     focus = n >= D.t0 && n <= D.t1 ? n : D.t0 + 12*HOUR;
     following = focus === n;
     riseAt = performance.now(); rise = still.matches ? 1 : 0;
-    build(); words(); wake();
+    build(); showAlerts(); words(); wake();
   } catch (e) {
     if (me !== ctl) return;
     D = null; $('rail').replaceChildren(); $('rows').replaceChildren(); $('lead').textContent = '';
@@ -259,6 +275,76 @@ async function load(s, base, how) {   /* how: 'near' or 'picked' when the visito
     $('note').hidden = false; wake();
   } finally { clearTimeout(timer); }
 }
+
+/* ---------- warnings from the National Weather Service: asked for points around the station, never the visitor's position ---------- */
+const WARN = 'https://api.weather.gov/alerts/active';
+const MATTERS = /tsunami|flood|surf|surge|beach|rip current|storm|hurricane|typhoon|tropical|gale|craft|seas|marine|bar|wind|squall|waterspout|tornado|fog|shore/i;
+let alerts = null;   /* {s, state: 'ok' | 'part' | 'fail', list, at} */
+const covered = s => (s.st && s.st !== 'FM') || /Guam|Saipan|Tinian|\bRota\b/.test(s.name);
+async function askPoint(lat, lng) {
+  const r = await fetch(`${WARN}?point=${lat.toFixed(3)},${lng.toFixed(3)}`, {signal:AbortSignal.timeout(15000), referrerPolicy:'no-referrer', credentials:'omit', cache:'no-store'});
+  if (r.status === 400) return [];            /* this point is outside the service's area */
+  const j = r.ok ? await r.json() : null; if (!j || !Array.isArray(j.features)) throw new Error('alerts');
+  return j.features.map(f => ({...f.properties, id:f.properties.id || f.id}));
+}
+async function loadAlerts(s) {
+  if (!alerts || alerts.s !== s) { alerts = null; showAlerts(); }
+  /* Stations often sit just offshore, where one lookup misses the land warnings, so ask about a ring six miles out too */
+  const spots = [[s.lat, s.lng]]; for (let i = 0; i < 6; i++) spots.push([s.lat + 6/69*cos(i*60), s.lng + 6/69*sin(i*60)/cos(s.lat)]);
+  const got = await Promise.allSettled(spots.map(p => askPoint(...p)));
+  if (station !== s) return;
+  const bad = got.filter(g => g.status === 'rejected').length, seen = new Map();
+  for (const g of got) for (const a of g.value || []) if (a.status === 'Actual' && a.messageType !== 'Cancel' && MATTERS.test(a.event)) seen.set(a.id, a);
+  if (bad === got.length && alerts && alerts.list.length) alerts = {...alerts, state:'part'};   /* keep the last good answer, but say it may be stale */
+  else alerts = {s, state:bad === got.length ? 'fail' : bad ? 'part' : 'ok', list:[...seen.values()], at:Date.now()};
+  tried = Date.now(); showAlerts();
+}
+let tried = 0;
+const rank = a => /tsunami/i.test(a.event) ? 0 : /warning/i.test(a.event) ? 1 : /watch/i.test(a.event) ? 2 : /advisory/i.test(a.event) ? 3 : 4;
+const live = () => alerts ? alerts.list.filter(a => Date.parse(a.ends || a.expires) > Date.now()).sort((a, b) => rank(a) - rank(b) || Date.parse(a.onset) - Date.parse(b.onset)) : [];
+const near = t => D && D.s === station ? clock(t, F({weekday:'short', hour:'numeric', minute:'2-digit'})).replace(':00', '') : '';
+function whenText(a) {
+  const on = Date.parse(a.onset), end = Date.parse(a.ends);
+  if (!near(Date.now())) return '';
+  if (on > Date.now()) return 'from ' + near(on) + (end ? ' to ' + near(end) : '');
+  return end ? 'until ' + near(end) : '';
+}
+function showAlerts() {
+  const w = $('warn'), list = live(), a = list[0], fail = alerts && alerts.state !== 'ok';
+  w.hidden = !(a || fail && (alerts.state === 'fail' || covered(alerts.s)));
+  if (a) {
+    const kinds = new Set(list.map(x => x.event)).size;
+    w.className = 'warn' + (rank(a) < 2 ? ' bad' : '');
+    $('wtext').textContent = (a.event + ' ' + whenText(a).replace(/ to .*/, '')).trim(); $('wmore').textContent = kinds > 1 ? `+${kinds - 1}` : ''; w.setAttribute('aria-label', `${$('wtext').textContent}${kinds > 1 ? `, and ${kinds - 1} more` : ''}. Show details`);
+  } else if (!w.hidden) { w.className = 'warn off'; w.removeAttribute('aria-label'); $('wtext').textContent = alerts.state === 'fail' ? "Couldn't check for warnings" : 'Some warnings may be missing'; $('wmore').textContent = 'Try again'; }
+  const link = $('wx'); if (station) { link.hidden = !(covered(station) || list.length); link.href = `https://forecast.weather.gov/MapClick.php?lat=${station.lat}&lon=${station.lng}`; }
+  $('wstate').textContent = !station ? '' : !alerts ? 'Checking for weather warnings…'
+    : (alerts.state === 'fail' ? "Couldn't check for weather warnings. That doesn't mean there are none."
+    : list.length ? `Active warnings nearby: ${[...new Set(list.map(x => x.event))].join(', ')}.`
+    : alerts.state === 'part' && covered(alerts.s) ? "Couldn't finish checking for weather warnings."
+    : !covered(alerts.s) ? "Weather warnings here cover only the US and its territories, so check the local weather service for this place."
+    : 'No beach, flood, storm or marine warnings near this station right now.')
+    + (alerts.state === 'part' ? ' Part of the check failed, so some may be missing.' : '') + (alerts.state !== 'fail' && near(alerts.at) && (list.length || covered(alerts.s) && alerts.state === 'ok') ? ` Checked ${near(alerts.at)}.` : '');
+  if (W) size();
+  if ($('hazards').open) fillHazards();
+}
+function fillHazards() {
+  const byText = new Map(); for (const a of live()) { const k = a.event + a.areaDesc; byText.has(k) ? byText.get(k).push(a) : byText.set(k, [a]); }
+  const flat = t => t.trim().split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' '));
+  $('hlist').replaceChildren(...[...byText.values()].map(g => {
+    const a = g[0], box = el('section', {}, el('h3', {textContent:a.event}), ...g.map(x => el('p', {className:'when', textContent:whenText(x).replace(/^./, c => c.toUpperCase())})), el('p', {textContent:a.areaDesc.length > 160 ? a.areaDesc.slice(0, 160).replace(/[;,]?[^;,]*$/, '') + ' and nearby areas' : a.areaDesc}));
+    for (const p of [...flat(a.description || ''), ...flat(a.instruction || '')]) if (p) {
+      const m = p.match(/^\*\s*([A-Z][A-Z /]+)\.\.\.\s*(.*)$/);
+      box.append(m ? el('p', {}, el('b', {textContent:m[1][0] + m[1].slice(1).toLowerCase() + ': '}), m[2]) : el('p', {textContent:p}));
+    }
+    return box;
+  }), el('p', {textContent:'From the National Weather Service, for the area around this station. Follow local officials in an emergency.'}));
+}
+$('warn').onclick = () => { if (live().length) { fillHazards(); $('hazards').showModal(); $('hlist').scrollTop = 0; } else { $('wtext').textContent = 'Checking for warnings…'; $('wmore').textContent = ''; loadAlerts(station); } };
+$('hclose').onclick = () => $('hazards').close();
+$('hazards').onclick = e => { if (e.target === $('hazards')) $('hazards').close(); };
+const freshen = () => { if (station && !document.hidden && Date.now() - tried > 3e5) { tried = Date.now(); loadAlerts(station); } };
+setInterval(() => { freshen(); showAlerts(); }, 60000); document.addEventListener('visibilitychange', freshen);
 
 function height(t) {
   const f = D.fine;
@@ -367,7 +453,7 @@ function size() {
   small = W < 641; pph = Math.max(27, W/30);
   floorY = H - 174;                                   /* where the sand starts */
   const say = document.querySelector('.say').getBoundingClientRect();
-  topY = Math.min(floorY - 190, Math.max(small ? 0 : H*.4, say.bottom - r.top + (small ? 104 : 112)));  /* highest tide */
+  topY = Math.min(floorY - (small ? 150 : 190), Math.max(small ? 0 : H*.4, say.bottom - r.top + (small ? 104 : 112)));  /* highest tide */
   wake();
 }
 const X = t => W/2 + (t - focus)/HOUR*pph;
