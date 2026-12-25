@@ -1,7 +1,7 @@
 {
   "blurb": "An interactive tide chart for the NOAA station nearest you, with a week of highs, lows, sun and moon, plus live weather warnings.",
   "gathered": "2026-12-24",
-  "published": false,
+  "published": true,
   "checked": {
     "date": "2026-12-25",
     "sha256": "fbb87825b9f5b19564307832600e4ed6aa2bd94da81a07dd7f3010bcdcfe3ce9",
