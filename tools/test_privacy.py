@@ -46,6 +46,8 @@ class DataRule(unittest.TestCase):
         start = time.monotonic()
         for tag in ("<img ", "<form ", "<meta "):
             privacy.scan_text(tag * 20000)
+        # an embedded picture is one huge word; the email check must stay quick and still see past it
+        self.assertEqual(len(privacy.scan_text("aB3" * 200000 + " me@example.com")), 1)
         self.assertLess(time.monotonic() - start, 10)
 
     def test_every_acorn_is_served_with_the_policy(self):
