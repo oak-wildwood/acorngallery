@@ -287,6 +287,33 @@ same privacy check as any other, and changing the setting doesn't clear the
 stamp. An unlisted acorn can't be the featured one. If you unlist the featured
 acorn, the newest listed one takes its place.
 
+### Acorns as apps
+
+Any acorn can be an **app** (a PWA) that people install and open offline. In the
+studio, press **Make it an app** on a published acorn; **Turn off app** makes it
+a plain page again. Each opens a filled-in GitHub issue ("Turn on app for
+tip-calc"), and submitting it runs
+[`.github/workflows/app.yml`](.github/workflows/app.yml), which saves the choice
+and deploys. To install one, open the acorn, then use **Install** in Chrome or
+Edge, or **Share**, **Add to Home Screen** on an iPhone.
+
+- The build draws the app's icons from `icon.svg` and adds a small offline worker
+  (`gallery/acorn-sw.js`) at that acorn's own address. Online, visitors always
+  get the current page; the saved copy is for when there's no connection, or a
+  very slow one.
+- On an iPhone, the installed app keeps its own data, apart from Safari's, so
+  things saved in the browser don't carry over.
+- Turning it off deletes the offline copy the next time each visitor opens the
+  acorn online. What they saved in it stays. Turn it off and deploy before you
+  delete an acorn's Worker, or installed copies keep opening offline.
+- Unlisted acorns can be apps too. A draft can have the setting, but it starts
+  working once the draft is published. The studio itself never keeps offline
+  copies, since those would outlast signing out.
+
+The setting is `"pwa": true` in `site/<name>/acorn.json`, and changing it doesn't
+clear the privacy stamp. From a terminal, use `python3 tools/pwa.py on tip-calc`
+or `python3 tools/pwa.py off tip-calc`, then commit.
+
 ### Choose the featured acorn
 
 The home page's **Now showing** spot holds the newest acorn unless you pick
@@ -401,15 +428,17 @@ site/<name>/              CONTENT: one folder per acorn
   index.html              the page
   manifest.webmanifest    install info; its "name" is the title in the gallery
   icon.svg                generated letter icon
-  acorn.json              {"blurb", "gathered", "published", "unlisted", "checked"}; "published" false = draft, studio only
+  acorn.json              {"blurb", "gathered", "published", "unlisted", "pwa", "checked"}; "published" false = draft, studio only
   preview.jpg             screenshot of its first screen, the gallery's thumbnail
 site/featured.json        the home page's featured acorn and its last day (optional)
 gallery/                  PLATFORM: the home page template, the acorn bar and the studio
   index.html              the gallery; its name and list of published acorns are filled in at build time
   acorn-bar.html          floating "back to the gallery" acorn added to every acorn
+  acorn-app.html, acorn-sw.js  added to acorns that are apps: starts and runs the offline worker
+  acorn-sw-off.js         removes the offline worker from an acorn that used to be an app
   external-links.html     script added to every acorn so links to other sites open in a new tab
   fonts/                  self-hosted fonts for the gallery (SIL OFL, see OFL.txt)
-  studio.html             the private studio: drafts, previews, Publish and Unlist buttons, the featured acorn
+  studio.html             the private studio: drafts, previews, Publish, Unlist and app buttons, the featured acorn
   studio-locked.html      the studio's placeholder until its password is set
   studio-worker.js        the studio's password check, in front of every file
 shared/                   copied into every Worker: _headers, robots.txt, 404.html
@@ -420,6 +449,9 @@ tools/
   feature.py              picks the home page's featured acorn
   listing.py              lists or unlists a published acorn
   test_listing.py         tests for unlisted acorns
+  pwa.py                  makes an acorn an installable, offline app, or turns that off
+  app_icons.py            draws an app's PNG icons from icon.svg with headless Chrome
+  test_pwa.py             tests for acorns that are apps
   preview.py              screenshots an acorn's first screen with headless Chrome
   build.py                builds an acorn, the home page or the studio into dist/
   deploy.sh               publishes acorns, then refreshes the home page and the studio

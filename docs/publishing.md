@@ -37,6 +37,11 @@ still shows its folder. For an acorn that is already published, use the studio's
 **Unlist** and **List** buttons, or `python3 tools/listing.py unlist <name>` in a
 pull request. The privacy read and stamp are the same as for any other acorn.
 
+If the owner wants people to install an acorn or use it offline, make it an
+**app**: have them press **Make it an app** in the studio, or run
+`python3 tools/pwa.py on <name>` in a pull request. The page doesn't change and
+the stamp stays valid. Don't write a service worker into the page.
+
 ## The browser-only data rule
 
 Whatever a visitor types, checks or saves in an acorn stays in that visitor's
