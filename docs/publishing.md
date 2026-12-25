@@ -60,8 +60,16 @@ Two things enforce this, and neither needs an AI:
   and break once it's live.
 
 Use `--accept` for one of these flags only when it's a false alarm, such as the
-word appearing in the page's text. An app that really needs a server doesn't
-belong in the gallery.
+word appearing in the page's text, or when the owner approved an exception (below).
+An app that really needs its own server doesn't belong in the gallery.
+
+**Exceptions** are the owner's call, one acorn at a time. They are listed in
+`EXCEPTIONS` in `tools/build.py` and again in `tools/test_privacy.py`, never in the
+acorn's own files. Today there is one: `tide-chart` may ask for the visitor's
+location and call NOAA's tide predictions address. It works out the nearest
+station in the browser and sends NOAA only the station number and dates, never
+the location. In the checklist below, that address is the only extra request it
+should make.
 
 The browser doesn't stop a page from putting data into a link or redirect to
 another site, or from opening a WebRTC connection. The scan catches only the

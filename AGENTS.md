@@ -45,7 +45,8 @@ names: read them from `gallery.json` (the build fills `{{NAME}}`, `{{DOMAIN}}`, 
   shared storage, network calls, cookies or analytics (see "The browser-only
   data rule" in `docs/publishing.md`). `tools/privacy.py` flags violations and
   `tools/build.py` sends a Content-Security-Policy that blocks them. Never
-  loosen either one to make a page work; fix the page.
+  loosen either one to make a page work; fix the page. The only exceptions are the
+  ones the owner approved, listed in `EXCEPTIONS` in `tools/build.py`.
 - **No personal names in acorn names.** The name becomes a public subdomain.
 - **Never commit data a page saved** (localStorage exports, filled-in forms) or
   anything from `.wrangler/`.

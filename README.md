@@ -373,7 +373,8 @@ browser, and it doesn't carry over from the copy in your chat. Acorns have no
 backend, shared storage, network calls, cookies or analytics. The same scan
 flags pages that break this rule, and every published acorn is served with a
 Content-Security-Policy that tells the browser to refuse outside connections
-(Google Fonts is the one exception). No AI is involved in either. The rule and
+(Google Fonts is the one exception for every acorn; the owner can approve others
+for a single acorn, such as the tide chart's calls to NOAA). No AI is involved in either. The rule and
 a checklist you can do by hand are in
 [docs/publishing.md](docs/publishing.md#the-browser-only-data-rule).
 
