@@ -9,14 +9,14 @@
 <meta name="referrer" content="no-referrer">
 <title>Tide Chart</title>
 <meta name="description" content="Drag through the week's tides at the NOAA station nearest you.">
-<meta name="theme-color" content="#FFC72E">
+<meta name="theme-color" content="#0c2233">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..700&display=swap">
 <style>
-:root{--navy:#15104a;--cream:#fff4d9;--sand:#ffe0a3;--sand2:#ffcf7a;--blue:#0b55e0;--red:#ff4d2e;--ink:var(--navy);
-  --body:"Gabarito",system-ui,sans-serif;--show:"Shrikhand",Georgia,serif}
+:root{--navy:#0c2233;--cream:#f4f8f9;--sand:#edf2f3;--sand2:#cbd7db;--blue:#1c6485;--red:#d8452a;--ink:var(--navy);
+  --body:"Archivo",system-ui,sans-serif;--show:"Archivo",system-ui,sans-serif}
 *{box-sizing:border-box}
-html{background:var(--sand);color:var(--navy);font:500 17px/1.45 var(--body);-webkit-text-size-adjust:100%}
+html{background:var(--sand);color:var(--navy);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
 body{margin:0;overflow-x:hidden}
 ::selection{background:var(--red);color:#fff}
 button,input{font:inherit;color:inherit}
@@ -24,18 +24,18 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.scene{position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;background:#ffc72e;user-select:none;-webkit-user-select:none}
+.scene{position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;background:#0c2233;user-select:none;-webkit-user-select:none}
 #sea{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline-offset:-6px}
 #sea.drag{cursor:grabbing}
 
 .top{position:absolute;inset:0 0 auto;display:flex;gap:10px;align-items:center;padding:16px clamp(14px,3vw,36px);pointer-events:none}
 .top>*{pointer-events:auto}
-.btn{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:var(--navy);color:var(--cream);font-weight:700;
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--navy);color:var(--cream);font-weight:600;
   transition:background .2s,transform .25s cubic-bezier(.2,.9,.2,1)}
-.btn:hover{background:#2c2380}.btn:active{transform:scale(.96)}
+.btn:hover{background:#1d3d55}.btn:active{transform:scale(.96)}
 .btn:disabled{opacity:.7;cursor:progress}
-.btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.btn.hot{background:var(--red);color:var(--navy)}.btn.hot:hover{background:#ff6c4f}
+.btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.hot{background:var(--cream);color:var(--navy)}.btn.hot:hover{background:#d5e2e7}
 .place{min-width:0;flex:0 1 auto}.place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gap{flex:1}
 .datebtn{position:relative}
@@ -43,38 +43,38 @@ button{cursor:pointer}
 .datebtn:focus-within{outline:3px solid var(--red);outline-offset:3px}
 
 .say{position:absolute;left:0;right:0;top:clamp(72px,9.500svh,100px);text-align:center;padding:0 16px;color:var(--ink);pointer-events:none}
-.say h1{font:400 clamp(54px,min(10vw,14svh),116px)/.98 var(--show);letter-spacing:-.01em;margin:0}
-.say p{margin:.45em auto 0;font-size:clamp(17px,1.9vw,22px);font-weight:700;line-height:1.3;text-wrap:balance;max-width:64ch}
+.say h1{font:600 clamp(40px,min(6vw,9svh),76px)/1.05 var(--show);font-stretch:112%;letter-spacing:-.025em;margin:0}
+.say p{margin:.55em auto 0;font-size:clamp(16px,1.5vw,19px);font-weight:500;line-height:1.3;text-wrap:balance;max-width:74ch}
 
-.back{position:absolute;left:50%;transform:translateX(-50%);bottom:190px;transition:opacity .2s,visibility .2s}
+.back{position:absolute;left:50%;transform:translateX(-50%);bottom:204px;transition:opacity .2s,visibility .2s}
 .back[data-off]{opacity:0;visibility:hidden}
 
 .rail{position:absolute;left:0;right:0;bottom:64px;display:flex;gap:6px;padding:4px clamp(14px,3vw,36px);overflow-x:auto;scrollbar-width:none;justify-content:safe center}
 .rail::-webkit-scrollbar{display:none}
-.day{flex:1 0 82px;max-width:150px;height:100px;border:0;border-radius:16px;padding:9px 6px 0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;overflow:hidden;text-align:center;line-height:1.1}
-.day b{display:block;font-weight:800;font-size:16px}
+.day{flex:1 0 82px;max-width:150px;height:100px;border:0;border-radius:8px;padding:10px 6px 0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;overflow:hidden;text-align:center;line-height:1.1}
+.day b{display:block;font-weight:600;font-size:15px}
 .day small{display:block;font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
 .day svg{position:absolute;left:0;bottom:0;width:100%;height:46px;display:block}
 .day path{fill:var(--blue)}
-.day:hover{background:#ffd188}
+.day:hover{background:#dbe5e8}
 .day[aria-current=true]{background:var(--navy);color:var(--cream)}
-.day[aria-current=true] path{fill:#38c6f4}
+.day[aria-current=true] path{fill:#5fb0cc}
 .fine{position:absolute;left:clamp(14px,3vw,36px);right:240px;bottom:14px;margin:0;font-size:14px;line-height:1.3}
 a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
 
-.note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));background:var(--navy);color:var(--cream);border-radius:22px;padding:22px 24px;text-align:center}
+.note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));background:var(--navy);color:var(--cream);border-radius:12px;padding:22px 24px;text-align:center}
 .note p{margin:0 0 14px}
 
 .week{background:var(--sand);padding:56px clamp(16px,4vw,56px) 120px}
 .week>*{max-width:1060px;margin-inline:auto}
-h2{font:400 clamp(34px,5vw,56px)/1.05 var(--show);margin:0 auto 10px;text-wrap:balance}
+h2{font:600 clamp(28px,3.4vw,40px)/1.1 var(--show);font-stretch:112%;letter-spacing:-.02em;margin:0 auto 10px;text-wrap:balance}
 .lead{margin:0 auto 26px}
-.lead button{border:0;background:none;padding:0;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.lead button{border:0;background:none;padding:0;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:13px 14px 13px 0;vertical-align:top;border-top:2px solid var(--sand2)}
+th,td{text-align:left;padding:13px 14px 13px 0;vertical-align:top;border-top:1px solid var(--sand2)}
 thead th{border:0;padding-block:0 8px;font-size:15px}
-tbody th{font-weight:800;white-space:nowrap}
+tbody th{font-weight:600;white-space:nowrap}
 .tides{display:flex;flex-wrap:wrap;gap:6px 22px}
 .tides button{border:0;background:none;padding:2px 0;text-align:left;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
 .tides button:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
@@ -82,34 +82,34 @@ tbody th{font-weight:800;white-space:nowrap}
 .sun{white-space:nowrap}
 .about{margin-top:34px;max-width:1060px}.about p{max-width:68ch;margin:0 0 .8em}
 
-dialog{border:0;border-radius:26px;padding:0;width:min(560px,calc(100% - 24px));height:min(680px,calc(100dvh - 32px));background:var(--cream);color:var(--navy);overflow:hidden}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100% - 24px));height:min(680px,calc(100dvh - 32px));background:var(--cream);color:var(--navy);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:rgba(21,16,74,.62)}
+dialog::backdrop{background:rgba(6,18,28,.6)}
 .dhead{padding:20px 20px 12px;display:grid;gap:12px}
 .dhead div{display:flex;align-items:center;justify-content:space-between}
-.dhead h2{font-size:32px;margin:0}
-.x{width:44px;height:44px;border:0;border-radius:50%;background:#ffe3ab;display:grid;place-items:center}
+.dhead h2{font-size:26px;margin:0}
+.x{width:44px;height:44px;border:0;border-radius:8px;background:#dbe5e8;display:grid;place-items:center}
 .x svg{width:18px;height:18px;stroke:currentColor;stroke-width:3;stroke-linecap:round}
-#q{width:100%;height:52px;border:3px solid var(--navy);border-radius:26px;background:#fff;padding:0 20px;font-size:18px;caret-color:var(--red)}
-#q::placeholder{color:#5b5689}
+#q{width:100%;height:52px;border:1.5px solid var(--navy);border-radius:8px;background:#fff;padding:0 16px;font-size:17px;caret-color:var(--red)}
+#q::placeholder{color:#50616d}
 #dmsg{margin:0;padding:0 22px 8px;font-size:15px}
 #list{list-style:none;margin:0;padding:0 10px 14px;overflow-y:auto;flex:1;scrollbar-color:var(--navy) transparent}
-#list button{width:100%;min-height:50px;border:0;border-radius:14px;background:none;text-align:left;padding:9px 12px;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
-#list button:hover,#list button:focus-visible{background:#ffe3ab;outline-offset:-3px}
-#list b{font-weight:700}#list span{white-space:nowrap;font-size:15px}
+#list button{width:100%;min-height:50px;border:0;border-radius:8px;background:none;text-align:left;padding:9px 12px;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+#list button:hover,#list button:focus-visible{background:#dbe5e8;outline-offset:-3px}
+#list b{font-weight:600}#list span{white-space:nowrap;font-size:15px}
 
 @media (max-width:640px){
   .top{padding:12px;gap:8px;flex-wrap:wrap}
   .place{flex:1 1 100%;justify-content:flex-start}
   .top .gap{display:none}
   .top .btn:not(.place){flex:1 1 auto;justify-content:center;padding:0 12px}
-  .say{top:128px}.say p{min-height:2.6em;max-width:30ch}
+  .say{top:130px}.say p{min-height:3.9em;max-width:32ch}
   .rail{justify-content:flex-start}
   .fine{font-size:13px;right:214px;bottom:12px}
   th,td{padding-right:12px}
-  thead{display:none}tbody tr{display:block;border-top:2px solid var(--sand2);padding:14px 0}tbody th,td{display:block;border:0;padding:2px 0}
+  thead{display:none}tbody tr{display:block;border-top:1px solid var(--sand2);padding:14px 0}tbody th,td{display:block;border:0;padding:2px 0}
 }
-@media (max-height:720px){.say h1{font-size:clamp(46px,9vw,72px)}.back{bottom:176px}}
+@media (max-height:720px){.say h1{font-size:clamp(38px,6vw,56px)}.back{bottom:204px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 </style>
@@ -138,7 +138,7 @@ dialog::backdrop{background:rgba(21,16,74,.62)}
   <div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Highs and lows</th><th scope="col">Sun</th><th scope="col">Moon</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="about">
     <p id="how"></p>
-    <p>Heights are measured from mean lower low water, the average of each day's lowest tide. Wind, rain and air pressure can push the real water a foot or more away from the prediction, so check conditions before you go out on rocks or sand.</p>
+    <p>Heights are measured from mean lower low water, the average of each day's lowest tide. Wind, rain and air pressure can push the real water a foot or more away from the prediction, so check conditions before you go out on rocks or sand. Hatched areas on the chart show shore uncovered when the tide drops below zero.</p>
     <p>Your location stays in this browser. The page finds the closest station itself and only asks NOAA for that station's tides. <a id="src" href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener noreferrer">See this station at NOAA</a></p>
   </div>
 </section>
@@ -146,7 +146,7 @@ dialog::backdrop{background:rgba(21,16,74,.62)}
 <p class="sr" id="live" aria-live="polite"></p>
 
 <dialog id="picker" aria-labelledby="ptitle">
-  <div class="dhead"><div><h2 id="ptitle">Where to?</h2><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button></div>
+  <div class="dhead"><div><h2 id="ptitle">Find a tide station</h2><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button></div>
   <input id="q" type="search" placeholder="Beach, bay, city or state" aria-label="Search tide stations" autocomplete="off"></div>
   <p id="dmsg" role="status"></p>
   <ul id="list"></ul>
@@ -212,7 +212,7 @@ async function load(s, base) {
   if (ctl) ctl.abort();
   const me = ctl = new AbortController(), sig = me.signal;
   $('line').textContent = 'Asking NOAA for the tides…';
-  $('word').textContent = 'Hang on';
+  $('word').textContent = 'Loading';
   const guess = base ?? Math.floor((Date.now() + s.tz*HOUR)/DAY)*DAY;   /* midnight on the station's clock, written as if it were UTC */
   const from = guess - 2*DAY, to = guess + (NDAYS+1)*DAY;
   const timer = setTimeout(() => me.abort('slow'), 20000);
@@ -273,7 +273,7 @@ function height(t) {
 
 /* ---------- words ---------- */
 const F = o => new Intl.DateTimeFormat('en-US', {timeZone:'UTC', ...o});
-const fT = F({hour:'numeric', minute:'2-digit'}), fD = F({weekday:'short', day:'numeric'}), fL = F({weekday:'long', month:'long', day:'numeric'}), fS = F({weekday:'short', month:'short', day:'numeric'}), fW = F({weekday:'long'});
+const fT = F({hour:'numeric', minute:'2-digit'}), fD = F({weekday:'short', day:'numeric'}), fL = F({weekday:'long', month:'long', day:'numeric'}), fS = F({weekday:'short', month:'short', day:'numeric'}), fW = F({weekday:'long'}), fH = F({hour:'numeric'});
 const clock = (t, f) => f.format(new Date(t + D.off(t)));
 const metric = () => prefs.unit === 'm';
 const num = v => { const x = metric() ? v*.3048 : v, d = metric() ? 2 : 1, s = Math.abs(x).toFixed(d); return (x < 0 && +s ? '\u2212' : '') + s; };
@@ -284,9 +284,10 @@ const dayWord = t => { const n = Math.floor((t + D.off(t))/DAY)*DAY - D.today; r
 let following = true, liveTimer = 0, lastWord = '', lastLine = '', lastDay = -1;
 function words() {
   const next = D.ev.find(e => e.t > focus), near = D.ev.find(e => Math.abs(e.t - focus) < 12*6e4);
-  const word = near ? (near.hi ? 'High tide' : 'Low tide') : next && next.hi ? 'Coming in' : 'Going out';
+  const word = near ? (near.hi ? 'High tide' : 'Low tide') : next && next.hi ? 'Rising tide' : 'Falling tide';
+  const rate = Math.abs(height(focus + 18e5) - height(focus - 18e5)), pace = near ? '' : ` ${next && next.hi ? 'Rising' : 'Falling'} ${ht(rate)} an hour.`;
   const lead = following ? 'Right now' : clock(focus, fS) + ', ' + clock(focus, fT);
-  const line = lead + (next ? `. ${next.hi ? 'High' : 'Low'} tide in ${span(next.t - focus)}, at ${clock(next.t, fT)}.` : '.');
+  const line = lead + (next ? `. ${next.hi ? 'High' : 'Low'} tide in ${span(next.t - focus)}, at ${clock(next.t, fT)}.` : '.') + pace;
   if (word !== lastWord) $('word').textContent = lastWord = word;
   if (line !== lastLine) {
     $('line').textContent = lastLine = line;
@@ -326,7 +327,7 @@ function build() {
     $('lead').append('Best time to explore the shore: ', b, `, the lowest tide in daylight, at ${ht(lit.v)}.`); }
   $('rows').replaceChildren(...D.days.map((d, i) => {
     const tides = el('div', {className:'tides'}, ...d.ev.map(e => {
-      const b = el('button', {type:'button'}, svg('0 0 13 13', e.hi ? 'M6.500 1 12.500 11H.5Z' : 'M6.500 12 .5 2h12Z', {fill:e.hi ? '#0b55e0' : '#c22f12'}), el('span', {}, (e.hi ? 'High ' : 'Low '), el('b', {textContent:ht(e.v)}), ' ' + clock(e.t, fT)));
+      const b = el('button', {type:'button'}, svg('0 0 13 13', e.hi ? 'M6.500 1 12.500 11H.5Z' : 'M6.500 12 .5 2h12Z', {fill:e.hi ? '#1c6485' : '#50616d'}), el('span', {}, (e.hi ? 'High ' : 'Low '), el('b', {textContent:ht(e.v)}), ' ' + clock(e.t, fT)));
       b.onclick = () => jump(e.t); return b; }));
     const th = el('th', {textContent:fS.format(new Date(D.base + i*DAY))}); th.scope = 'row';
     const r = d.sun.rise, s = d.sun.set;
@@ -355,23 +356,23 @@ function say(t) { clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (D)
 
 /* ---------- the picture ---------- */
 const cv = $('sea'), g = cv.getContext('2d');
-let W = 0, H = 0, pph = 40, topY, floorY, small, duckHop = -1e9, duckY = 0;
+let W = 0, H = 0, pph = 40, topY, floorY, small;
 function size() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0);
   small = W < 641; pph = Math.max(27, W/30);
   floorY = H - 174;                                   /* where the sand starts */
   const say = document.querySelector('.say').getBoundingClientRect();
-  topY = Math.min(floorY - 190, Math.max(H*.4, say.bottom - r.top + (small ? 132 : 168)));  /* highest tide */
+  topY = Math.min(floorY - 190, Math.max(H*.4, say.bottom - r.top + (small ? 104 : 112)));  /* highest tide */
   wake();
 }
 const X = t => W/2 + (t - focus)/HOUR*pph;
-const Y = v => { const mid = (D.lo + D.hi)/2, a = topY, b = floorY - 58; v = mid + (v - mid)*rise; return b - (b-a)*(v - D.lo)/(D.hi - D.lo) + (1-rise)*60; };
+const Y = v => { const mid = (D.lo + D.hi)/2, a = topY, b = floorY - 82; v = mid + (v - mid)*rise; return b - (b-a)*(v - D.lo)/(D.hi - D.lo) + (1-rise)*60; };
 const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
 const mix = (a, b, k) => a.map((x, i) => x + (b[i]-x)*k);
 const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
-/* Sun altitude to colors: sky, back water, water, deeper water, deepest water */
-const LIGHT = [[-16,'#1d1470','#3f35b8','#2a22a0','#211a86','#19136c'],[-7,'#5a1f9e','#6a3fd0','#3b2cc0','#2f239f','#241a80'],[-1,'#ff5d8f','#8a5cf0','#3d43dc','#3035b8','#262890'],[6,'#ff8b3d','#29b6ea','#0f62ea','#0c4fc4','#0a3c9c'],[18,'#ffc72e','#35cdf2','#0b6bf0','#0955cb','#0841a4'],[90,'#ffd336','#3ad6f5','#0b72f5','#0a5bd2','#0845ab']]
+/* Sun altitude to colors: top of the sky, sky at the horizon, far water, water, deeper water, deepest water */
+const LIGHT = [[-16,'#071522','#12293c','#1c4157','#123247','#0e2839','#0a1f2d'],[-8,'#12263f','#3a4c6b','#2a5068','#173c52','#123143','#0d2635'],[-1,'#3f5b80','#e0a98c','#4b7386','#1c4c64','#163e53','#113143'],[7,'#79a9c4','#f0dcc2','#5e93a8','#1f5f7c','#184e67','#133e53'],[20,'#8dbdd6','#dcebef','#6ba5bb','#1f6a8b','#195773','#14455d'],[90,'#86bbd8','#dcecf1','#6aa8c0','#1f6d90','#195a78','#144861']]
   .map(([a, ...c]) => [a, c.map(hex)]);
 function light(alt) {
   if (alt <= LIGHT[0][0]) return LIGHT[0][1];
@@ -381,178 +382,117 @@ function light(alt) {
 const lum = c => { const [r,gg,b] = c.map(x => (x/=255) <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4); return .2126*r + .7152*gg + .0722*b; };
 const rnd = n => { const x = Math.sin(n*127.1 + 11.7)*43758.5453; return x - Math.floor(x); };
 const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-const NAVY = '#15104a', CREAM = '#fff4d9', RED = '#ff4d2e';
+const NAVY = '#0c2233', CREAM = '#f4f8f9', RED = '#d8452a', FONT = 'Archivo, system-ui, sans-serif';
 
 function water(f, fill) { g.fillStyle = fill; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 6; x += 6) g.lineTo(x, f(x)); g.lineTo(W + 6, H); g.fill(); }
-function cloud(x, y, s) { g.beginPath(); g.arc(x-34*s, y, 20*s, Math.PI, 0); g.arc(x, y, 34*s, Math.PI, 0); g.arc(x+40*s, y, 24*s, Math.PI, 0); g.closePath(); g.fill(); }
 function drawMoon(x, y, r, p, south) {
   g.save(); g.translate(x, y); if (south) g.rotate(Math.PI); g.rotate(-.35);
-  g.fillStyle = '#33289b'; dot(0, 0, r);
+  g.fillStyle = '#2c4358'; dot(0, 0, r);
   const wax = p < .5, k = Math.cos(p*2*Math.PI);
-  g.fillStyle = '#6a5be0'; g.beginPath(); g.arc(0, 0, r, -Math.PI/2, Math.PI/2, !wax);
+  g.fillStyle = '#e6e9e4'; g.beginPath(); g.arc(0, 0, r, -Math.PI/2, Math.PI/2, !wax);
   g.ellipse(0, 0, Math.abs(k)*r, r, 0, Math.PI/2, -Math.PI/2, wax ? k > 0 : k < 0); g.fill();
   g.restore();
 }
-function fish(x, y, s, c, dir) {
-  g.save(); g.translate(x, y); g.scale(dir*s, s); g.fillStyle = c;
-  g.beginPath(); g.moveTo(20, 0); g.quadraticCurveTo(4, -15, -13, -2); g.lineTo(-24, -11); g.quadraticCurveTo(-20, 0, -24, 11); g.lineTo(-13, 2); g.quadraticCurveTo(4, 15, 20, 0); g.fill();
-  g.fillStyle = NAVY; dot(11, -2.5, 2); g.restore();
-}
-function star(x, y, r, c) {
-  g.fillStyle = c; g.strokeStyle = c; g.lineJoin = 'round'; g.lineWidth = r*.42; g.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, q = i%2 ? r*.42 : r; g.lineTo(x + q*Math.cos(a), y + q*Math.sin(a)); }
-  g.closePath(); g.fill(); g.stroke();
-}
-function rock(x, top, w) {  /* tops sit at 0 ft, so they only come up for air on a minus tide */
-  g.fillStyle = '#5b2a86'; g.beginPath(); g.moveTo(x - w, H);
-  g.bezierCurveTo(x - w, top + 30, x - w*.72, top + 4, x - w*.4, top + 6); g.bezierCurveTo(x - w*.2, top - 5, x + w*.12, top - 3, x + w*.3, top + 7);
-  g.bezierCurveTo(x + w*.7, top + 6, x + w, top + 34, x + w, H); g.fill();
-  star(x - w*.3, top + 19, 7, '#ff8b3d'); star(x + w*.36, top + 22, 5.5, '#ff5d8f');
-  g.fillStyle = '#4fe0b0'; dot(x + w*.04, top + 9, 4); dot(x + w*.13, top + 13, 3);
-}
-function crab(x, y, now) {
-  const k = Math.sin(now/400)*2; g.fillStyle = g.strokeStyle = RED; g.lineWidth = 3; g.lineCap = 'round';
-  g.beginPath(); for (const s of [-1,1]) { for (let i = 0; i < 3; i++) { g.moveTo(x + s*10, y); g.lineTo(x + s*(17 + i*3), y + 9 - i*4); } g.moveTo(x + s*10, y - 5); g.lineTo(x + s*18, y - 13 + s*k); } g.stroke();
-  g.beginPath(); g.ellipse(x, y - 2, 14, 9, 0, 0, 7); g.fill(); dot(x - 19, y - 16 - k, 5); dot(x + 19, y - 16 + k, 5);
-  g.fillStyle = CREAM; dot(x - 5, y - 11, 3.4); dot(x + 5, y - 11, 3.4); g.fillStyle = NAVY; dot(x - 4.5, y - 11, 1.6); dot(x + 5.5, y - 11, 1.6);
-}
-function duck(x, y, tilt, s, alt) {
-  g.save(); g.translate(x, y); g.rotate(tilt); g.scale(s, s);
-  g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = NAVY; g.fillStyle = '#ffe14a';
-  g.beginPath(); g.moveTo(-41, -21); g.quadraticCurveTo(-30, -12, -14, -17); g.quadraticCurveTo(-4, -22, 2, -29);
-  g.bezierCurveTo(-10, -60, 40, -66, 36, -36); g.bezierCurveTo(35, -27, 30, -25, 33, -14); g.bezierCurveTo(36, 13, 8, 15, -8, 14); g.bezierCurveTo(-34, 14, -45, 0, -41, -21); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#ffc21a'; g.beginPath(); g.moveTo(-23, -6); g.quadraticCurveTo(-7, -13, 9, -5); g.quadraticCurveTo(0, 8, -13, 5); g.quadraticCurveTo(-21, 2, -23, -6); g.fill(); g.lineWidth = 2.500; g.stroke();
-  g.fillStyle = '#ff7a1f'; g.lineWidth = 3; g.beginPath(); g.moveTo(34, -44); g.quadraticCurveTo(46, -45, 52, -37); g.quadraticCurveTo(44, -30, 34, -33); g.closePath(); g.fill(); g.stroke();
-  if (alt > 8) {   /* sunglasses by day */
-    g.fillStyle = NAVY; g.beginPath(); g.roundRect(17, -48, 18, 10, [2,2,6,6]); g.fill(); g.beginPath(); g.moveTo(18, -46); g.lineTo(1, -43); g.stroke();
-    g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(21, -42); g.lineTo(25, -46); g.stroke();
-  } else if (alt < -6) {   /* asleep in a nightcap */
-    g.lineWidth = 2.500; g.beginPath(); g.arc(24, -43, 4.500, .3, 2.800); g.stroke();
-    g.fillStyle = RED; g.beginPath(); g.moveTo(-3, -47); g.bezierCurveTo(-4, -72, -24, -74, -31, -58); g.bezierCurveTo(-14, -90, 34, -84, 34, -52); g.quadraticCurveTo(16, -61, -3, -47); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = CREAM; g.beginPath(); g.arc(-31, -54, 6, 0, 7); g.fill(); g.stroke();
-  } else { g.fillStyle = NAVY; dot(24, -43, 4); g.fillStyle = '#fff'; dot(25.500, -44.500, 1.400); }
-  g.restore();
-}
 function sign(x, y, text) {
-  g.font = `400 ${small ? 27 : 34}px Shrikhand, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const w = g.measureText(text).width + 34, h = small ? 44 : 54;
-  g.fillStyle = NAVY; g.beginPath(); g.roundRect(x - w/2, y - h, w, h, h/2); g.fill();
-  g.beginPath(); g.moveTo(x - 9, y - 2); g.lineTo(x + 9, y - 2); g.lineTo(x, y + 10); g.fill();
-  g.fillStyle = CREAM; g.fillText(text, x, y - h*.29);
+  g.font = `600 ${small ? 21 : 25}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const w = g.measureText(text).width + 26, h = small ? 36 : 42;
+  g.fillStyle = NAVY; g.beginPath(); g.roundRect(x - w/2, y - h, w, h, 8); g.fill();
+  g.fillStyle = CREAM; g.fillText(text, x, y - h*.3);
 }
 
 function paint(now) {
   const move = still.matches ? 0 : now, s = D ? D.s : {lat:37, lng:-122}, sp = sun(focus, s), c = light(sp.alt);
-  const [sky, back, mid, deep, deepest] = c;
-  g.fillStyle = css(sky); g.fillRect(0, 0, W, H);
-  const L = lum(sky), inkDark = (L+.05)/(lum(hex(NAVY))+.05) > (lum(hex(CREAM))+.05)/(L+.05), ink = inkDark ? NAVY : CREAM;
-  document.documentElement.style.setProperty('--ink', ink);
+  const [sky, low, back, mid, deep, deepest] = c, hor = floorY - 70;
+  const fade = g.createLinearGradient(0, 0, 0, hor); fade.addColorStop(0, css(sky)); fade.addColorStop(1, css(low)); g.fillStyle = fade; g.fillRect(0, 0, W, H);
+  const inkAt = y => { const L = lum(mix(sky, low, Math.min(1, Math.max(0, y/hor)))); return (L+.05)/(lum(hex(NAVY))+.05) > (lum(hex(CREAM))+.05)/(L+.05) ? NAVY : CREAM; };
+  document.documentElement.style.setProperty('--ink', inkAt(H*.2));
 
-  const hor = floorY - 70, big = Math.min(W, H);
+  const big = Math.min(W, H), high = topY - 60;   /* sun and moon stay below the words */
   if (sp.alt < -5) {
     g.fillStyle = CREAM; g.globalAlpha = Math.min(1, (-5-sp.alt)/8);
-    for (let i = 0; i < 70; i++) { const y = rnd(i+90)*hor; dot(mod(rnd(i)*W - (focus - (D ? D.t0 : focus))/HOUR*3, W), y, .8 + rnd(i+300)*1.700); }
+    for (let i = 0; i < 110; i++) { const y = rnd(i+90)*hor; dot(mod(rnd(i)*W - (focus - (D ? D.t0 : focus))/HOUR*3, W), y, .4 + rnd(i+300)*.9); }
     g.globalAlpha = 1;
   }
   const mp = moon(focus, s);
-  if (mp.alt > -12 && sp.alt < 2) drawMoon(W*(.5 + mp.H/200), hor - (hor - 60)*mp.alt/75, big*.13, phase(focus), s.lat < 0);
+  if (mp.alt > -12 && sp.alt < 2) drawMoon(W*(.5 + mp.H/200), hor - (hor - high)*mp.alt/75, big*.042, phase(focus), s.lat < 0);
   if (sp.alt > -22) {
-    const x = W*(.5 + sp.H/200), y = hor - (hor - 90)*sp.alt/68, r = big*.17;
-    g.fillStyle = '#ff9a2e'; g.globalAlpha = .38; dot(x, y, r*1.900); g.globalAlpha = .6; dot(x, y, r*1.420); g.globalAlpha = 1;
-    g.fillStyle = sp.alt > 6 ? '#ff7a3c' : '#ff6a3d'; dot(x, y, r);
+    const x = W*(.5 + sp.H/200), y = hor - (hor - high)*sp.alt/68, r = big*.04, glow = g.createRadialGradient(x, y, r*.8, x, y, r*7);
+    glow.addColorStop(0, 'rgba(255,244,214,.75)'); glow.addColorStop(1, 'rgba(255,244,214,0)');
+    g.fillStyle = glow; g.fillRect(x - r*7, y - r*7, r*14, r*14); g.fillStyle = sp.alt > 6 ? '#fffaf0' : '#ffe3c0'; dot(x, y, r);
   }
-  if (sp.alt > -8) {
-    g.fillStyle = '#fff4d9'; g.globalAlpha = Math.min(.85, (sp.alt + 8)/14);
-    for (let i = 0; i < 4; i++) cloud(mod(rnd(i+7)*W*1.500 + move*.004*(1+i*.4) - (focus - (D ? D.t0 : focus))/HOUR*(5+i*2), W + 200) - 100, H*(.2 + .085*i) , small ? .6 : .95 + rnd(i)*.4);
-    g.globalAlpha = 1;
-  }
-  if (!D) { water(x => floorY - 90 + Math.sin(x/70 + move/900)*9, css(back)); water(x => floorY - 72 + Math.sin(x/90 - move/1100)*9, css(mid)); sandFloor(move); return; }
+  if (!D) { water(x => floorY - 90 + Math.sin(x/90 + move/1600)*5, css(back)); water(x => floorY - 72 + Math.sin(x/110 - move/1900)*5, css(mid)); sandFloor(move); return; }
 
   /* height lines */
   const f = metric() ? 3.28084 : 1, steps = metric() ? [.1,.2,.5,1,2,5] : [.5,1,2,5,10], per = Math.abs(Y(0) - Y(1))/Math.max(rise,.01)*f;
   const st = steps.find(q => q*per > 34) || steps[steps.length-1], ticks = [];
   for (let q = Math.ceil(D.lo/f/st); q*st*f <= D.hi + .01; q++) ticks.push(q*st);
-  g.lineWidth = 1.500; g.strokeStyle = ink; g.globalAlpha = .22;
+  g.lineWidth = 1; g.strokeStyle = inkAt(topY + 60); g.globalAlpha = .2;
   g.beginPath(); for (const q of ticks) { g.moveTo(0, Y(q*f)); g.lineTo(W, Y(q*f)); } g.stroke(); g.globalAlpha = 1;
 
   const ys = new Float64Array(Math.ceil(W/6) + 3);
   for (let i = 0; i < ys.length; i++) ys[i] = Y(height(focus + (i*6 - W/2)/pph*HOUR));
   const at = x => ys[Math.min(ys.length-1, Math.max(0, Math.round(x/6)))];
-  water(x => at(x) - 9 + Math.sin(x/46 + focus/HOUR*.8 + move/800)*5, css(back));
-  if (D.lo < 0 && D.hi > 0) for (const e of D.ev) if (!e.hi && e.v < -.15) { const x = X(e.t); if (x > -120 && x < W + 120) rock(x, Y(0), Math.min(66, pph*1.350)); }
-  water(at, css(mid, .93));
-  const bed = floorY, band = (k, a) => x => bed - (bed - at(x))*k + Math.sin(x/60 + a + move/1500)*3;
+  water(x => at(x) - 5 + Math.sin(x/60 + focus/HOUR*.8 + move/1500)*2.500, css(back));
+  if (D.lo < 0 && D.hi > 0) {   /* shore that only a minus tide uncovers */
+    const zero = Y(0); g.save(); g.beginPath(); g.moveTo(0, zero); for (let i = 0; i < ys.length; i++) g.lineTo(i*6, Math.max(zero, ys[i])); g.lineTo(W + 6, zero); g.clip();
+    g.fillStyle = '#b9a987'; g.fillRect(0, zero, W, H); g.strokeStyle = '#7d6e50'; g.lineWidth = 1; g.beginPath();
+    for (let x = -H - mod(focus/HOUR*pph, 9); x < W; x += 9) { g.moveTo(x, zero + 200); g.lineTo(x + 200, zero); } g.stroke(); g.restore();
+  }
+  water(at, css(mid));
+  const bed = floorY, band = (k, a) => x => bed - (bed - at(x))*k + Math.sin(x/80 + a + move/2600)*2;
   water(band(.62, 1), css(deep)); water(band(.32, 3), css(deepest));
 
   /* the exact water line */
-  const foam = (a, b) => { g.strokeStyle = CREAM; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); for (let i = Math.max(0, a); i < Math.min(b, ys.length); i++) g.lineTo(i*6, ys[i]); g.stroke(); };
+  const foam = (a, b) => { g.strokeStyle = CREAM; g.lineWidth = 2.500; g.lineJoin = 'round'; g.beginPath(); for (let i = Math.max(0, a); i < Math.min(b, ys.length); i++) g.lineTo(i*6, ys[i]); g.stroke(); };
   foam(0, ys.length);
 
-  /* fish, only where there's water for them */
-  for (let i = 0; i < 7; i++) {
-    const dir = i%2 ? 1 : -1, x = mod(rnd(i+20)*W*1.300 + dir*move*.014*(1+rnd(i)) - (focus - D.t0)/HOUR*pph, W + 120) - 60, y = floorY - 20 - rnd(i+40)*70 + Math.sin(move/700 + i)*4;
-    if (y > at(x) + 34) fish(x, y, .7 + rnd(i+60)*.5, ['#ff8b3d','#ffe14a','#ff5d8f'][i%3], dir);
-  }
   sandFloor(move);
 
-  /* midnights */
-  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  for (const d of D.days) { const x = X(d.t0), clash = D.ev.some(e => !e.hi && Y(e.v) > floorY - 110 && X(e.t) > x - 30 && X(e.t) < x + 95); if (x > -160 && x < W) { g.fillStyle = CREAM; g.globalAlpha = .5; g.fillRect(x, at(x) + 5, 2, Math.max(0, floorY - at(x) - 12)); g.globalAlpha = 1;
-    g.font = '800 15px Gabarito, sans-serif'; if (!clash && x > 60) g.fillText(clock(d.t0 + HOUR, fD).replace(/^(\d+) (\w+)$/, '$2 $1'), x + 9, floorY - 30); } }
+  /* the clock along the bottom: every six hours, with the date at midnight */
+  g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+  for (const d of D.days) for (let q = 0; q < 4; q++) {
+    const t = d.t0 + q*6*HOUR, x = X(t); if (t >= d.t1 || x < -40 || x > W + 40) continue;
+    g.fillStyle = CREAM; g.globalAlpha = q ? .35 : .6; g.fillRect(x, q ? floorY - 9 : at(x) + 2, 1, q ? 9 : Math.max(0, floorY - at(x) - 28)); g.globalAlpha = q ? .85 : 1;
+    if (x > (small ? 74 : 100)) { g.font = `${q ? 400 : 600} ${small ? 12 : 13}px ${FONT}`; g.fillText(q ? clock(t, fH) : clock(t + HOUR, fD).replace(/^(\d+) (\w+)$/, '$2 $1'), x, floorY - 14); }
+    g.globalAlpha = 1;
+  }
 
   /* highs and lows, told right on the water */
   g.textAlign = 'center';
   for (const e of D.ev) {
     const x = X(e.t); if (x < -60 || x > W + 60) continue;
     const gap = Math.abs(x - W/2), a = Math.min(1, Math.max(0, (gap - (small ? 62 : 80))/26))*Math.min(1, Math.max(0, (x - (small ? 78 : 104))/20)); if (!a) continue;
-    const y = Y(e.v); g.globalAlpha = a; g.fillStyle = e.hi ? ink : CREAM;
-    const y1 = e.hi ? y - 36 : y + 31;
-    g.font = `400 ${small ? 20 : 25}px Shrikhand, Georgia, serif`; g.fillText(num(e.v), x, y1);
-    g.font = `700 ${small ? 14 : 16}px Gabarito, sans-serif`; g.fillText(clock(e.t, fT), x, y1 + (small ? 17 : 19));
+    const y = Y(e.v); g.globalAlpha = a; g.fillStyle = e.hi ? inkAt(y - 30) : CREAM;
+    const y1 = e.hi ? y - 30 : y + 25; dot(x, y, 4);
+    g.font = `600 ${small ? 17 : 20}px ${FONT}`; g.fillText(num(e.v), x, y1);
+    g.font = `400 ${small ? 13 : 14}px ${FONT}`; g.fillText(clock(e.t, fT), x, y1 + (small ? 17 : 19));
     g.globalAlpha = 1;
   }
 
   /* now flag */
   const nx = X(Date.now());
   if (!following && nx > 60 && nx < W + 40 && Math.abs(nx - W/2) > 44) {
-    const y = at(nx); g.fillStyle = CREAM; g.fillRect(nx - 2, y - 74, 4, 80);
-    g.fillStyle = RED; g.beginPath(); g.moveTo(nx + 2, y - 74); g.lineTo(nx + 56, y - 74); g.lineTo(nx + 46, y - 61); g.lineTo(nx + 56, y - 48); g.lineTo(nx + 2, y - 48); g.fill();
-    g.fillStyle = NAVY; g.font = '800 15px Gabarito, sans-serif'; g.textAlign = 'left'; g.fillText('Now', nx + 10, y - 56);
+    const y = at(nx); g.fillStyle = inkAt(y - 40); g.fillRect(nx - .75, y - 44, 1.500, 44); g.fillStyle = RED; dot(nx, y, 5);
+    g.fillStyle = inkAt(y - 50); g.font = `600 14px ${FONT}`; g.textAlign = 'center'; g.fillText('Now', nx, y - 51);
   }
 
   /* tide staff: the scale, painted on a post */
   const px = small ? 12 : 26, pw = small ? 34 : 42, a = Y(D.hi) - 30;
-  g.fillStyle = NAVY; g.beginPath(); g.roundRect(px - 4, a - 4, pw + 8, floorY + 10 - a, 9); g.fill();
-  g.save(); g.beginPath(); g.roundRect(px, a, pw, floorY + 2 - a, 6); g.clip(); g.fillStyle = CREAM; g.fillRect(px, a, pw, H);
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${small ? 14 : 16}px Gabarito, sans-serif`;
-  for (const q of ticks) { const y = Y(q*f); g.fillStyle = RED; g.fillRect(px, y - 1.500, 7, 3); g.fillRect(px + pw - 7, y - 1.500, 7, 3); g.fillStyle = NAVY; g.fillText(String(+Math.abs(q).toFixed(1)).replace(/^/, q < 0 ? '\u2212' : ''), px + pw/2, y + 1); }
+  g.fillStyle = NAVY; g.beginPath(); g.roundRect(px - 1.500, a - 1.500, pw + 3, floorY + 3 - a, 5); g.fill();
+  g.save(); g.beginPath(); g.roundRect(px, a, pw, floorY - a, 4); g.clip(); g.fillStyle = CREAM; g.fillRect(px, a, pw, H);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `500 ${small ? 13 : 14}px ${FONT}`;
+  for (const q of ticks) { const y = Y(q*f); g.fillStyle = NAVY; g.fillRect(px, y - .5, 6, 1); g.fillRect(px + pw - 6, y - .5, 6, 1); g.fillText(String(+Math.abs(q).toFixed(1)).replace(/^/, q < 0 ? '\u2212' : ''), px + pw/2, y + 1); }
   g.restore();
   const hy = Y(height(focus));
-  g.fillStyle = RED; g.beginPath(); g.moveTo(px + pw + 3, hy); g.lineTo(px + pw + 17, hy - 9); g.lineTo(px + pw + 17, hy + 9); g.fill();
+  g.fillStyle = RED; g.beginPath(); g.moveTo(px + pw + 3, hy); g.lineTo(px + pw + 12, hy - 6); g.lineTo(px + pw + 12, hy + 6); g.fill();
 
-  /* the duck shows the time you're looking at */
-  const slope = (Y(height(focus + 18e5)) - Y(height(focus - 18e5)))/pph;
-  const hop = (now - duckHop)/620, up = hop < 1 && !still.matches ? Math.sin(hop*Math.PI)*62 : 0, sc = small ? .9 : 1.180;
-  duckY = hy - 9*sc - up;
-  g.save();
-  if (!up) { g.beginPath(); g.moveTo(W/2 - 120, 0); for (let x = W/2 - 120; x <= W/2 + 120; x += 6) g.lineTo(x, at(x) + 1); g.lineTo(W/2 + 120, 0); g.clip(); }   /* the water hides its belly */
-  duck(W/2, duckY + Math.sin(move/620)*2.500, Math.max(-.32, Math.min(.32, Math.atan(slope)*.7)) + Math.sin(move/900)*.04 + (up ? hop*Math.PI*2 : 0), sc, sp.alt);
-  g.restore();
-  foam(Math.round((W/2 - 72)/6), Math.round((W/2 + 78)/6));
-  if (hop < 1.400 && !still.matches) { g.fillStyle = CREAM; for (let i = 0; i < 9; i++) { const q = hop/1.400, dx = (i-4)*17*q*1.600; g.globalAlpha = 1-q; dot(W/2 + dx, hy - Math.sin(q*Math.PI)*(26 + rnd(i)*40), 5*(1-q) + 1.500); } g.globalAlpha = 1; }
-  sign(W/2, hy - 88*sc, ht(height(focus)));
+  /* the marker shows the time you're looking at */
+  g.fillStyle = inkAt(hy - 40); g.fillRect(W/2 - .75, hy - 44, 1.500, 44);
+  g.fillStyle = CREAM; g.globalAlpha = .4; g.fillRect(W/2 - .5, hy, 1, floorY - hy); g.globalAlpha = 1;
+  g.fillStyle = CREAM; dot(W/2, hy, 9.500); g.fillStyle = RED; dot(W/2, hy, 6.500);
+  sign(W/2, hy - 40, ht(height(focus)));
 }
-function sandFloor(move) {
-  const y0 = floorY, base = D ? (focus - D.t0)/HOUR*pph : 0;
-  g.fillStyle = '#ffe0a3'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 12; x += 12) g.lineTo(x, y0 + Math.sin((x + base)/120)*5 + Math.sin((x + base)/47)*2); g.lineTo(W + 12, H); g.fill();
-  const every = 430;
-  for (let k = Math.floor((base - W/2)/every) - 1; k*every - base < W + 80; k++) {
-    const x = k*every - base + rnd(k)*170; if (x < -60 || x > W + 60) continue;
-    if (mod(k, 3) === 0) crab(x + Math.sin(move/2600 + k)*16, y0 - 4, move);
-    else if (mod(k, 3) === 1) star(x, y0 + 4, 11, '#ff5d8f');
-    else { g.strokeStyle = '#19b98a'; g.lineCap = 'round'; g.lineWidth = 7; for (let j = 0; j < 3; j++) { const h = 34 + j*13; g.beginPath(); g.moveTo(x + j*13, y0 + 6); g.bezierCurveTo(x + j*13 + 9, y0 - h*.35, x + j*13 - 9, y0 - h*.6, x + j*13 + Math.sin(move/900 + j)*8, y0 - h); g.stroke(); } }
-  }
-}
+function sandFloor() { g.fillStyle = '#edf2f3'; g.fillRect(0, floorY, W, H); }
 
 let raf = 0, prev = 0;
 function wake() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -587,8 +527,7 @@ const drop = e => {
   if (still.matches || e.timeStamp - p.at > 80) vel = 0;
   if (!p.moved && e.type === 'pointerup') {
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (Math.abs(x - W/2) < 55 && Math.abs(y - duckY + 24) < 62) quack();
-    else if (y > topY - 90 && y < floorY + 10) {
+    if (y > topY - 90 && y < floorY + 10) {
       const t = focus + (x - W/2)/pph*HOUR, near = D.ev.find(v => Math.abs(X(v.t) - x) < 34); go(near ? near.t : t);
     }
   } else say(focus);
@@ -601,22 +540,7 @@ cv.addEventListener('keydown', e => {
   if (by) { e.preventDefault(); glide = null; vel = 0; set(focus + by); }
   else if (e.key === 'Home') { e.preventDefault(); toNow(); }
   else if (e.key === 'End') { e.preventDefault(); go(D.t1); }
-  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); quack(); }
 });
-let ac;
-function quack() {
-  duckHop = performance.now(); wake();
-  try {
-    ac = ac || new AudioContext(); ac.resume();
-    for (const at of [0, .17]) {
-      const t = ac.currentTime + at, o = ac.createOscillator(), b = ac.createBiquadFilter(), v = ac.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(190, t + .13);
-      b.type = 'bandpass'; b.frequency.value = 1150; b.Q.value = 3.500;
-      v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.22, t + .015); v.gain.exponentialRampToValueAtTime(.0001, t + .14);
-      o.connect(b).connect(v).connect(ac.destination); o.start(t); o.stop(t + .15);
-    }
-  } catch (e) {}
-}
 $('now').onclick = toNow;
 $('unit').onclick = () => { prefs.unit = metric() ? 'ft' : 'm'; save(); if (D) build(); wake(); };
 $('date').onchange = e => { const t = Date.parse(e.target.value + 'T00:00:00Z'); if (station && t) load(station, t); };
