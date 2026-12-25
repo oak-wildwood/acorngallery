@@ -1,0 +1,12 @@
+{
+  "blurb": "Ride a rubber duck through the week's tides at the station nearest you.",
+  "gathered": "2026-12-24",
+  "published": false,
+  "checked": {
+    "date": "2026-12-24",
+    "sha256": "60402a14adf07055efa7c67ef9971b47a53bf8f4418fb3ff6b55a24551f32e27",
+    "accepted": [
+      "network call: fetch("
+    ]
+  }
+}
