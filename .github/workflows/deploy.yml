@@ -36,6 +36,8 @@ jobs:
         run: python3 tools/test_privacy.py
       - name: Test unlisted acorns
         run: python3 tools/test_listing.py
+      - name: Test acorns that are apps
+        run: python3 tools/test_pwa.py
       - name: Privacy check
         env:
           EVENT: ${{ github.event_name }}

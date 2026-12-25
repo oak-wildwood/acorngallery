@@ -40,6 +40,15 @@ def find_browser():
     return None
 
 
+def flags(profile):
+    """Chrome options shared with tools/app_icons.py: headless, with a fresh profile folder."""
+    out = ["--headless=new", f"--user-data-dir={profile}", "--no-first-run",
+           "--no-default-browser-check", "--disable-extensions", "--disable-sync"]
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        out.append("--no-sandbox")  # Chrome refuses to run as root otherwise (containers, CI)
+    return out
+
+
 def shoot(name, browser=None):
     """Write site/NAME/preview.jpg. Returns the path, or raises RuntimeError."""
     page = SITE / name / "index.html"
@@ -51,13 +60,10 @@ def shoot(name, browser=None):
     out = SITE / name / "preview.jpg"
     with tempfile.TemporaryDirectory() as profile:
         shot = pathlib.Path(profile) / "shot.jpeg"
-        cmd = [browser, "--headless=new", f"--user-data-dir={profile}", "--no-first-run",
-               "--no-default-browser-check", "--disable-extensions", "--disable-sync",
+        cmd = [browser, *flags(profile),
                "--hide-scrollbars", "--mute-audio", "--force-device-scale-factor=1",
                f"--window-size={WIDTH},{HEIGHT}", "--virtual-time-budget=4000",
                f"--screenshot={shot}", page.resolve().as_uri()]
-        if hasattr(os, "geteuid") and os.geteuid() == 0:
-            cmd.insert(1, "--no-sandbox")  # Chrome refuses to run as root otherwise (containers, CI)
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
         if not shot.exists() or shot.stat().st_size == 0:
             raise RuntimeError(f"Chrome didn't write a screenshot for {name}:\n{r.stderr[-800:]}")

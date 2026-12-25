@@ -49,14 +49,15 @@ class DataRule(unittest.TestCase):
         self.assertLess(time.monotonic() - start, 10)
 
     def test_every_acorn_is_served_with_the_policy(self):
-        for name in [a["name"] for a in build.acorns()]:
+        for name, app in [(a["name"], a["pwa"]) for a in build.acorns()]:
             with self.subTest(name), tempfile.TemporaryDirectory(dir=build.ROOT) as tmp:
                 out = pathlib.Path(tmp) / "out"
                 build.build_acorn(name, out, build.config())
                 lines = (out / "_headers").read_text().splitlines()
                 connect, geolocation = ALLOWED.get(name, ("'none'", "()"))
                 self.assertEqual(lines[:2], ["/*", "  Content-Security-Policy: " +
-                                             build.ACORN_CSP.replace("connect-src 'none'", f"connect-src {connect}")])
+                                             build.ACORN_CSP.replace("connect-src 'none'", f"connect-src {connect}")
+                                             + ("; worker-src 'self'" if app else "")])  # an app's offline worker
                 self.assertIn(f"  Permissions-Policy: camera=(), microphone=(), geolocation={geolocation}", lines)
 
     def test_only_the_approved_acorns_have_exceptions(self):

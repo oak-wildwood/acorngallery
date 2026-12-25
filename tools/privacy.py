@@ -20,8 +20,8 @@ site/NAME/acorn.json:
               "accepted": ["<scan flags the reviewer decided are fine>"]}
 
 The fingerprint covers every file in site/NAME/ that git would commit, plus
-the public parts of acorn.json (everything but "checked", "published" and
-"unlisted", so an edited blurb counts as a change). `verify` fails when the stamp is missing,
+the public parts of acorn.json (everything but "checked", "published",
+"unlisted" and "pwa", so an edited blurb counts as a change). `verify` fails when the stamp is missing,
 when the fingerprint changed, or when the scan finds something that wasn't
 accepted. Pull request checks, deploys from main and the Publish workflow run
 `verify`, so a page that skipped the check, or changed after it, can't go
@@ -34,7 +34,7 @@ import argparse, datetime, hashlib, json, os, pathlib, re, subprocess, sys
 # PRIVACY_ROOT lets CI run a trusted copy of this script against a pull request's site/.
 ROOT = pathlib.Path(os.environ.get("PRIVACY_ROOT") or pathlib.Path(__file__).resolve().parent.parent)
 SITE = ROOT / "site"
-VOLATILE = ("checked", "published", "unlisted")  # acorn.json keys that may change without a new check
+VOLATILE = ("checked", "published", "unlisted", "pwa")  # acorn.json keys that may change without a new check
 
 PATTERNS = [
     ("email address", r"(?i)[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}"),

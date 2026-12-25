@@ -1,0 +1,10 @@
+<!-- acorn-app: tools/build.py adds this to an acorn that is an app ("pwa": true in its acorn.json). It
+     starts the offline worker (gallery/acorn-sw.js), except inside a frame such as the home page's panel. -->
+<script>
+(() => {
+  let framed = true; try { framed = window.top !== window.self; } catch (e) {}
+  if (framed || !('serviceWorker' in navigator)) return;
+  const start = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  document.readyState === 'complete' ? start() : addEventListener('load', start);
+})();
+</script>
