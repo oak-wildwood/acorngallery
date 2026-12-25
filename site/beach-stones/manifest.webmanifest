@@ -1,0 +1,17 @@
+{
+  "name": "Beach Stone Field Guide",
+  "short_name": "Beach Stones",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f6f80",
+  "theme_color": "#1f6f80",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
